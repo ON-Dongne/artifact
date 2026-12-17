@@ -38,6 +38,7 @@
 | 기획 | [요구사항 정의서](./01_plan/requirements.md) | 필수·추가·심화 요구사항, 외부 API                           |
 | 기획 | [유스케이스](./01_plan/usecase.md)           | 액터, 유스케이스 다이어그램과 목록                          |
 | 설계 | [ERD](./02_design/erd.md)                    | 테이블 구조, 관계, 설계 규칙                                |
+| 설계 | [API 명세](./02_design/api.md)               | 공통 규칙, 엔드포인트 목록, 요청·응답 요점                  |
 | 일정 | [WBS](./03_schedule/wbs.md)                  | 작업 목록, 진행 상태, 일정 위험, [이미지](./assets/wbs.png) |
 | 일정 | [간트 차트](./03_schedule/gantt.md)          | 마일스톤, [이미지](./assets/gantt.png)                      |
 
@@ -50,7 +51,8 @@ artifact/
 │   ├── requirements.md
 │   └── usecase.md
 ├── 02_design/      # 설계
-│   └── erd.md
+│   ├── erd.md
+│   └── api.md
 ├── 03_schedule/    # 일정
 │   ├── wbs.md
 │   └── gantt.md
