@@ -30,24 +30,26 @@
 | Search | WS     | `/ws` 구독 `/topic/alerts/{alertId}`    | 수색 지도, 수색 중 | SRC-03, ALT-04 |
 | Report | POST   | `/alerts/{alertId}/reports` (multipart) | 제보               | RPT-01         |
 | Admin  | POST   | `/admin/alerts/test`                    | 관리자             | ALT-03         |
+| Admin  | PATCH  | `/admin/alerts/{alertId}/release`       | 관리자             | ALT-04         |
 | Admin  | GET    | `/admin/summary`                        | 관리자             | ADM-01         |
 | Admin  | GET    | `/admin/reports?status&alertId`         | 관리자             | ADM-02         |
 | Admin  | PATCH  | `/admin/reports/{reportId}`             | 관리자             | ADM-02         |
 
 ## 요청·응답 요점
 
-| API                               | 요점                                                                                                                 |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `POST /auth/kakao`                | 본문 `{ code, redirectUri }` → `{ accessToken, refreshToken, isNewUser, user }`                                      |
-| `PATCH /users/me`                 | 보낸 필드만 바꾼다. `{ alertRadiusKm, homeLat, homeLng }`. 좌표는 동 단위로 반올림해 저장                            |
-| `GET /users/me`                   | `dongName`은 서버가 home 좌표로 구한다                                                                               |
-| `GET /alerts`, `GET /alerts/{id}` | `distanceKm`, `searcherCount` 포함. 해제된 경보는 `missingPerson`, `appearance`가 null                               |
-| `GET /alerts/{id}`                | `missingPerson`(MISSING_PERSONS), `appearance`(APPEARANCES) 포함. 추출 실패면 `extractStatus: FAILED`                |
-| `GET /alerts/{id}/zones`          | `{ mySessionId, zones: [{ zoneId, name, rowIdx, colIdx, centerLat, centerLng, sizeM, searcherCount, joinedByMe }] }` |
-| `POST /zones/{id}/join`           | 201 `{ sessionId, zoneId, zoneName, startedAt }`. 다른 구역 수색 중이면 409 ALREADY_SEARCHING                        |
-| `POST /searches/{id}/track`       | `{ points: [{ lat, lng, recordedAt }] }` → 204. 수색 중에만 30초마다                                                 |
-| `PATCH /searches/{id}/finish`     | `{ sessionId, endedAt, durationMinutes, distanceM }`                                                                 |
-| `POST /alerts/{id}/reports`       | multipart: `data`(JSON `{ lat, lng, seenAt, description }`), `photo`(선택, 10MB 이하) → 201 `{ reportId, status }`   |
-| `POST /push/subscriptions`        | `PushSubscription.toJSON()` 그대로 → 201 `{ subId }`                                                                 |
-| WS `/topic/alerts/{id}`           | `{ type: "ZONE_COUNT", zoneId, searcherCount }`, `{ type: "ALERT_RELEASED", alertId, releasedAt }`                   |
-| `POST /admin/alerts/test`         | 실제 경보와 같은 흐름(LLM 추출 → 구역 생성 → 푸시). `sendPush: false`면 푸시 생략                                    |
+| API                                | 요점                                                                                                                                                                                                                                         |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /auth/kakao`                 | 본문 `{ code, redirectUri }` → `{ accessToken, refreshToken, isNewUser, user }`                                                                                                                                                              |
+| `PATCH /users/me`                  | 보낸 필드만 바꾼다. `{ alertRadiusKm, homeLat, homeLng }`. 좌표는 동 단위로 반올림해 저장                                                                                                                                                    |
+| `GET /users/me`                    | `dongName`은 서버가 home 좌표로 구한다                                                                                                                                                                                                       |
+| `GET /alerts`, `GET /alerts/{id}`  | `distanceKm`, `searcherCount` 포함. 해제된 경보는 `missingPerson`, `appearance`가 null                                                                                                                                                       |
+| `GET /alerts/{id}`                 | `missingPerson`(MISSING_PERSONS), `appearance`(APPEARANCES) 포함. 추출 실패면 `extractStatus: FAILED`                                                                                                                                        |
+| `GET /alerts/{id}/zones`           | `{ mySessionId, zones: [{ zoneId, name, rowIdx, colIdx, centerLat, centerLng, sizeM, searcherCount, joinedByMe }] }`                                                                                                                         |
+| `POST /zones/{id}/join`            | 201 `{ sessionId, zoneId, zoneName, startedAt }`. 다른 구역 수색 중이면 409 ALREADY_SEARCHING                                                                                                                                                |
+| `POST /searches/{id}/track`        | `{ points: [{ lat, lng, recordedAt }] }` → 204. 수색 중에만 30초마다                                                                                                                                                                         |
+| `PATCH /searches/{id}/finish`      | `{ sessionId, endedAt, durationMinutes, distanceM }`                                                                                                                                                                                         |
+| `POST /alerts/{id}/reports`        | multipart: `data`(JSON `{ lat, lng, seenAt, description }`), `photo`(선택, 10MB 이하) → 201 `{ reportId, status }`                                                                                                                           |
+| `POST /push/subscriptions`         | `PushSubscription.toJSON()` 그대로 → 201 `{ subId }`                                                                                                                                                                                         |
+| WS `/topic/alerts/{id}`            | `{ type: "ZONE_COUNT", zoneId, searcherCount }`, `{ type: "ALERT_RELEASED", alertId, releasedAt }`                                                                                                                                           |
+| `POST /admin/alerts/test`          | 본문 `{ lastSeenLat, lastSeenLng, lastSeenAddr, rawMessage, missingPerson, sendPush }`. 실제 경보와 같은 흐름(LLM 추출 → 구역 생성 → 푸시). `sendPush: false`면 푸시 생략 → 201 `{ alertId, status, extractStatus, zoneCount, pushedCount }` |
+| `PATCH /admin/alerts/{id}/release` | TEST 경보만. 실제 해제와 같은 처리(수색 종료, 참여자에게 ALERT_RELEASED, 실종자 정보 삭제) → `{ alertId, status: "RELEASED", releasedAt }`                                                                                                   |
