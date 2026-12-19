@@ -1,0 +1,4 @@
+# Preserve the bytes checked by Spec Kit integration manifests across platforms.
+.specify/** text eol=lf
+.agents/skills/** text eol=lf
+.claude/skills/** text eol=lf
