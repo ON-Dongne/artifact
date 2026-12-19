@@ -33,6 +33,6 @@ PowerShell 7에서 `./tools/check-sdd.ps1`로 설치 상태를 확인한다. 이
 4. **Tasks → Analyze**에서 공통 선행 작업과 병렬 가능 작업을 구별하고 누락과 모순을 확인한다. 각 기능은 한 사람이 화면과 서버, 테스트를 맡고 상대가 재현한다.
 5. **Implement → Converge**에서 두 코드 저장소의 MR과 검증 결과를 연결한다. 미충족 항목을 작업에 추가하고 다시 검증한다. 확인된 명세는 Git에 남긴다.
 
-각 단계를 따로 검토한다. 새 기능은 두 사람이 순번을 먼저 조율하고 명세를 공유한 뒤 다른 기능을 시작한다. 이미 생성된 기능을 다시 선택할 때만 `./tools/select-feature.ps1 001`처럼 해당 번호를 쓴다. 선택값은 Git이 무시하는 .specify/feature.json에 저장된다.
+각 단계를 따로 검토한다. 새 기능의 번호는 기능 분담 9장대로 미리 정해 두고, 명세를 만들면 바로 상대에게 공유한다. 이미 생성된 기능을 다시 선택할 때만 `./tools/select-feature.ps1 001`처럼 해당 번호를 쓴다. 선택값은 Git이 무시하는 .specify/feature.json에 저장된다.
 
 [공식 도입 가이드](https://github.github.io/spec-kit/how-to/existing-projects.html) · [단계별 명령](https://github.github.io/spec-kit/reference/agentic-sdd.html)
