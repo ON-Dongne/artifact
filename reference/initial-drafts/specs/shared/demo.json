@@ -1,0 +1,109 @@
+{
+  "alert": {
+    "alertId": 101,
+    "version": 1,
+    "source": "TEST",
+    "status": "ACTIVE",
+    "lastSeenAddr": "역삼공원 정문 (가상)",
+    "lastSeenLat": 37.5006,
+    "lastSeenLng": 127.0364,
+    "issuedAt": "2026-12-19T14:00:00+09:00",
+    "rawMessage": "[모의 경보] 170cm, 마른 체형, 검정 반소매, 남색 반바지, 흰머리",
+    "distanceKm": 0.2,
+    "searcherCount": 0,
+    "missingPerson": {
+      "personId": 101,
+      "nameMasked": "김○○",
+      "age": 78,
+      "gender": "M",
+      "targetType": "DEMENTIA",
+      "photoUrl": null
+    },
+    "appearance": {
+      "heightCm": 170,
+      "bodyType": "마른 체형",
+      "top": "검정 반소매",
+      "bottom": "남색 반바지",
+      "features": "흰머리",
+      "shoes": null,
+      "extractStatus": "SUCCESS"
+    }
+  },
+  "release": {
+    "type": "ALERT_RELEASED",
+    "alertId": 101,
+    "version": 2,
+    "status": "RELEASED",
+    "releasedAt": "2026-12-19T14:10:00+09:00"
+  },
+  "segments": {
+    "gate": [
+      [
+        127.0364,
+        37.5006
+      ],
+      [
+        127.0364,
+        37.501
+      ]
+    ],
+    "left": [
+      [
+        127.0364,
+        37.501
+      ],
+      [
+        127.0357,
+        37.5014
+      ]
+    ],
+    "right": [
+      [
+        127.0364,
+        37.501
+      ],
+      [
+        127.0371,
+        37.5014
+      ]
+    ]
+  },
+  "walks": [
+    {
+      "participant": "resident1",
+      "segments": [
+        "gate",
+        "left",
+        "left"
+      ]
+    },
+    {
+      "participant": "resident2",
+      "segments": [
+        "gate",
+        "right"
+      ]
+    }
+  ],
+  "expectedCounts": [
+    {
+      "gate": 1,
+      "left": 1,
+      "right": 0
+    },
+    {
+      "gate": 2,
+      "left": 1,
+      "right": 1
+    }
+  ],
+  "bands": [
+    0,
+    1,
+    1,
+    2,
+    2,
+    3,
+    3
+  ]
+}
