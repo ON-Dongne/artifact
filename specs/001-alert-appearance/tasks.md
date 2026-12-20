@@ -33,11 +33,11 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 
 **Purpose**: 서버 저장소 초기화. 지금 `../backend`에는 README만 있다.
 
-- [ ] T001 Spring Initializr 기본 안정판(Spring Boot 4.0.x, Java 17, Gradle Groovy DSL)으로 `../backend/build.gradle`, `../backend/settings.gradle`, Gradle Wrapper, `../backend/src/main/java/com/ondongne/OndongneApplication.java`를 만든다. 의존성은 Web, Data JPA, Validation, Flyway(+ PostgreSQL 모듈), PostgreSQL 드라이버, 테스트용 Spring Boot Test·Testcontainers(PostgreSQL)이다. 보안 의존성은 넣지 않는다(research 7절 C2 순서)
-- [ ] T002 [P] `../backend/.gitignore`에 `.env`, `build/`, `.gradle/`, `uploads/`를 넣고, `../backend/.env.example`에 키 이름만 적는다: `OPENAI_API_KEY`, `OPENAI_MODEL=gpt-6-luna`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `ONDONGNE_UPLOAD_DIR`, `ONDONGNE_SEED_LAT`, `ONDONGNE_SEED_LNG`, `ONDONGNE_CORS_ORIGINS` (research 1-7). `git check-ignore .env`로 확인한다
-- [ ] T003 [P] 로컬 개발용 PostgreSQL 16 서비스 `db`(사용자·DB 이름 `ondongne`, 볼륨 사용)를 `../backend/compose.yaml`에 정의한다
-- [ ] T004 `../backend/src/main/resources/application.yml`(공통: `spring.config.import=optional:file:.env[.properties]`, `ddl-auto=validate`, Flyway 위치 `classpath:db/migration/**`, 시간대 Asia/Seoul, multipart 최대 파일 5MB·요청 6MB), `application-local.yml`, `application-prod.yml`을 만든다 (research 1-4, 1-7)
-- [ ] T005 [P] 개발 서버가 `/api`를 `http://localhost:8080`으로 넘기도록 `../frontend/vite.config.js`에 `server.proxy`를 더한다(`VITE_USE_MOCK=false`로 실제 서버를 부를 때 필요)
+- [X] T001 Spring Initializr 기본 안정판(실제 4.2.1, Gradle Groovy DSL, Java 17 대상 — 툴체인 대신 `options.release = 17`)으로 `../backend/build.gradle`, `../backend/settings.gradle`, Gradle Wrapper, `../backend/src/main/java/com/ondongne/OndongneApplication.java`를 만든다. 의존성은 Web, Data JPA, Validation, Flyway(+ PostgreSQL 모듈), PostgreSQL 드라이버, 테스트용 Spring Boot Test·Testcontainers(PostgreSQL)이다. 보안 의존성은 넣지 않는다(research 7절 C2 순서)
+- [X] T002 [P] `../backend/.gitignore`에 `.env`, `build/`, `.gradle/`, `uploads/`를 넣고, `../backend/.env.example`에 키 이름만 적는다: `OPENAI_API_KEY`, `OPENAI_MODEL=gpt-6-luna`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `ONDONGNE_UPLOAD_DIR`, `ONDONGNE_SEED_LAT`, `ONDONGNE_SEED_LNG`, `ONDONGNE_CORS_ORIGINS` (research 1-7). `git check-ignore .env`로 확인한다
+- [X] T003 [P] 로컬 개발용 PostgreSQL 16 서비스 `db`(사용자·DB 이름 `ondongne`, 볼륨 사용)를 `../backend/compose.yaml`에 정의한다
+- [X] T004 `../backend/src/main/resources/application.yml`(공통: `spring.config.import=optional:file:.env[.properties]`, `ddl-auto=validate`, Flyway 위치 `classpath:db/migration`(하위 도메인 폴더까지 읽음), 시간대 Asia/Seoul, multipart 최대 파일 5MB·요청 6MB), `application-local.yml`, `application-prod.yml`을 만든다 (research 1-4, 1-7)
+- [X] T005 [P] 개발 서버가 `/api`를 `http://localhost:8080`으로 넘기도록 `../frontend/vite.config.js`에 `server.proxy`를 더한다(`VITE_USE_MOCK=false`로 실제 서버를 부를 때 필요)
 
 ---
 

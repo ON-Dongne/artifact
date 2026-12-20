@@ -21,7 +21,7 @@
 
 ### 1-1. 런타임과 프레임워크
 
-- **결정**: Java 17, Spring Boot 4.0.x(구현 시작일의 Spring Initializr 기본 안정판), Spring Web MVC, Spring Data JPA, Bean Validation, Flyway.
+- **결정**: Java 17 대상, Spring Boot 4.2.1(2026-12-20 Spring Initializr 기본 안정판), Spring Web MVC, Spring Data JPA, Bean Validation, Flyway.
 - **이유**: Java 17은 노션 메모와 사용자 지시로 정해져 있다. Spring Boot 4는 Java 17을 최소 버전으로 지원한다. 단일 서버(헌법 "MVP와 선택 기능")에 블로킹 MVC면 충분하다.
 - **검토한 대안**: Spring Boot 3.5. 4.0과 차이가 이 기능에 영향을 주지 않는다. 같은 해 공부 자료가 3.x 기준이면 B가 002 plan에서 3.5로 바꾸자고 할 수 있다. 그때는 이 결정을 고친다.
 
@@ -55,7 +55,7 @@
 
 ### 1-4. 스키마 관리
 
-- **결정**: Flyway. 마이그레이션 파일은 도메인 폴더로 나누고(`db/migration/alert/`, `db/migration/auth/` …) 버전은 작성 시각 `V202612201530__설명.sql` 형식으로 붙인다. `spring.jpa.hibernate.ddl-auto=validate`.
+- **결정**: Flyway. 마이그레이션 파일은 도메인 폴더로 나누고(`db/migration/alert/`, `db/migration/auth/` …) 버전은 작성 시각 `V202612201530__설명.sql` 형식으로 붙인다. Flyway 위치는 `classpath:db/migration` 하나로 두고 하위 폴더를 모두 읽는다. `spring.jpa.hibernate.ddl-auto=validate`.
 - **이유**: 기능 분담 7장의 "스키마 파일을 도메인별로 나누어 같은 파일을 동시에 고치지 않는다"를 지킨다. 시각 버전이라 두 사람이 따로 만들어도 번호가 겹치지 않는다.
 - **검토한 대안**: `ddl-auto=update`. 해제·파기(005)에서 어떤 테이블이 있는지 확정적으로 알아야 하므로 버렸다.
 

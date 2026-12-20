@@ -12,7 +12,7 @@
 
 ## Technical Context
 
-**Language/Version**: 서버 Java 17 · Spring Boot 4.0.x / 화면 JavaScript(ES2022), Vue 3.5
+**Language/Version**: 서버 Java 17 대상(개발 PC JDK 21 가능, `options.release = 17`) · Spring Boot 4.2.1 / 화면 JavaScript(ES2022), Vue 3.5
 
 **Primary Dependencies**: 서버는 Spring Web MVC, Spring Data JPA, Bean Validation, Flyway, Spring `RestClient`(OpenAI Responses API 호출)를 쓴다. 화면은 Vite, Vue Router, Pinia, vite-plugin-pwa, three, 카카오 지도 JS SDK를 쓴다.
 
