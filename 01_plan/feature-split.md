@@ -225,6 +225,8 @@ Kafka·MSA 같은 추가 항목은 버퍼를 쓰지 않고, 3단계가 버퍼 �
 /speckit-specify SPECIFY_FEATURE_DIRECTORY=specs/002-search-tracking <기능 설명>
 ```
 
+001과 002에 넣을 기능 설명 초안은 [specify-drafts.md](specify-drafts.md)에 있다.
+
 각 기능은 [공식 순서](https://github.github.io/spec-kit/reference/agentic-sdd.html)대로 specify → clarify → plan → checklist → tasks → analyze → implement → converge로 진행한다. 공식 문서상 clarify, checklist, analyze는 품질 검사용 선택 단계지만 우리는 clarify와 analyze를 빼지 않는다. 미결정 사항이 많고 두 사람의 명세가 서로 맞물리기 때문이다. checklist는 필요할 때만 쓴다. 각 명령은 따로 실행하고 결과를 본 뒤 다음으로 넘어간다. specify에는 기술 선택을 쓰지 않고 plan에서 정한다. analyze에서 모순이 나오면 그 내용을 가진 앞 단계로 돌아가 고친다.
 
 ## 10. 함께 정할 것
