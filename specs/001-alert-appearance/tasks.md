@@ -223,7 +223,8 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 - [ ] T070 [P] `../frontend/docs/screens.md`의 홈·상세·모의 발령 상태와 경로를 갱신한다(frontend 완료 기준 3)
 - [ ] T071 `../frontend`에서 `npm run build`와 `npm run lint`, `../backend`에서 `./gradlew test`를 돌려 모두 통과시킨다(SC-007)
 - [ ] T072 quickstart "로그 확인"으로 배포 서버 로그에 좌표·원문·키가 없는지 확인하고, 나오면 해당 로그 문을 고친다 (FR-025)
-- [ ] T073 상대(B)가 다른 기기에서 quickstart R1~R6을 따라 하고 결과를 MR에 남긴다. 통과 전에는 완료로 기록하지 않는다(헌법 IV, AGENTS.md)
+- [ ] T073 실제 키가 들어간 서버에서 [quickstart.md](./quickstart.md) R7(시연용 원문 5건)을 실행해 근거 없는 값이 0건인지 확인하고, 건별 결과(미상이 아닌 항목 수, 근거 없는 값 수, data-model.md `appearances.rejected_fields`)를 US4 MR에 적는다. 1건이라도 나오면 `../backend/src/main/resources/appearance/lexicon.json`이나 `../backend/src/main/java/com/ondongne/alert/domain/AppearanceValidator.java`를 고치고 그 사례를 T017 테스트에 더한다 (SC-003, T060·T061 다음)
+- [ ] T074 상대(B)가 다른 기기에서 quickstart R1~R7을 따라 하고 결과를 MR에 남긴다. 통과 전에는 완료로 기록하지 않는다(헌법 IV, AGENTS.md)
 
 ---
 
