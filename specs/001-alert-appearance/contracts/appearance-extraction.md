@@ -70,7 +70,7 @@
 }
 ```
 
-색 목록은 frontend `utils/appearance3d.js`의 색 이름에서 시작한다. `건장한`은 일부러 체형 사전에 넣지 않는다(clarify Q5의 예).
+색 목록은 frontend `utils/appearance3d.js`의 색 이름에서 시작한다. 한 글자 `청`은 지명(청담동 등)과 겹쳐 색 낱말에서 빼고, 품목 `청바지`에 `"colorKey": "denim"`을 붙여 색을 준다(품목의 `colorKey`는 선택). `건장한`은 일부러 체형 사전에 넣지 않는다(clarify Q5의 예).
 
 ### T-3 고정 사례
 

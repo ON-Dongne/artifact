@@ -49,45 +49,45 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 
 ### C1 공통
 
-- [ ] T006 [P] [contracts/common.md](./contracts/common.md)의 오류 응답을 `../backend/src/main/java/com/ondongne/common/error/ErrorCode.java`(`INVALID_INPUT`, `UNAUTHORIZED`, `FORBIDDEN`, `ALERT_NOT_FOUND`, `SEED_ALREADY_ACTIVE`, `PAYLOAD_TOO_LARGE`, `INTERNAL_ERROR`), `ErrorResponse.java`(`status`, `code`, `message`, `fieldErrors`), `BusinessException.java`로 만든다
-- [ ] T007 `../backend/src/main/java/com/ondongne/common/error/GlobalExceptionHandler.java`를 만든다. Bean Validation 오류는 `fieldErrors`의 `reason`(`REQUIRED`, `INVALID_FORMAT`, `OUT_OF_RANGE`, `TOO_LARGE`, `UNSUPPORTED_TYPE`)으로 바꾸고, 업로드 크기 초과는 413으로 보낸다. 응답과 로그에 입력값·스택 트레이스를 넣지 않는다 (T006 다음)
-- [ ] T008 [P] `../backend/src/main/java/com/ondongne/common/config/TimeConfig.java`에 `Clock` 빈을 두고, Jackson이 시각을 `+09:00` ISO 8601로 내보내게 한다 (contracts/common.md 경로와 형식)
-- [ ] T009 [P] `../backend/src/main/java/com/ondongne/common/config/CorsConfig.java`에 `ONDONGNE_CORS_ORIGINS`의 출처만 허용하는 CORS 설정을 둔다(local 프로필용)
-- [ ] T010 [P] `../backend/src/main/java/com/ondongne/common/logging/RequestLogFilter.java`를 만든다. 메서드·경로 템플릿·상태 코드·소요 시간만 남기고 쿼리 문자열(좌표)과 본문은 남기지 않는다 (research 1-8, FR-025)
+- [X] T006 [P] [contracts/common.md](./contracts/common.md)의 오류 응답을 `../backend/src/main/java/com/ondongne/common/error/ErrorCode.java`(`INVALID_INPUT`, `UNAUTHORIZED`, `FORBIDDEN`, `ALERT_NOT_FOUND`, `SEED_ALREADY_ACTIVE`, `PAYLOAD_TOO_LARGE`, `INTERNAL_ERROR`), `ErrorResponse.java`(`status`, `code`, `message`, `fieldErrors`), `BusinessException.java`로 만든다
+- [X] T007 `../backend/src/main/java/com/ondongne/common/error/GlobalExceptionHandler.java`를 만든다. Bean Validation 오류는 `fieldErrors`의 `reason`(`REQUIRED`, `INVALID_FORMAT`, `OUT_OF_RANGE`, `TOO_LARGE`, `UNSUPPORTED_TYPE`)으로 바꾸고, 업로드 크기 초과는 413으로 보낸다. 응답과 로그에 입력값·스택 트레이스를 넣지 않는다 (T006 다음)
+- [X] T008 [P] `../backend/src/main/java/com/ondongne/common/config/TimeConfig.java`에 `Clock` 빈을 두고, Jackson이 시각을 `+09:00` ISO 8601로 내보내게 한다 (contracts/common.md 경로와 형식)
+- [X] T009 [P] `../backend/src/main/java/com/ondongne/common/config/CorsConfig.java`에 `ONDONGNE_CORS_ORIGINS`의 출처만 허용하는 CORS 설정을 둔다(local 프로필용)
+- [X] T010 [P] `../backend/src/main/java/com/ondongne/common/logging/RequestLogFilter.java`를 만든다. 메서드·경로 템플릿·상태 코드·소요 시간만 남기고 쿼리 문자열(좌표)과 본문은 남기지 않는다 (research 1-8, FR-025)
 
 ### C3 데이터
 
-- [ ] T011 `../backend/src/main/resources/db/migration/alert/V202612201500__create_alert_tables.sql`에 네 테이블을 만든다. 각 열의 형식·필수·범위·UNIQUE·FK·인덱스는 data-model.md를 따른다. `alerts`는 data-model.md `alerts.source`, `alerts.is_seed`, `alerts.status`, `alerts.region_name`, `alerts.last_seen_addr`, `alerts.last_seen_lat`, `alerts.last_seen_lng`, `alerts.raw_message`, `alerts.issued_at`, `alerts.released_at`, `alerts.issued_by`(FK 없음)이다. `missing_persons`는 data-model.md `missing_persons.alert_id`, `missing_persons.missing_at`, `missing_persons.name_masked`, `missing_persons.gender`, `missing_persons.age`, `missing_persons.photo_path`이다. `appearances`는 data-model.md `appearances.person_id`, `appearances.extract_status`, `appearances.height_cm`, `appearances.body_type_text`, `appearances.body_type_level`, `appearances.top`, `appearances.top_color_key`, `appearances.bottom`, `appearances.bottom_color_key`, `appearances.shoes`, `appearances.shoes_color_key`, `appearances.features`, `appearances.rejected_fields`, `appearances.model`, `appearances.extracted_at`이다. `app_meta`는 data-model.md `app_meta.meta_key`, `app_meta.meta_value`이다. 열거형 값은 CHECK 제약으로 막는다
-- [ ] T012 [P] `../backend/src/main/java/com/ondongne/alert/domain/`에 열거형 `AlertSource`(data-model.md `alerts.source`), `AlertStatus`(data-model.md `alerts.status`), `ExtractStatus`(data-model.md `appearances.extract_status`), `BodyTypeLevel`(data-model.md `appearances.body_type_level`), `Gender`(data-model.md `missing_persons.gender`)를 만든다
-- [ ] T013 `../backend/src/main/java/com/ondongne/alert/domain/`에 JPA 엔티티 `Alert.java`, `MissingPerson.java`, `Appearance.java`, `AppMeta.java`를 T011 열과 같게 만들고, 미상은 `null`로 둔다(data-model.md 인상착의 절). 실종자 행이 없는 해제 경보도 읽을 수 있게 관계를 선택적으로 둔다 (T011, T012 다음)
-- [ ] T014 `../backend/src/main/java/com/ondongne/alert/infra/`에 `AlertRepository`(진행 중 목록 조회, `is_seed`·`ACTIVE` 존재 확인), `MissingPersonRepository`, `AppearanceRepository`, `AppMetaRepository`를 만든다 (T013 다음)
-- [ ] T015 [P] `../backend/src/main/java/com/ondongne/alert/infra/LocalPhotoStorage.java`를 만든다. `${ONDONGNE_UPLOAD_DIR}/alerts/{alertId}/` 아래 저장·읽기를 맡고, 저장 경로는 data-model.md `missing_persons.photo_path` 형식의 상대 경로로 돌려준다 (research 2-6)
+- [X] T011 `../backend/src/main/resources/db/migration/alert/V202612201500__create_alert_tables.sql`에 네 테이블을 만든다. 각 열의 형식·필수·범위·UNIQUE·FK·인덱스는 data-model.md를 따른다. `alerts`는 data-model.md `alerts.source`, `alerts.is_seed`, `alerts.status`, `alerts.region_name`, `alerts.last_seen_addr`, `alerts.last_seen_lat`, `alerts.last_seen_lng`, `alerts.raw_message`, `alerts.issued_at`, `alerts.released_at`, `alerts.issued_by`(FK 없음)이다. `missing_persons`는 data-model.md `missing_persons.alert_id`, `missing_persons.missing_at`, `missing_persons.name_masked`, `missing_persons.gender`, `missing_persons.age`, `missing_persons.photo_path`이다. `appearances`는 data-model.md `appearances.person_id`, `appearances.extract_status`, `appearances.height_cm`, `appearances.body_type_text`, `appearances.body_type_level`, `appearances.top`, `appearances.top_color_key`, `appearances.bottom`, `appearances.bottom_color_key`, `appearances.shoes`, `appearances.shoes_color_key`, `appearances.features`, `appearances.rejected_fields`, `appearances.model`, `appearances.extracted_at`이다. `app_meta`는 data-model.md `app_meta.meta_key`, `app_meta.meta_value`이다. 열거형 값은 CHECK 제약으로 막는다
+- [X] T012 [P] `../backend/src/main/java/com/ondongne/alert/domain/`에 열거형 `AlertSource`(data-model.md `alerts.source`), `AlertStatus`(data-model.md `alerts.status`), `ExtractStatus`(data-model.md `appearances.extract_status`), `BodyTypeLevel`(data-model.md `appearances.body_type_level`), `Gender`(data-model.md `missing_persons.gender`)를 만든다
+- [X] T013 `../backend/src/main/java/com/ondongne/alert/domain/`에 JPA 엔티티 `Alert.java`, `MissingPerson.java`, `Appearance.java`, `AppMeta.java`를 T011 열과 같게 만들고, 미상은 `null`로 둔다(data-model.md 인상착의 절). 실종자 행이 없는 해제 경보도 읽을 수 있게 관계를 선택적으로 둔다 (T011, T012 다음)
+- [X] T014 `../backend/src/main/java/com/ondongne/alert/infra/`에 `AlertRepository`(진행 중 목록 조회, `is_seed`·`ACTIVE` 존재 확인), `MissingPersonRepository`, `AppearanceRepository`, `AppMetaRepository`를 만든다 (T013 다음)
+- [X] T015 [P] `../backend/src/main/java/com/ondongne/alert/infra/LocalPhotoStorage.java`를 만든다. `${ONDONGNE_UPLOAD_DIR}/alerts/{alertId}/` 아래 저장·읽기를 맡고, 저장 경로는 data-model.md `missing_persons.photo_path` 형식의 상대 경로로 돌려준다 (research 2-6)
 
 ### 착의 사전과 원문 대조 (시드와 US4가 같이 씀)
 
-- [ ] T016 [P] `../backend/src/main/resources/appearance/lexicon.json`을 [contracts/appearance-extraction.md](./contracts/appearance-extraction.md)의 사전 모양으로 만든다. 색은 `../frontend/src/utils/appearance3d.js`의 색 이름을 모두 옮기고, 품목(상의·하의·신발·모자·안경 등)과 체형 묶음을 채운다. `건장한`은 체형 사전에 넣지 않는다
-- [ ] T017 [P] T-3 자동 테스트를 `../backend/src/test/java/com/ondongne/alert/domain/AppearanceValidatorTest.java`에 쓴다. contracts/appearance-extraction.md "T-3 고정 사례" 6건과 spec US4 시나리오 2·3을 넣는다. 구현 전에 실패하는지 확인한다 (FR-009)
-- [ ] T018 `../backend/src/main/java/com/ondongne/alert/domain/Lexicon.java`(T016 로딩)와 `AppearanceValidator.java`를 만든다. contracts/appearance-extraction.md "원문 대조 규칙" 1~6번대로 data-model.md `appearances.top`, `appearances.bottom`, `appearances.shoes`, `appearances.height_cm`, `appearances.body_type_text`, `appearances.body_type_level`, `appearances.features`를 판정한다. 색 키(data-model.md `appearances.top_color_key`, `appearances.bottom_color_key`, `appearances.shoes_color_key`)와 data-model.md `appearances.rejected_fields`를 채우고, 언어 모델은 부르지 않는다. T017이 통과해야 한다 (T016, T017 다음)
+- [X] T016 [P] `../backend/src/main/resources/appearance/lexicon.json`을 [contracts/appearance-extraction.md](./contracts/appearance-extraction.md)의 사전 모양으로 만든다. 색은 `../frontend/src/utils/appearance3d.js`의 색 이름을 모두 옮기고, 품목(상의·하의·신발·모자·안경 등)과 체형 묶음을 채운다. `건장한`은 체형 사전에 넣지 않는다
+- [X] T017 [P] T-3 자동 테스트를 `../backend/src/test/java/com/ondongne/alert/domain/AppearanceValidatorTest.java`에 쓴다. contracts/appearance-extraction.md "T-3 고정 사례" 6건과 spec US4 시나리오 2·3을 넣는다. 구현 전에 실패하는지 확인한다 (FR-009)
+- [X] T018 `../backend/src/main/java/com/ondongne/alert/domain/Lexicon.java`(T016 로딩)와 `AppearanceValidator.java`를 만든다. contracts/appearance-extraction.md "원문 대조 규칙" 1~6번대로 data-model.md `appearances.top`, `appearances.bottom`, `appearances.shoes`, `appearances.height_cm`, `appearances.body_type_text`, `appearances.body_type_level`, `appearances.features`를 판정한다. 색 키(data-model.md `appearances.top_color_key`, `appearances.bottom_color_key`, `appearances.shoes_color_key`)와 data-model.md `appearances.rejected_fields`를 채우고, 언어 모델은 부르지 않는다. T017이 통과해야 한다 (T016, T017 다음)
 
 ### C3·C8 시드
 
-- [ ] T019 [P] `../backend/src/main/resources/seed/test-alert.json`을 만든다. 진행 중 TEST 경보 1건과 해제 TEST 경보 1건이고, 해제 건에는 실종자·착의가 없다. 진행 건의 원문은 스토리보드 v2 1단계 원문(`170cm, 마른 체형, 검정 반소매, 남색 반바지, 흰머리`)이고, 장소는 `역삼공원 정문`, 가린 이름·성별·나이·실종 일시를 넣는다. 착의 결과는 신발이 미상이다. `../backend/src/main/resources/seed/test-person.png`에는 실사가 아닌 가상 인물 일러스트를 둔다 (research 2-4)
-- [ ] T020 `../backend/src/main/java/com/ondongne/alert/application/SeedAlertService.java`를 만든다. `createSeed()`는 T019를 읽어 경보·실종자·착의를 새 번호로 만들고 data-model.md `alerts.is_seed`를 `true`로, data-model.md `alerts.source`를 `TEST`로 한다. 좌표는 `ONDONGNE_SEED_LAT/LNG`(기본 37.5006, 127.0364), 사진은 T015로 복사하고 착의는 T018을 거친다 (T014, T015, T018, T019 다음)
-- [ ] T021 `../backend/src/main/java/com/ondongne/alert/application/SeedInitializer.java`(ApplicationRunner)를 만든다. data-model.md `app_meta.meta_key` `seed.initialized`가 없을 때만 T020을 실행하고 표시를 남긴다. 재시작하면 다시 만들지 않는다 (FR-006, T020 다음)
+- [X] T019 [P] `../backend/src/main/resources/seed/test-alert.json`을 만든다. 진행 중 TEST 경보 1건과 해제 TEST 경보 1건이고, 해제 건에는 실종자·착의가 없다. 진행 건의 원문은 스토리보드 v2 1단계 원문(`170cm, 마른 체형, 검정 반소매, 남색 반바지, 흰머리`)이고, 장소는 `역삼공원 정문`, 가린 이름·성별·나이·실종 일시를 넣는다. 착의 결과는 신발이 미상이다. `../backend/src/main/resources/seed/test-person.png`에는 실사가 아닌 가상 인물 일러스트를 둔다 (research 2-4)
+- [X] T020 `../backend/src/main/java/com/ondongne/alert/application/SeedAlertService.java`를 만든다. `createSeed()`는 T019를 읽어 경보·실종자·착의를 새 번호로 만들고 data-model.md `alerts.is_seed`를 `true`로, data-model.md `alerts.source`를 `TEST`로 한다. 좌표는 `ONDONGNE_SEED_LAT/LNG`(기본 37.5006, 127.0364), 사진은 T015로 복사하고 착의는 T018을 거친다 (T014, T015, T018, T019 다음)
+- [X] T021 `../backend/src/main/java/com/ondongne/alert/application/SeedInitializer.java`(ApplicationRunner)를 만든다. data-model.md `app_meta.meta_key` `seed.initialized`가 없을 때만 T020을 실행하고 표시를 남긴다. 재시작하면 다시 만들지 않는다 (FR-006, T020 다음)
 
 ### B가 쓰는 조회 메서드
 
-- [ ] T022 `../backend/src/main/java/com/ondongne/alert/application/AlertQueryService.java`에 `isActive(alertId)`를 만든다. 다른 도메인(002·004)이 경보 상태를 확인하는 유일한 입구다 (contracts/alerts.md "B가 쓰는 방법", T014 다음)
+- [X] T022 `../backend/src/main/java/com/ondongne/alert/application/AlertQueryService.java`에 `isActive(alertId)`를 만든다. 다른 도메인(002·004)이 경보 상태를 확인하는 유일한 입구다 (contracts/alerts.md "B가 쓰는 방법", T014 다음)
 
 ### 테스트 기반
 
-- [ ] T023 [P] `../backend/src/test/java/com/ondongne/support/PostgresTestBase.java`(Testcontainers PostgreSQL 16, 정적 컨테이너 재사용)와 `../backend/src/test/resources/application-test.yml`을 만든다. 테스트 픽스처의 좌표·원문은 가상 값이다
+- [X] T023 [P] `../backend/src/test/java/com/ondongne/support/PostgresTestBase.java`(Testcontainers PostgreSQL 16, 정적 컨테이너 재사용)와 `../backend/src/test/resources/application-test.yml`을 만든다. 테스트 픽스처의 좌표·원문은 가상 값이다
 
 ### C7 1차 배포
 
-- [ ] T024 [P] `../backend/Dockerfile`(Java 17 런타임, 빌드된 jar 실행)과 `../backend/compose.prod.yaml`(nginx, backend, db, 업로드 볼륨, `.env` 주입)을 만든다 (research 4절)
-- [ ] T025 [P] `../backend/deploy/nginx.conf`를 만든다. `/`는 `../frontend` 빌드 결과(정적, SPA fallback), `/api`는 backend로 넘기고, 80→443으로 바꾸고, Let's Encrypt 인증서 경로를 쓴다
-- [ ] T026 `../backend/deploy/deploy.sh`를 만든다. 프론트 `npm run build` 결과 복사, `./gradlew bootJar`, `docker compose -f compose.prod.yaml up -d` 순서이고 certbot 최초 발급 절차를 주석으로 단다 (T024, T025 다음)
+- [X] T024 [P] `../backend/Dockerfile`(Java 17 런타임, 빌드된 jar 실행)과 `../backend/compose.prod.yaml`(nginx, backend, db, 업로드 볼륨, `.env` 주입)을 만든다 (research 4절)
+- [X] T025 [P] `../backend/deploy/nginx.conf`를 만든다. `/`는 `../frontend` 빌드 결과(정적, SPA fallback), `/api`는 backend로 넘기고, 80→443으로 바꾸고, Let's Encrypt 인증서 경로를 쓴다
+- [X] T026 `../backend/deploy/deploy.sh`를 만든다. 프론트 `npm run build` 결과 복사, `./gradlew bootJar`, `docker compose -f compose.prod.yaml up -d` 순서이고 certbot 최초 발급 절차를 주석으로 단다 (T024, T025 다음)
 - [ ] T027 서버(SSAFY 제공 EC2와 도메인, 없으면 개인 VM과 무료 동적 DNS)에 T026으로 배포한다. 배포 주소를 [quickstart.md](./quickstart.md)의 `{배포 주소}`에 적고, 카카오 개발자 콘솔의 JS 키 허용 도메인에 더한다 (C7, research 4절)
 
 **Checkpoint**: `./gradlew test`가 T-3을 포함해 통과하고, 빈 DB로 처음 띄우면 시드 2건이 생기며, 재시작해도 늘지 않는다. 배포 주소가 HTTPS로 열린다. 여기까지 `feature/001-base`로 병합하고 B에게 알린다.
