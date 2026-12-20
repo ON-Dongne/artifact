@@ -11,7 +11,7 @@
 
 ## 작업 환경
 
-GitLab 03_team의 artifact, frontend, backend를 같은 부모 폴더 아래 둔다. Spec Kit은 artifact에서 실행한다. 각자 별도 체크아웃을 사용한다. 팀 공유는 Git으로 한다. 기존 변경을 확인한 뒤 문서는 docs/기능명, 화면과 서버는 각각 feature/기능명 브랜치를 사용한다.
+GitLab 03_team의 artifact, frontend, backend를 같은 부모 폴더 아래 둔다. Spec Kit은 artifact에서 실행한다. 각자 별도 체크아웃을 사용한다. 팀 공유는 Git으로 한다. 기존 변경을 확인한 뒤 문서는 docs/기능명, 화면과 서버는 각각 feature/기능명 브랜치를 사용한다. 명세와 이슈, MR을 잇는 방법은 아래 [이슈·브랜치·MR](#이슈브랜치mr)을 따른다.
 
 | 도구 | 헌법 검토 | 새 기능 명세 | 스킬 위치 |
 |---|---|---|---|
@@ -34,5 +34,19 @@ PowerShell 7에서 `./tools/check-sdd.ps1`로 설치 상태를 확인한다. 이
 5. **Implement → Converge**에서 두 코드 저장소의 MR과 검증 결과를 연결한다. 미충족 항목을 작업에 추가하고 다시 검증한다. 확인된 명세는 Git에 남긴다.
 
 각 단계를 따로 검토한다. 새 기능의 번호는 기능 분담 9장대로 미리 정해 두고, 명세를 만들면 바로 상대에게 공유한다. 이미 생성된 기능을 다시 선택할 때만 `./tools/select-feature.ps1 001`처럼 해당 번호를 쓴다. 선택값은 Git이 무시하는 .specify/feature.json에 저장된다.
+
+## 이슈·브랜치·MR
+
+Spec Kit에는 GitLab 이슈를 만드는 공식 기능이 없다. 공식 확장은 GitHub용이고, GitLab용은 검증되지 않은 커뮤니티 확장이라 설치할 수 없다. 그래서 아래 흐름을 직접 따른다. 노션 [Git](https://app.notion.com/p/432f58c3261e816fb552d9c7a84d763c) 페이지에도 같은 내용이 있다.
+
+| 무엇 | 어디 | 이름 | 언제 |
+|---|---|---|---|
+| 이슈 | artifact, 명세 하나에 하나 | `[001] 경보 발령과 조회, 착의 추출` | specify로 명세 폴더를 만들 때 연다. converge가 끝나면 담당자가 닫는다 |
+| 명세 브랜치와 MR | artifact | `docs/001-alert-appearance` | specify 때 Draft MR을 열고 단계마다 커밋한다. analyze까지 끝나면 상대가 확인하고 병합한다 |
+| 코드 브랜치와 MR | frontend, backend | 공통 작업은 `feature/001-base`, 사용자 스토리는 `feature/001-us1` | tasks.md의 Setup·Foundational 묶음 하나, 사용자 스토리 하나마다 MR 하나. 공통 작업 MR을 먼저 병합한다 |
+
+MR 설명은 각 저장소의 `.gitlab/merge_request_templates/Default.md`를 따른다. 이슈는 다른 저장소에서 `artifact#3`처럼 가리킨다. 화면과 서버가 같이 바뀌면 두 MR이 서로를 적는다. 커밋 메시지는 지금 규칙대로 `type: 설명`이고 이슈 번호는 커밋이 아니라 MR에 적는다.
+
+병합은 상대가 MR의 확인 방법을 다른 기기나 별도 세션에서 따라 해 본 뒤에 한다(헌법 IV). 상대가 승인하면 작성자가 병합하고 브랜치를 지운다. 구현 중 tasks.md의 완료 체크와 converge 기록은 artifact master에 바로 올려도 된다.
 
 [공식 도입 가이드](https://github.github.io/spec-kit/how-to/existing-projects.html) · [단계별 명령](https://github.github.io/spec-kit/reference/agentic-sdd.html)
