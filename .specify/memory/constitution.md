@@ -11,7 +11,7 @@ IV 기능 하나를 두 저장소에서 끝까지 검증한다 → 한 사람이
 추가 원칙 V 실제 공공 API 수집을 검증한다
 추가 절 MVP와 선택 기능, 검토 절차
 삭제 항목 단일 배포를 영구 고정하던 제약. 기본 구성은 유지한다.
-후속 TODO(RATIFICATION_DATE) 두 사람의 합의일 기록. 커밋 전 이 주석을 제거한다.
+후속 TODO(RATIFICATION_DATE) 두 사람의 합의일 기록.
 -->
 
 # ON동네 Constitution
