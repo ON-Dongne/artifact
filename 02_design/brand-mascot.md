@@ -2,7 +2,10 @@
 
 AI 에이전트(Claude · Codex · Antigravity · 이미지 생성 모델)와 팀원이 화면·아이콘·캐릭터 에셋을 만들 때 일관된 톤을 유지하기 위한 기준 문서다.
 
-- **마스터 기준 이미지**: [`../assets/mascot-master.png`](../assets/mascot-master.png) (`1024×1024`, 투명 배경 RGBA PNG)
+- **확정 브랜드 에셋 (`assets/`)**:
+  - 마스터 마스코트: [`../assets/mascot-master.png`](../assets/mascot-master.png) (`1024×1024`, 투명 배경 RGBA PNG — 파생 에셋 생성 시 기준 원본)
+  - PWA 앱 아이콘: [`../assets/pwa-icon.png`](../assets/pwa-icon.png) (`1024×1024`, 딥 네이비 풀블리드 · Maskable 안전 여백 적용, `192×192`·`512×512` 리사이즈 원본)
+  - 가로형 브랜드 로고: [`../assets/logo-horizontal.png`](../assets/logo-horizontal.png) (`1344×756`, 투명 배경 RGBA PNG — 라이트 헤더·스플래시·발표 슬라이드용)
 - **브랜드 컨셉**: **야간 가로등 수호자** — 어두운 밤길 실종 수색을 따뜻하게 밝히는 **딥 네이비 + 웜 앰버** 조합.
   - 기존 프로토타입의 종이색 배경(`#F4F3EF`) + 코랄 주황(`#FF5A1F`) 조합은 사용하지 않는다(일반 AI 템플릿 인상 방지).
   - 헌법 IV에 따라 `frontend/src/styles/tokens.css` 재설계 시 아래 팔레트를 기준으로 맞춘다.
@@ -89,7 +92,20 @@ Strict constraints:
 ```
 
 ### 권장 파생 에셋 목록 (필요할 때 생성)
-- **온보딩 / 홈 환영**: 마스터 이미지(`mascot-master.png`) 그대로 사용
+- **온보딩 / 홈 환영**: 마스터 이미지(`mascot-master.png`) 또는 가로형 로고(`logo-horizontal.png`) 사용
+- **PWA 앱 아이콘 (`192×192`, `512×512`)**: 확정 원본 [`../assets/pwa-icon.png`](../assets/pwa-icon.png)을 리사이즈해 `frontend/public/`에 배치
+- **다크 배경용 가로 로고**: 필요 시 `logo-horizontal.png`의 `동네` 글자만 화이트(`#FFFFFF`)로 변경해 생성
 - **수색 중 / 지도 마커**: 작은 3D 위치핀을 들거나 앞을 살피는 포즈
 - **빈 상태 / 수색 종료 감사**: 두 손을 모으거나 작은 하트/불빛을 안은 차분한 미소 포즈
-- **PWA 앱 아이콘 (`192×192`, `512×512`)**: 얼굴~지붕 전구 클로즈업, 딥 네이비(`#1E3A8A`) 또는 깨끗한 화이트 배경에 배치
+
+---
+
+## 5. 확정 로고 생성 프롬프트 기록
+
+### PWA 앱 아이콘 (`assets/pwa-icon.png`)
+- 기준 이미지: `assets/mascot-master.png`
+- 구성: 1:1 풀블리드 딥 네이비(`#1E3A8A` → `#172554`) 배경 + 80% Maskable 안전 여백 안에 마스터 마스코트 + 하단 굵은 둥근 산세리프 `ON동네`(`ON` `#FFB703`, `동네` `#FFFFFF`).
+
+### 가로형 브랜드 로고 (`assets/logo-horizontal.png`)
+- 기준 이미지: `assets/mascot-master.png`
+- 구성: 투명 배경(RGBA PNG), 왼쪽 마스터 마스코트 + 오른쪽 세로 중앙 굵은 둥근 산세리프 `ON동네`(`ON` `#F59E0B`, `동네` `#1E3A8A`). 배경·카드·바닥 그림자·부제 없음.
