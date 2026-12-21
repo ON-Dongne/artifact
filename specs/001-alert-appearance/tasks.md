@@ -128,17 +128,18 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 
 ### 서버
 
-- [ ] T038 [P] [US2] `../backend/src/main/java/com/ondongne/alert/api/dto/AlertDetailResponse.java`를 contracts/alerts.md 상세 응답대로 만든다. `sourceLabel`은 TEST면 `TEST · 모의 발령`이다. `missingPerson`은 data-model.md `missing_persons.missing_at`, `missing_persons.name_masked`, `missing_persons.gender`, `missing_persons.age`에서 채운다. `appearance`는 data-model.md `appearances.extract_status`가 `SUCCESS`일 때만 항목을 채우고 아니면 상태만 준다. `bodyType`은 `{ text, level }`, 의류는 `{ text, colorKey }`이다
-- [ ] T039 [US2] `AlertQueryService.getActiveDetail(alertId)`를 `../backend/src/main/java/com/ondongne/alert/application/AlertQueryService.java`에 더한다. data-model.md `alerts.status`가 `ACTIVE`가 아니거나 경보가 없으면 같은 `404 ALERT_NOT_FOUND`를 던진다 (FR-019, research 2-2, T038 다음)
-- [ ] T040 [US2] `../backend/src/main/java/com/ondongne/alert/api/AlertController.java`에 `GET /api/alerts/{alertId}`를 `no-store`로 더한다 (T039 다음)
+- [X] T038 [P] [US2] `../backend/src/main/java/com/ondongne/alert/api/dto/AlertDetailResponse.java`를 contracts/alerts.md 상세 응답대로 만든다. `sourceLabel`은 TEST면 `TEST · 모의 발령`이다. `missingPerson`은 data-model.md `missing_persons.missing_at`, `missing_persons.name_masked`, `missing_persons.gender`, `missing_persons.age`에서 채운다. `appearance`는 data-model.md `appearances.extract_status`가 `SUCCESS`일 때만 항목을 채우고 아니면 상태만 준다. `bodyType`은 `{ text, level }`, 의류는 `{ text, colorKey }`이다
+- [X] T039 [US2] `AlertQueryService.getActiveDetail(alertId)`를 `../backend/src/main/java/com/ondongne/alert/application/AlertQueryService.java`에 더한다. data-model.md `alerts.status`가 `ACTIVE`가 아니거나 경보가 없으면 같은 `404 ALERT_NOT_FOUND`를 던진다 (FR-019, research 2-2, T038 다음)
+- [X] T040 [US2] `../backend/src/main/java/com/ondongne/alert/api/AlertController.java`에 `GET /api/alerts/{alertId}`를 `no-store`로 더한다 (T039 다음)
 
 ### 화면
 
-- [ ] T041 [P] [US2] `../frontend/src/utils/appearance3d.js`를 고친다. 색은 문장에서 찾지 않고 서버 `colorKey`→색 값 표에서 고르고, 미상은 `#9CA3AF`이다. 체형은 `level`로 THIN 0.85·AVERAGE 1·HEAVY 1.2 폭을 쓰고, `null`이면 보통 폭이다. 키는 기존 비율 계산을 유지한다 (FR-016, research 5절)
-- [ ] T042 [US2] `../frontend/src/components/alert/Figure3D.vue`를 고친다. 얼굴 형상(눈·코·입·피부 질감)을 만들지 않고, 앞·옆·뒤 버튼과 드래그 회전을 두며, 위에 "참고용 착의 모델 (얼굴 비재현)" 배지를 고정한다. 체형 단계가 미상이면 "체형 미상"을 표시한다 (FR-016, 헌법 II, T041 다음)
-- [ ] T043 [P] [US2] `../frontend/src/components/alert/AppearanceChips.vue`를 고친다. 여섯 항목을 다 보여 주고 `null`은 회색 "미상"이다. 체형은 단계가 미상이어도 `bodyType.text`를 보여 주고, `PENDING`은 "추출 중", `FAILED`는 "추출 실패"로 보인다 (FR-010, clarify Q5)
-- [ ] T044 [P] [US2] `../frontend/src/utils/format.js`에 가린 이름·성별·나이 표기(없으면 "미상")와 실종 일시 표기를 더한다
-- [ ] T045 [US2] `../frontend/src/views/AlertDetailView.vue`를 고친다. 원본 사진(대체 이미지), 원문 전문, 실종 장소·일시, 기본 정보, 착의 칩, 출처, 3D를 그린다. 추출이 실패하면 원문 영역을 펼친다. 하단에는 002·004 버튼 컴포넌트를 끼울 빈 슬롯 `<div class="actions" data-slot="search-report-112">`를 둔다 (FR-015, FR-017, 스토리보드 v2 5-2절, T042, T043, T044 다음)
+- [X] T041 [P] [US2] `../frontend/src/utils/appearance3d.js`를 고친다. 색은 문장에서 찾지 않고 서버 `colorKey`→색 값 표에서 고르고, 미상은 `#9CA3AF`이다. 체형은 `level`로 THIN 0.85·AVERAGE 1·HEAVY 1.2 폭을 쓰고, `null`이면 보통 폭이다. 키는 기존 비율 계산을 유지한다 (FR-016, research 5절)
+- [X] T042 [US2] `../frontend/src/components/alert/Figure3D.vue`를 고친다. 얼굴 형상(눈·코·입·피부 질감)을 만들지 않고, 앞·옆·뒤 버튼과 드래그 회전을 두며, 위에 "참고용 착의 모델 (얼굴 비재현)" 배지를 고정한다. 체형 단계가 미상이면 "체형 미상"을 표시한다 (FR-016, 헌법 II, T041 다음)
+- [X] T043 [P] [US2] `../frontend/src/components/alert/AppearanceChips.vue`를 고친다. 여섯 항목을 다 보여 주고 `null`은 회색 "미상"이다. 체형은 단계가 미상이어도 `bodyType.text`를 보여 주고, `PENDING`은 "추출 중", `FAILED`는 "추출 실패"로 보인다 (FR-010, clarify Q5)
+- [X] T044 [P] [US2] `../frontend/src/utils/format.js`에 가린 이름·성별·나이 표기(없으면 "미상")와 실종 일시 표기를 더한다
+- [X] T045 [US2] `../frontend/src/views/AlertDetailView.vue`를 고친다. 원본 사진(대체 이미지), 원문 전문, 실종 장소·일시, 기본 정보, 착의 칩, 출처, 3D를 그린다. 추출이 실패하면 원문 영역을 펼친다. 하단에는 002·004 버튼 컴포넌트를 끼울 빈 슬롯 `<div class="actions" data-slot="search-report-112">`를 둔다 (FR-015, FR-017, 스토리보드 v2 5-2절, T042, T043, T044 다음)
+- [X] T075 [US2] 홈 지도의 경보 핀을 누르면 그 경보의 상세로 이동하게 한다. `../frontend/src/components/common/KakaoMap.vue`는 `alertId`가 있는 마커만 누를 수 있는 버튼으로 그리고(누르는 영역 44px 이상, 화면 낭독기용 이름) 누르면 `select-marker` 이벤트로 `alertId`를 알린다. `alertId`가 없는 내 위치 마커와 다른 화면의 지도(`pick`, `select-zone`)는 지금처럼 동작한다. `../frontend/src/views/HomeView.vue`는 경보 마커에 `alertId`를 넣고 이벤트를 받아 `/alerts/:id`로 이동한다 (FR-015, US2 인수 시나리오 1, T037, T045 다음)
 
 **Checkpoint**: quickstart R3이 통과한다. US1과 이어서 홈→상세가 30초, 세 번 이하의 누름이다(SC-001).
 
