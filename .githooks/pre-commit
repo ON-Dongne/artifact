@@ -6,8 +6,8 @@ if command -v python >/dev/null 2>&1 && python -c "import sys; raise SystemExit(
 elif command -v python3 >/dev/null 2>&1; then
   PY=python3
 else
-  echo "[FAIL] Python 3 is required to run tools/check_brand.py" >&2
+  echo "[FAIL] Python 3 is required to run tools/check_lock.py" >&2
   exit 1
 fi
 
-"$PY" tools/check_brand.py
+"$PY" tools/check_lock.py

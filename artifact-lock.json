@@ -1,0 +1,70 @@
+{
+  "lock_schema": 1,
+  "versions": {
+    "speckit": "1.5.1",
+    "constitution": "1.1.0",
+    "brand": "1.0.0"
+  },
+  "documents": {
+    ".specify/memory/constitution.md": {
+      "sha256": "6c0f048315f28b38dfa71e4ec46745cea461e16a06bc1baa2b08f2b44a5e880d",
+      "reason": "승인된 프로젝트 헌법 (4차 회의 합의, 버전 변경은 양쪽 합의 필요)"
+    },
+    ".specify/integration.json": {
+      "sha256": "b0c5f39d162ba5bd20f789e485523cd058586dedaa9d65d612ee126a2eb66e9f",
+      "reason": "Spec Kit CLI 버전 및 에이전트 연동 기준"
+    },
+    "SDD.md": {
+      "sha256": "0a960d45532dd43ccec8fe9cd63e8c2bfc448e1c4ed4391126c29696eca02387",
+      "reason": "작업 절차·이슈·브랜치·MR 팀 합의 규칙"
+    },
+    "01_plan/feature-split.md": {
+      "sha256": "97438781efc833046c520824c7c270c8fa5b82178ab49d489f9f9f3af7cd6170",
+      "reason": "A/B 기능 분담 및 공통 영역(C1~C8) 소유권 합의"
+    },
+    "02_design/brand-mascot.md": {
+      "sha256": "a645ed30f250593073112c2d96af7a29cc7e9410eb85a1f103686c4d610aaf8f",
+      "reason": "확정 브랜드 컬러·마스코트 스펙 및 프롬프트 기준"
+    }
+  },
+  "assets": {
+    "assets/mascot-master.png": {
+      "sha256": "49f8a360fceb0c9e99eca5bebba38319092d7fea49262e1551340458a5391400",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "reason": "마스코트 기준 원본 (파생 에셋 레퍼런스)"
+    },
+    "assets/pwa-icon.png": {
+      "sha256": "c376882c45bf3c609be8c6eee0d5ec999b343d91a144d4b64f2e17d47855ed3f",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "reason": "PWA 앱 아이콘 확정 원본"
+    },
+    "assets/logo-horizontal.png": {
+      "sha256": "91975e85c0d78dd4eddd30c66cec9b1c8e0c631699e3c75da1e03544b2388df5",
+      "size": [
+        1344,
+        756
+      ],
+      "alpha": true,
+      "reason": "가로형 브랜드 로고 확정 원본"
+    }
+  },
+  "colors": {
+    "primary": "#1E3A8A",
+    "primary_dark": "#172554",
+    "accent": "#FFB703",
+    "accent_glow": "#FFF3B0",
+    "body": "#F8FAFC",
+    "body_shadow": "#DBEAFE",
+    "app_bg_light": "#F6F8FB",
+    "app_bg_dark": "#0F1420",
+    "alert": "#D92D20"
+  }
+}
