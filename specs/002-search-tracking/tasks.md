@@ -133,7 +133,7 @@ description: "002 시민 수색 참여와 이동 경로 기록 작업 목록"
 
 - [X] T035 [P] [US2] `../frontend/src/composables/useWakeLock.js`를 구현한다. 모듈 단일 `sentinel` 핸들·`navigator.wakeLock.request('screen')`·`document.visibilitychange` 재획득·`release()` 즉시 해제를 지원하며 미지원 환경에서도 안전하게 동작한다 (FR-006, FR-018, clarify Q3)
 - [X] T036 [P] [US2] `../frontend/src/composables/useSearchTracker.js`와 `../frontend/src/stores/search.js`(명시적 `reset()`·`abortActiveForAuthLoss()` 포함)를 구현한다. 세션 `activeSession` 상태, `sessionStorage`(`ondongne.pendingTracks.{sessionId}`) 미전송 버퍼, `clientSeq` 단조 증가(`lastClientSeq + 1` 승계), 10초/5개 묶음 전송(`suppressToast: true`), 재접속 시 `GET /api/searches/active` 복구(및 `204` 수신 시 오래된 `pendingTracks.*` 소거), 타 경보 중복 안내 상태를 관리한다 (T027, T028, T035 다음) ([contracts/frontend-common.md](./contracts/frontend-common.md), FR-006, FR-011, FR-013, FR-015, FR-018)
-- [X] T037 [US2] `../frontend/src/components/common/KakaoMap.vue`에 `@ready`·`<slot />`을 A와 조율해 추가하고 `../frontend/src/components/search/SearchPathLayer.vue`(구간별 다중 `Polyline` 렌더링)를 만든 뒤 `../frontend/src/views/SearchingView.vue`를 개편한다. 진입 시 `:id`(`alertId`) 기준 `GET /api/searches/active`로 복구(`204` 시 `/alerts/:id` 복귀로 `DEMO` 폴백 제거, 타 경보 수색 시 `"이미 다른 경보를 수색 중입니다"` + 기존 수색 이동 버튼), `GET /api/alerts/{alertId}` 요약 조회, 경과 시간·누적 거리·오차 불량 안내, `SearchPathLayer`, `data-slot="density-layer"` 및 `data-slot="report-112-actions"` 예약 자리를 구현한다 (T034, T036 다음) ([contracts/frontend-common.md 2, 5절](./contracts/frontend-common.md), FR-011, FR-014, FR-018)
+- [X] T037 [US2] `../frontend/src/components/common/KakaoMap.vue`에 `@ready`·이름 있는 slot `<slot name="layers" />`을 A와 조율해 추가하고(기본 slot은 지도 실패 시 대체 화면 전용) `../frontend/src/components/search/SearchPathLayer.vue`(구간별 다중 `Polyline` 렌더링)를 만든 뒤 `../frontend/src/views/SearchingView.vue`를 개편한다. 진입 시 `:id`(`alertId`) 기준 `GET /api/searches/active`로 복구(`204` 시 `/alerts/:id` 복귀로 `DEMO` 폴백 제거, 타 경보 수색 시 `"이미 다른 경보를 수색 중입니다"` + 기존 수색 이동 버튼), `GET /api/alerts/{alertId}` 요약 조회, 경과 시간·누적 거리·오차 불량 안내, `SearchPathLayer`, `data-slot="density-layer"` 및 `data-slot="report-112-actions"` 예약 자리를 구현한다 (T034, T036 다음) ([contracts/frontend-common.md 2, 5절](./contracts/frontend-common.md), FR-011, FR-014, FR-018)
 - [X] T038 [US2] `../frontend/src/views/StatusView.vue` 스텁을 완성한다(비로그인 공개 `/status`: 진행 중 경보 목록·다중 경보 전환·`KakaoMap` 위 `data-slot="density-layer"`·`SearchJoinAction` 진입·0건 시 빈 안내). 아울러 `../frontend/src/components/common/ActiveSearchToast.vue` 실시간 경과 시간·거리·경보 요약 연동을 완성한다 (T019, T020, T029, T036, T037 다음) ([contracts/frontend-common.md 3, 5절](./contracts/frontend-common.md), FR-007)
 
 **Checkpoint**: T-1, T-2(1인 1수색), T-3 통과 및 quickstart R3 통과.
@@ -153,7 +153,7 @@ description: "002 시민 수색 참여와 이동 경로 기록 작업 목록"
 
 ### 화면
 
-- [ ] T041 [US3] `../frontend/src/composables/useSearchTracker.js`, `../frontend/src/stores/search.js`, `../frontend/src/views/SearchingView.vue`, `../frontend/src/views/StatusView.vue`에 수색 종료 흐름을 구현한다. 종료 선택 즉시 위치 감시·Wake Lock·토스트를 끄고, 성공 시 `lastFinishedSummary`를 담아 `/status?alertId={id}`로 이동해 완료 요약 배너(원경로 미그리기)를 띄우며, 통신 실패 시 `pendingFinish`를 보관해 수집 재개 없이 `"다시 저장"`을 제공한다(단 `409 ALERT_RELEASED` 시 재저장 없이 즉시 비운다) (T036, T037, T038, T040 다음) ([contracts/frontend-common.md 2절](./contracts/frontend-common.md#1회-복귀sessionstorage종료-후-상태-전달-규약-fr-003-fr-007), FR-019, FR-020, SC-003)
+- [ ] T041 [US3] `../frontend/src/composables/useSearchTracker.js`, `../frontend/src/stores/search.js`, `../frontend/src/views/SearchingView.vue`, `../frontend/src/views/StatusView.vue`에 수색 종료 흐름을 구현한다. 종료 선택 즉시 위치 감시·Wake Lock·토스트를 끄고, 성공 시 `lastFinishedSummary`를 담아 `/status?alertId={id}`로 이동해 완료 요약 배너(원경로 미그리기)를 띄우며, 통신 실패 시 `pendingFinish`를 보관해 수집 재개 없이 `"다시 저장"`을 제공한다(단 `409 ALERT_RELEASED` 시 재저장 없이 즉시 비운다) (T036, T037, T038, T040 다음) ([contracts/frontend-common.md 2절](./contracts/frontend-common.md#vue-router-5--pinia-4-규약--1회-복귀sessionstorage--종료-후-상태-전달-fr-003-fr-007), FR-019, FR-020, SC-003)
 
 **Checkpoint**: T-2(종료 포함) 통과 및 quickstart R4 통과.
 
@@ -194,7 +194,7 @@ description: "002 시민 수색 참여와 이동 경로 기록 작업 목록"
 ### 화면
 
 - [ ] T046 [P] [US6] `../frontend/src/mocks/users.js`의 목 데이터를 [contracts/auth.md](./contracts/auth.md) · [contracts/searches.md](./contracts/searches.md) 모양(`alertRadiusKm`·`zoneName` 제거, `displayStatus` `ACTIVE|COMPLETED|PURGED`, `distanceM`)으로 갱신한다
-- [ ] T047 [US6] `../frontend/src/views/MyView.vue`를 개편한다. 상단 누적 참여 횟수·누적 이동 거리, 세션별 목록(`GET /api/users/me/searches` + 위치 파라미터 없는 `GET /api/alerts` 매칭으로 활성 경보 요약 표시, 미매칭·`PURGED`는 실종자·장소 숨기고 `"동선 파기됨"`·클릭 비활성 처리), 수동 로그아웃 시 `userStore.logout()`으로 진행 중 수색 수집 중단 후 `/` 이동을 구현한다 (T015, T016, T045, T046 다음) ([research.md 4-3절](./research.md#4-3-마이-화면-식별-정보-무저장-설계-fr-023-fr-024), FR-006, FR-023, FR-024)
+- [ ] T047 [US6] `../frontend/src/views/MyView.vue`를 개편한다. 상단 누적 참여 횟수·누적 이동 거리, 세션별 목록(`GET /api/users/me/searches` + 위치 파라미터 없는 `GET /api/alerts` 매칭으로 활성 경보 요약 표시, 미매칭·`PURGED`는 실종자·장소 숨기고 `"동선 파기됨"`·클릭 비활성 처리), 수동 로그아웃 시 `userStore.logout()`으로 진행 중 수색 수집 중단 후 `/` 이동을 구현한다 (T015, T016, T045, T046 다음) ([research.md 4-3절](./research.md#4-3-마이-화면-식별-정보-무無저장-설계-fr-023-fr-024), FR-006, FR-023, FR-024)
 
 **Checkpoint**: quickstart R6 통과.
 

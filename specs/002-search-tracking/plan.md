@@ -40,7 +40,7 @@
 | II. 원문과 기록의 한계 표시 | 개인 원경로는 본인 진행 중에만 표시하고 타인 조회 `403`, 수색 종료 후 `/status`·마이에서 개별 원경로 재조회 차단(`409 SESSION_ENDED`, 응답에 원좌표 미포함). 공개 지도 완료율 단정 금지 | 통과 | 통과. [contracts/searches.md](./contracts/searches.md) `GET/PATCH /searches` 계약 |
 | III. 해제와 파기 보장 | 위치 동의·시작 승인 후에만 수집. 종료 즉시 수집·WakeLock 중단. 해제 수신(`handleAlertReleased` / `409 ALERT_RELEASED`) 시 수집·재시도 즉시 중단 및 버퍼·화면 초기화. `SearchPurgeService.purgeByAlertId`로 원좌표 0건 삭제 및 `PURGED` 전환. `search_sessions`에 실종자·장소 식별자 컬럼 무저장. SW `/api` 비캐시·`Cache-Control: no-store`·로그 비식별 | 통과 | 통과. [data-model.md](./data-model.md), [research.md 3~5절](./research.md), [quickstart.md](./quickstart.md) |
 | IV. 한 사람이 한 기능 | B가 `002`의 화면·서버·테스트를 맡고 A가 다른 기기에서 재현한다. C2·C4·C5 계약을 `contracts/`에 먼저 확정하고 `001` 임시 가정을 그대로 수용. `feature/002-base`를 먼저 병합해 `001 US4`를 연다 | 통과 | 통과. [quickstart.md](./quickstart.md) R1~R7이 A의 재현 절차 |
-| V. 실제 공공 API 수집 | `002`는 경보 수집을 직접 하지 않으며 `AlertQueryService.isActive(alertId)`만 통해 경보 출처와 무관하게 활성 여부만 판단한다 | 통과 | 통과. [research.md 1-2절](./research.md#1-2-도메인-간-참조-규칙과-무외래키-경계) |
+| V. 실제 공공 API 수집 | `002`는 경보 수집을 직접 하지 않으며 `AlertQueryService.isActive(alertId)`만 통해 경보 출처와 무관하게 활성 여부만 판단한다 | 통과 | 통과. [research.md 1-2절](./research.md#1-2-도메인-간-참조-규칙과-무無외래키-경계) |
 
 위반 없음. `Complexity Tracking`은 비워 둔다.
 

@@ -2,7 +2,7 @@
 
 **소유 도메인**: `auth`, `search` (B) · **DB**: PostgreSQL 16 · **마이그레이션**: `db/migration/auth/`, `db/migration/search/` ([research 1-1, 1-2](./research.md#1-c1-백엔드-뼈대-계승과-도메인-경계))
 
-이 문서는 `002`가 소유·생성하는 `auth`(`users`)와 `search`(`search_sessions`, `track_points`) 테이블만 다룬다. 격자 시절 ERD(`02_design/erd.md`)의 `ZONES`와 `SEARCH_SESSIONS.zone_id`는 폐기해 만들지 않으며, `004`의 밀집도 집계 테이블은 `004` plan에서 더한다. `search_sessions`에는 실종자 이름·목격 장소 등 식별 정보 열을 두지 않는다([research 4-3](./research.md#4-3-마이-화면-식별-정보-무저장-설계-fr-023-fr-024)).
+이 문서는 `002`가 소유·생성하는 `auth`(`users`)와 `search`(`search_sessions`, `track_points`) 테이블만 다룬다. 격자 시절 ERD(`02_design/erd.md`)의 `ZONES`와 `SEARCH_SESSIONS.zone_id`는 폐기해 만들지 않으며, `004`의 밀집도 집계 테이블은 `004` plan에서 더한다. `search_sessions`에는 실종자 이름·목격 장소 등 식별 정보 열을 두지 않는다([research 4-3](./research.md#4-3-마이-화면-식별-정보-무無저장-설계-fr-023-fr-024)).
 
 ```mermaid
 erDiagram

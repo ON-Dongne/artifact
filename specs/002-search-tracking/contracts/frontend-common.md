@@ -18,7 +18,7 @@ request(method, path, { params, body, headers, signal, timeoutMs = 10000, suppre
 | 본문 직렬화 | `body instanceof FormData`이면 `Content-Type` 헤더를 붙이지 않아 브라우저가 multipart boundary를 자동 설정. 일반 객체면 `Content-Type: application/json` + `JSON.stringify(body)` (`001` `admin.js` 업로드 통합 가능) |
 | 인증 헤더 | `localStorage.getItem('accessToken')`이 있으면 `Authorization: Bearer {token}` 자동 첨부 |
 | 오류 객체 `ApiError` & 토스트 억제 | 모든 실패는 `new ApiError({ status, code, message, fieldErrors })` throw. 백엔드 `ErrorResponse` JSON 파싱 실패 시에도 한국어 기본 메시지 제공 (`status: 0, code: 'NETWORK_ERROR'` / `'TIMEOUT'` / `'ABORTED'`). `suppressToast !== true`인 예기치 않은 `5xx`/네트워크 오류는 `GlobalToast`(`toastStore`)에 알리고, 백그라운드 위치 재전송 등은 `suppressToast: true`로 화면 방해를 막는다 |
-| `401 UNAUTHORIZED` | `silentAuth === true`가 아니면 `setUnauthorizedHandler(fn)` 등록 콜백 호출 → `userStore.clearAuthFor401()` + `searchStore.abortActiveForAuthLoss()`(수집·Wake Lock 중단) + 필요 시 로그인 시트 표시. (`KAKAO_AUTH_FAILED`는 로그인 시트·콜백 실패 안내로 처리). 또한 `HomeView.vue` 등 공개 화면이 비로그인·만료 토큰으로 `401`에 막히지 않도록 `HomeView.vue`는 `await userStore.restoreAuth()`(`silentAuth: true`로 토큰이 있을 때만 검증, 실패 시 조용히 소거)를 호출하며 `002-base` MR에서 A와 맞춘다 |
+| `401 UNAUTHORIZED` | `silentAuth === true`가 아니면 `setUnauthorizedHandler(fn)` 등록 콜백 호출 → `userStore.clearAuthFor401()` + `searchStore.abortActiveForAuthLoss()`(수집·Wake Lock 중단) + 필요 시 로그인 시트 표시. (`KAKAO_AUTH_FAILED`는 로그인 시트·콜백 실패 안내로 처리). 또한 `HomeView.vue` 등 공개 화면이 비로그인·만료 토큰으로 `401`에 막히지 않도록 `HomeView.vue`는 `await userStore.restoreAuth()`(`silentAuth: true`로 토큰이 있을 때만 검증. `401`이면 토큰을 조용히 지우고, 통신 오류·시간 초과·`5xx`면 토큰을 남겨 다음 호출에서 다시 확인한다. 수색 중 통신이 끊긴 채 새로 고쳐도 로그인이 풀리지 않게 하기 위해서다)를 호출하며 `002-base` MR에서 A와 맞춘다 |
 | `mock` / `mockError` | `VITE_USE_MOCK !== 'false'`일 때만 동작 (`mockError`가 있으면 `ApiError`로 reject). `auth.js`·`searches.js`·`users.js`는 기본 목 응답도 함께 두어 `.env.local` 미설정 실행에서도 깨지지 않게 한다 |
 
 ## 2. 라우터 도메인 분리 · 권한 가드 · 1회 복귀 (`src/router/index.js`, `src/router/routes/*.js`)
@@ -93,9 +93,9 @@ request(method, path, { params, body, headers, signal, timeoutMs = 10000, suppre
 | 호스트 화면 (소유) | 제공 / 예정 컴포넌트 | 연결 방식 |
 | --- | --- | --- |
 | `AlertDetailView.vue` (`001` · A) | `SearchJoinAction.vue` (`002` · B) | A가 둔 하단 액션 영역(`data-slot="search-report-112"`)에 B의 `SearchJoinAction` 컴포넌트를 끼워 넣는다. (004에서 제보·112 버튼을 같은 영역에 추가) |
-| `KakaoMap.vue` (`001` · A) | `SearchPathLayer.vue` (`002` · B), 밀집도 레이어 (`004` · B 예정) | `KakaoMap.vue`에 `@ready` 이벤트(`{ map, kakao }`)와 `.wrap` 내부 `<slot />` 한 곳만 A와 조율해 열고, B의 다중 구간 폴리라인(`SearchPathLayer.vue`)·밀집도 레이어를 별도 컴포넌트로 끼운다 |
-| `StatusView.vue` (`002` · B) | 밀집도 오버레이 (`004` · B 예정) | `KakaoMap` 위 `data-slot="density-layer"` 자리와 요약 카드 아래 `SearchJoinAction` 재사용 |
-| `SearchingView.vue` (`002` · B) | `SearchPathLayer.vue` (`002` · B) · 밀집도/제보/112 (`004` · B 예정) | `KakaoMap` 내부 `SearchPathLayer`·`data-slot="density-layer"`와 하단 `data-slot="report-112-actions"` 자리 예약 |
+| `KakaoMap.vue` (`001` · A) | `SearchPathLayer.vue` (`002` · B), 밀집도 레이어 (`004` · B 예정) | `KakaoMap.vue`에 `@ready` 이벤트(`{ map, kakao }`)와 `.wrap` 내부 이름 있는 slot `<slot name="layers" />` 한 곳만 A와 조율해 열고, B의 다중 구간 폴리라인(`SearchPathLayer.vue`)·밀집도 레이어를 별도 컴포넌트로 `#layers`에 끼운다. 기본 slot은 지도를 못 불러올 때 `MapPlaceholder` 안 대체 화면으로만 쓴다(`ZoneMapView` 등). 레이어는 slot props가 아니라 `@ready`로 받은 `map`·`kakao`를 쓴다 |
+| `StatusView.vue` (`002` · B) | 밀집도 오버레이 (`004` · B 예정) | `KakaoMap`의 `#layers` 안 `data-slot="density-layer"` 자리와 요약 카드 아래 `SearchJoinAction` 재사용 |
+| `SearchingView.vue` (`002` · B) | `SearchPathLayer.vue` (`002` · B) · 밀집도/제보/112 (`004` · B 예정) | `KakaoMap`의 `#layers` 안 `SearchPathLayer`·`data-slot="density-layer"`, 기본 slot에는 지도 실패 시 SVG 경로 대체 화면, 하단 `data-slot="report-112-actions"` 자리 예약 |
 
 ## 6. 브랜드 컬러 토큰 (`src/styles/tokens.css`) · PWA 설정 (`FR-026`)
 

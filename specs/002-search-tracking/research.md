@@ -189,7 +189,7 @@
   - `ApiError` 클래스 (`status`, `code`, `message`, `fieldErrors`)를 도입해 HTTP 오류(백엔드 `ErrorResponse` JSON 파싱), 네트워크 오류(`status: 0, code: 'NETWORK_ERROR'`), 시간 초과/중단(`code: 'TIMEOUT' | 'ABORTED'`)을 한국어 사용자 메시지로 정규화한다. 백그라운드 위치 재전송처럼 UI를 가리지 않아야 하는 호출은 `suppressToast: true`로 전역 오류 토스트(`GlobalToast`)를 억제한다.
   - `body instanceof FormData`일 때 `Content-Type` 헤더를 강제 설정하지 않아 브라우저가 `multipart/form-data; boundary=...`를 자동 지정하게 한다(`001/research.md 7절`의 `admin.js` 임시 업로드 함수 통합 지원).
   - `params`에서 `null`/`undefined`/빈 문자열 키를 자동 제거해 `?lat=undefined` 같은 잘못된 쿼리를 막는다.
-  - `401 UNAUTHORIZED` 응답 시 등록된 인증 만료 핸들러를 호출해 만료 토큰 정리, 진행 중 수색 수집·Wake Lock 중단(`FR-006`), 로그인 시트/안내 전환을 일괄 수행한다. 또한 기존 `001-base` `HomeView.vue`가 마운트 시 비로그인 상태에서 `getMe()`를 호출하거나 만료 토큰으로 홈 진입이 막히지 않도록(`FR-001`, 헌법 I) `002-base`에서 `userStore.restoreAuth()`가 `silentAuth: true`로 토큰을 검증하고 만료 시 조용히 정리하며, `HomeView.vue`는 `await user.restoreAuth()`를 부르도록 MR 설명으로 A와 조율한다. `userStore.setMe()`는 `alertRadiusKm`가 없어도 기본값 `radiusKm = 2`를 보존한다.
+  - `401 UNAUTHORIZED` 응답 시 등록된 인증 만료 핸들러를 호출해 만료 토큰 정리, 진행 중 수색 수집·Wake Lock 중단(`FR-006`), 로그인 시트/안내 전환을 일괄 수행한다. 또한 기존 `001-base` `HomeView.vue`가 마운트 시 비로그인 상태에서 `getMe()`를 호출하거나 만료 토큰으로 홈 진입이 막히지 않도록(`FR-001`, 헌법 I) `002-base`에서 `userStore.restoreAuth()`가 `silentAuth: true`로 토큰을 검증하고 만료(`401`)일 때만 조용히 정리하고 통신 오류·`5xx`면 토큰을 남기며, `HomeView.vue`는 `await user.restoreAuth()`를 부르도록 MR 설명으로 A와 조율한다. `userStore.setMe()`는 `alertRadiusKm`가 없어도 기본값 `radiusKm = 2`를 보존한다.
   - 기본 타임아웃 `10000ms` (`timeoutMs`로 재정의 가능) + 외부 `AbortSignal` 합성.
 - **이유**: 헌법 IV("한 번 정한 뒤에는 두 사람이 같은 계층과 토큰을 쓴다")를 지키면서 이미 병합·구현 중인 `001` API 모듈을 깨뜨리지 않기 위해서다.
 - **검토한 대안**: Axios 도입 또는 함수 시그니처 변경(`api.get()` 등). `001` 파일(`alerts.js`, `admin.js`) 전부 수정이 필요해 `fetch` 기반 `request()` 확장을 유지한다.
