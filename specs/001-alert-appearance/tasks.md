@@ -193,9 +193,9 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 
 ### 화면
 
-- [X] T062 [P] [US4] `../frontend/src/api/admin.js`를 고친다. `createMockAlert(data, photo)`는 multipart로 보내는 임시 업로드 함수다. `client.js`와 같은 `VITE_API_BASE_URL`과 `Authorization` 규칙을 쓰고 `client.js`는 고치지 않는다(research 7절 C5). `recreateSeed()`를 더하고, 기존 `createTestAlert`와 그 목은 지운다. `releaseAlert`는 005 몫이라 그대로 둔다
+- [X] T062 [P] [US4] `../frontend/src/api/admin.js`를 고친다. `createMockAlert(data, photo)`는 multipart로 보내는 임시 업로드 함수다. `client.js`와 같은 `VITE_API_BASE_URL`과 `Authorization` 규칙을 쓰고 `client.js`는 고치지 않는다(research 7절 C5). `recreateSeed()`를 더하고, 기존 `createTestAlert`와 그 목은 지운다. `releaseAlert`는 005 몫이라 그대로 둔다 (현재 `client.js`가 FormData를 직접 지원해 `request()`를 사용한다)
 - [X] T063 [US4] `../frontend/src/views/admin/TestAlertView.vue`를 `../frontend/src/views/admin/MockAlertView.vue`로 옮겨 고친다. 지도 클릭으로 목격 지점을 고르고, 장소 설명·원문·실종 일시(필수)와 가린 이름·성별·나이·사진(선택)을 입력한다. `fieldErrors`는 항목 옆에 보여 준다. 발령 뒤에는 상세를 2초 간격으로 최대 15번 불러 결과 카드(항목별, 입력란 없음, TEST 배지)를 그린다. "시드 경보 다시 만들기" 버튼과 409 안내를 둔다. `sendPush`, 대상 구분 입력은 뺀다 (FR-001, FR-002, FR-011, contracts/admin-alerts.md, T062 다음)
-- [X] T064 [US4] `../frontend/src/router/index.js`에서 `/admin/alerts/new`를 스토리보드 v2 경로 `/admin/mock`(이름 `admin-mock`, T063 화면)으로 바꾸고, `../frontend/src/views/admin/AdminDashboardView.vue`의 링크를 고친다. 가드는 건드리지 않는다 (기능 분담 7장, T063 다음)
+- [X] T064 [US4] `../frontend/src/router/index.js`에서 `/admin/alerts/new`를 스토리보드 v2 경로 `/admin/mock`(이름 `admin-mock`, T063 화면)으로 바꾸고, `../frontend/src/views/admin/AdminDashboardView.vue`의 링크를 고친다. 가드는 건드리지 않는다 (기능 분담 7장, T063 다음; 현재 `/admin/mock` 라우트 정의는 `../frontend/src/router/routes/admin.js`에 분리됨)
 
 **Checkpoint**: T-1이 통과하고 quickstart R5가 통과한다. 발령 후 홈 목록에 바로 나타난다(SC-002). 추출 실패에서도 발령 성공률이 100%다(SC-004).
 
@@ -208,9 +208,9 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 **Independent Test**: quickstart R6.
 
 - [ ] T065 [US5] T026으로 US1~US4 결과를 배포 주소에 다시 배포하고, 다른 휴대폰 브라우저에서 인증서 경고 없이 열리고 위치 권한 요청이 뜨는지 확인한다 (FR-023, T027 다음)
-- [ ] T066 [P] [US5] 360px 폭에서 `../frontend/src/views/HomeView.vue`, `../frontend/src/components/alert/AlertCard.vue`의 가로 스크롤·겹침·44px 미만 터치 영역을 고친다 (FR-024)
-- [ ] T067 [P] [US5] 360px 폭에서 `../frontend/src/views/AlertDetailView.vue`, `../frontend/src/components/alert/Figure3D.vue`, `../frontend/src/components/alert/AppearanceChips.vue`를 같은 기준으로 고친다 (FR-024)
-- [ ] T068 [P] [US5] 360px 폭에서 `../frontend/src/views/admin/MockAlertView.vue`를 같은 기준으로 고친다 (FR-024)
+- [X] T066 [P] [US5] 360px 폭에서 `../frontend/src/views/HomeView.vue`, `../frontend/src/components/alert/AlertCard.vue`의 가로 스크롤·겹침·44px 미만 터치 영역을 고친다 (FR-024)
+- [X] T067 [P] [US5] 360px 폭에서 `../frontend/src/views/AlertDetailView.vue`, `../frontend/src/components/alert/Figure3D.vue`, `../frontend/src/components/alert/AppearanceChips.vue`를 같은 기준으로 고친다 (FR-024)
+- [X] T068 [P] [US5] 360px 폭에서 `../frontend/src/views/admin/MockAlertView.vue`를 같은 기준으로 고친다 (FR-024)
 
 **Checkpoint**: 상대가 다른 휴대폰으로 quickstart R6을 통과한다(SC-006).
 
@@ -220,11 +220,11 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 
 **Purpose**: 여러 스토리에 걸친 확인과 문서
 
-- [ ] T069 [P] `../artifact/02_design/api.md`의 경보·관리자 경보 행을 contracts/ 기준으로 고친다(`radiusKm`, 해제·없음 404, `/admin/alerts/mock`, `/mock/seed`, 사진 경로). 격자 관련 행은 건드리지 않는다
-- [ ] T070 [P] `../frontend/docs/screens.md`의 홈·상세·모의 발령 상태와 경로를 갱신한다(frontend 완료 기준 3)
-- [ ] T071 `../frontend`에서 `npm run build`와 `npm run lint`, `../backend`에서 `./gradlew test`를 돌려 모두 통과시킨다(SC-007)
-- [ ] T072 quickstart "로그 확인"으로 배포 서버 로그에 좌표·원문·키가 없는지 확인하고, 나오면 해당 로그 문을 고친다 (FR-025)
-- [ ] T073 실제 키가 들어간 서버에서 [quickstart.md](./quickstart.md) R7(시연용 원문 5건)을 실행해 근거 없는 값이 0건인지 확인하고, 건별 결과(미상이 아닌 항목 수, 근거 없는 값 수, data-model.md `appearances.rejected_fields`)를 US4 MR에 적는다. 1건이라도 나오면 `../backend/src/main/resources/appearance/lexicon.json`이나 `../backend/src/main/java/com/ondongne/alert/domain/AppearanceValidator.java`를 고치고 그 사례를 T017 테스트에 더한다 (SC-003, T060·T061 다음)
+- [X] T069 [P] `../artifact/02_design/api.md`의 경보·관리자 경보 행을 contracts/ 기준으로 고친다(`radiusKm`, 해제·없음 404, `/admin/alerts/mock`, `/mock/seed`, 사진 경로). 격자 관련 행은 건드리지 않는다
+- [X] T070 [P] `../frontend/docs/screens.md`의 홈·상세·모의 발령 상태와 경로를 갱신한다(frontend 완료 기준 3)
+- [X] T071 `../frontend`에서 `npm run build`와 `npm run lint`, `../backend`에서 `./gradlew test`를 돌려 모두 통과시킨다(SC-007)
+- [X] T072 quickstart "로그 확인"으로 배포 서버 로그에 좌표·원문·키가 없는지 확인하고, 나오면 해당 로그 문을 고친다 (FR-025)
+- [X] T073 실제 키가 들어간 서버에서 [quickstart.md](./quickstart.md) R7(시연용 원문 5건)을 실행해 근거 없는 값이 0건인지 확인하고, 건별 결과(미상이 아닌 항목 수, 근거 없는 값 수, data-model.md `appearances.rejected_fields`)를 US4 MR에 적는다. 1건이라도 나오면 `../backend/src/main/resources/appearance/lexicon.json`이나 `../backend/src/main/java/com/ondongne/alert/domain/AppearanceValidator.java`를 고치고 그 사례를 T017 테스트에 더한다 (SC-003, T060·T061 다음)
 - [ ] T074 상대(B)가 다른 기기에서 quickstart R1~R7을 따라 하고 결과를 MR에 남긴다. 통과 전에는 완료로 기록하지 않는다(헌법 IV, AGENTS.md)
 
 ### API 문서 (Swagger UI, research 1-9)
