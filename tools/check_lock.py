@@ -173,13 +173,14 @@ def check_lock() -> int:
             if hex_code.upper() not in doc_text:
                 errors.append(f"color token missing in brand-mascot.md: {name} ({hex_code})")
 
-    # 5. Keep .agents and .claude copies of ondongne-lock skill in sync
-    s_agents = ROOT / ".agents" / "skills" / "ondongne-lock" / "SKILL.md"
-    s_claude = ROOT / ".claude" / "skills" / "ondongne-lock" / "SKILL.md"
-    if not s_agents.is_file() or not s_claude.is_file():
-        errors.append("ondongne-lock skill missing in .agents/skills or .claude/skills")
-    elif sha256_text_lf(s_agents) != sha256_text_lf(s_claude):
-        errors.append("ondongne-lock SKILL.md mismatch between .agents/skills and .claude/skills")
+    # 5. Keep .agents and .claude copies of team skills in sync
+    for skill_name in ("ondongne-lock", "handoff"):
+        s_agents = ROOT / ".agents" / "skills" / skill_name / "SKILL.md"
+        s_claude = ROOT / ".claude" / "skills" / skill_name / "SKILL.md"
+        if not s_agents.is_file() or not s_claude.is_file():
+            errors.append(f"{skill_name} skill missing in .agents/skills or .claude/skills")
+        elif sha256_text_lf(s_agents) != sha256_text_lf(s_claude):
+            errors.append(f"{skill_name} SKILL.md mismatch between .agents/skills and .claude/skills")
 
     if errors:
         print("[FAIL] Artifact lock verification failed:", file=sys.stderr)
