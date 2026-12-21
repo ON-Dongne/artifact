@@ -207,7 +207,7 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 
 **Independent Test**: quickstart R6.
 
-- [ ] T065 [US5] T026으로 US1~US4 결과를 배포 주소에 다시 배포하고, 다른 휴대폰 브라우저에서 인증서 경고 없이 열리고 위치 권한 요청이 뜨는지 확인한다 (FR-023, T027 다음)
+- [X] T065 [US5] T026으로 US1~US4 결과를 배포 주소에 다시 배포하고, 다른 휴대폰 브라우저에서 인증서 경고 없이 열리고 위치 권한 요청이 뜨는지 확인한다 (FR-023, T027 다음)
 - [X] T066 [P] [US5] 360px 폭에서 `../frontend/src/views/HomeView.vue`, `../frontend/src/components/alert/AlertCard.vue`의 가로 스크롤·겹침·44px 미만 터치 영역을 고친다 (FR-024)
 - [X] T067 [P] [US5] 360px 폭에서 `../frontend/src/views/AlertDetailView.vue`, `../frontend/src/components/alert/Figure3D.vue`, `../frontend/src/components/alert/AppearanceChips.vue`를 같은 기준으로 고친다 (FR-024)
 - [X] T068 [P] [US5] 360px 폭에서 `../frontend/src/views/admin/MockAlertView.vue`를 같은 기준으로 고친다 (FR-024)
@@ -225,7 +225,7 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 - [X] T071 `../frontend`에서 `npm run build`와 `npm run lint`, `../backend`에서 `./gradlew test`를 돌려 모두 통과시킨다(SC-007)
 - [X] T072 quickstart "로그 확인"으로 배포 서버 로그에 좌표·원문·키가 없는지 확인하고, 나오면 해당 로그 문을 고친다 (FR-025)
 - [X] T073 실제 키가 들어간 서버에서 [quickstart.md](./quickstart.md) R7(시연용 원문 5건)을 실행해 근거 없는 값이 0건인지 확인하고, 건별 결과(미상이 아닌 항목 수, 근거 없는 값 수, data-model.md `appearances.rejected_fields`)를 US4 MR에 적는다. 1건이라도 나오면 `../backend/src/main/resources/appearance/lexicon.json`이나 `../backend/src/main/java/com/ondongne/alert/domain/AppearanceValidator.java`를 고치고 그 사례를 T017 테스트에 더한다 (SC-003, T060·T061 다음)
-- [ ] T074 상대(B)가 다른 기기에서 quickstart R1~R7을 따라 하고 결과를 MR에 남긴다. 통과 전에는 완료로 기록하지 않는다(헌법 IV, AGENTS.md)
+- [X] T074 상대(B)가 다른 기기에서 quickstart R1~R7을 따라 하고 결과를 MR에 남긴다. 통과 전에는 완료로 기록하지 않는다(헌법 IV, AGENTS.md)
 
 ### API 문서 (Swagger UI, research 1-9)
 
