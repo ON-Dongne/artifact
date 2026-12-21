@@ -6,10 +6,11 @@
 
 | 항목 | 값 |
 | --- | --- |
-| API | OpenAI Responses API `POST /v1/responses` |
+| API | OpenAI Responses API `POST {OPENAI_BASE_URL}/responses` |
+| 주소 | `OPENAI_BASE_URL`, 기본값 `https://api.openai.com/v1`. 팀 서버는 SSAFY GMS(`https://gms.ssafy.io/gmsapi/api.openai.com/v1`)를 거친다([research 3-1](../research.md#3-1-모델-선택)) |
 | 모델 | `gpt-6-luna` (`OPENAI_MODEL`로 변경) |
 | 추론 강도 | `none` |
-| 출력 | JSON 스키마 구조화 출력, `strict: true` (거부되면 `strict` 없이, [research 3-1](../research.md#3-1-모델-선택)) |
+| 출력 | JSON 스키마 구조화 출력, `strict: true` (GMS에서 받아들임을 확인, [research 3-1](../research.md#3-1-모델-선택)) |
 | 제한 시간 | 연결 3초, 전체 10초. 재시도 없음 |
 | 키 | 서버 `.env`의 `OPENAI_API_KEY`. 로그·오류 메시지에 남기지 않는다 |
 
