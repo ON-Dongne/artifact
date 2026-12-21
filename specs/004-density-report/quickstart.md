@@ -43,9 +43,9 @@ Set-Location 'C:\Users\cnckd\Dev\SSAFY\finalproject\backend'
 
 | 단계 | 참여자 수 | 투입 지점 수 | 갱신 셀 수 | `elapsedMs` | 비고 |
 | --- | ---: | ---: | ---: | ---: | --- |
-| 1단계 | 10 | 측정 시 기록 | 측정 시 기록 | 측정 시 기록 | `TEST` 경보 |
-| 2단계 | 50 | 측정 시 기록 | 측정 시 기록 | 측정 시 기록 | `TEST` 경보 |
-| 3단계 | 200 | 측정 시 기록 | 측정 시 기록 | 측정 시 기록 | `TEST` 경보 |
+| 1단계 | 10 | 200 | 112 | 111 | `TEST` 경보 실측 (2026-12-21, Testcontainers PostgreSQL 16) |
+| 2단계 | 50 | 1000 | 251 | 461 | `TEST` 경보 실측 (2026-12-21, Testcontainers PostgreSQL 16) |
+| 3단계 | 200 | 4000 | 339 | 2449 | `TEST` 경보 실측 (2026-12-21, Testcontainers PostgreSQL 16) |
 
 ## 4. 프론트엔드 정적 검증
 

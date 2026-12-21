@@ -25,11 +25,11 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 **Purpose**: WebSocket 의존성, 공통 오류 코드, 디자인 토큰, 공간 해시 유틸리티를 준비한다.
 
-- [ ] T001 Add `spring-boot-starter-websocket` dependency in `../backend/build.gradle`
-- [ ] T002 [P] Add `SYNTHETIC_NOT_ALLOWED_FOR_REAL_ALERT`, `REPORT_NOT_FOUND`, and `UNSUPPORTED_PHOTO_FORMAT` entries in `../backend/src/main/java/com/ondongne/common/error/ErrorCode.java`
-- [ ] T003 [P] Add `--density-1`, `--density-2`, `--density-3` CSS tokens in `../frontend/src/styles/tokens.css` and `DENSITY_1`, `DENSITY_2`, `DENSITY_3` entries in `../frontend/src/styles/canvasTokens.js`
-- [ ] T004 [P] Implement pure Java 17 Geohash precision 8 encoder/decoder and 10m linear interpolation helper in `../backend/src/main/java/com/ondongne/search/domain/Geohash.java`
-- [ ] T005 [P] Implement pure JS Geohash precision 8 bounds decoder (`decodeGeohashBounds`) in `../frontend/src/utils/geohash.js`
+- [X] T001 Add `spring-boot-starter-websocket` dependency in `../backend/build.gradle`
+- [X] T002 [P] Add `SYNTHETIC_NOT_ALLOWED_FOR_REAL_ALERT`, `REPORT_NOT_FOUND`, and `UNSUPPORTED_PHOTO_FORMAT` entries in `../backend/src/main/java/com/ondongne/common/error/ErrorCode.java`
+- [X] T003 [P] Add `--density-1`, `--density-2`, `--density-3` CSS tokens in `../frontend/src/styles/tokens.css` and `DENSITY_1`, `DENSITY_2`, `DENSITY_3` entries in `../frontend/src/styles/canvasTokens.js`
+- [X] T004 [P] Implement pure Java 17 Geohash precision 8 encoder/decoder and 10m linear interpolation helper in `../backend/src/main/java/com/ondongne/search/domain/Geohash.java`
+- [X] T005 [P] Implement pure JS Geohash precision 8 bounds decoder (`decodeGeohashBounds`) in `../frontend/src/utils/geohash.js`
 
 ---
 
@@ -39,10 +39,10 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 **CRITICAL**: 이 단계 완료 전에는 User Story 작업을 시작하지 않는다.
 
-- [ ] T006 Create Flyway migration for `density_cell_visits`, `density_cells`, `synthetic_sessions`, and `synthetic_track_points` tables with all check constraints and indexes per `data-model.md` (`DensityCellVisit.alertId`, `DensityCellVisit.cellHash`, `DensityCellVisit.sessionKey`, `DensityCellVisit.participantKey`, `DensityCellVisit.sourceType`, `DensityCellVisit.updatedAt`, `DensityCell.alertId`, `DensityCell.cellHash`, `DensityCell.participantCount`, `DensityCell.level`, `DensityCell.updatedAt`, `SyntheticSession.id`, `SyntheticSession.alertId`, `SyntheticSession.participantNo`, `SyntheticSession.batchId`, `SyntheticSession.createdBy`, `SyntheticSession.createdAt`, `SyntheticTrackPoint.id`, `SyntheticTrackPoint.syntheticSessionId`, `SyntheticTrackPoint.seq`, `SyntheticTrackPoint.lat`, `SyntheticTrackPoint.lng`, `SyntheticTrackPoint.segmentNo`, `SyntheticTrackPoint.recordedAt`) in `../backend/src/main/resources/db/migration/search/V202612211900__create_density_and_synthetic_tables.sql`
-- [ ] T007 [P] Create Flyway migration for `reports` table with all check constraints and indexes per `data-model.md` (`Report.id`, `Report.alertId`, `Report.reporterId`, `Report.lat`, `Report.lng`, `Report.seenAt`, `Report.memo`, `Report.photoPath`, `Report.photoContentType`, `Report.status`, `Report.handledBy`, `Report.handledAt`, `Report.createdAt`) in `../backend/src/main/resources/db/migration/report/V202612211910__create_reports_table.sql`
-- [ ] T008 [P] Allow `/ws/**` HTTP upgrade requests in `../backend/src/main/java/com/ondongne/auth/infra/SecurityConfig.java` while preserving existing `/api/alerts/*/density` `permitAll()` and `/api/admin/**` `ROLE_ADMIN` rules
-- [ ] T009 [P] Define `AlertRealtimePublisher` interface (`publishDensityUpdated`, `publishReportUpdated`, `publishKpiUpdated`, `publishAlertReleased`) per `contracts/realtime.md` in `../backend/src/main/java/com/ondongne/realtime/application/AlertRealtimePublisher.java`
+- [X] T006 Create Flyway migration for `density_cell_visits`, `density_cells`, `synthetic_sessions`, and `synthetic_track_points` tables with all check constraints and indexes per `data-model.md` (`DensityCellVisit.alertId`, `DensityCellVisit.cellHash`, `DensityCellVisit.sessionKey`, `DensityCellVisit.participantKey`, `DensityCellVisit.sourceType`, `DensityCellVisit.updatedAt`, `DensityCell.alertId`, `DensityCell.cellHash`, `DensityCell.participantCount`, `DensityCell.level`, `DensityCell.updatedAt`, `SyntheticSession.id`, `SyntheticSession.alertId`, `SyntheticSession.participantNo`, `SyntheticSession.batchId`, `SyntheticSession.createdBy`, `SyntheticSession.createdAt`, `SyntheticTrackPoint.id`, `SyntheticTrackPoint.syntheticSessionId`, `SyntheticTrackPoint.seq`, `SyntheticTrackPoint.lat`, `SyntheticTrackPoint.lng`, `SyntheticTrackPoint.segmentNo`, `SyntheticTrackPoint.recordedAt`) in `../backend/src/main/resources/db/migration/search/V202612211900__create_density_and_synthetic_tables.sql`
+- [X] T007 [P] Create Flyway migration for `reports` table with all check constraints and indexes per `data-model.md` (`Report.id`, `Report.alertId`, `Report.reporterId`, `Report.lat`, `Report.lng`, `Report.seenAt`, `Report.memo`, `Report.photoPath`, `Report.photoContentType`, `Report.status`, `Report.handledBy`, `Report.handledAt`, `Report.createdAt`) in `../backend/src/main/resources/db/migration/report/V202612211910__create_reports_table.sql`
+- [X] T008 [P] Allow `/ws/**` HTTP upgrade requests in `../backend/src/main/java/com/ondongne/auth/infra/SecurityConfig.java` while preserving existing `/api/alerts/*/density` `permitAll()` and `/api/admin/**` `ROLE_ADMIN` rules
+- [X] T009 [P] Define `AlertRealtimePublisher` interface (`publishDensityUpdated`, `publishReportUpdated`, `publishKpiUpdated`, `publishAlertReleased`) per `contracts/realtime.md` in `../backend/src/main/java/com/ondongne/realtime/application/AlertRealtimePublisher.java`
 
 **Checkpoint**: DB 스키마, 오류 코드, Geohash 유틸, WebSocket 경로 보안, 발행 인터페이스가 준비되었다.
 
@@ -56,21 +56,21 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 ### Tests for User Story 1
 
-- [ ] T010 [P] [US1] Write integration tests covering `T-1`(중복 구간 1인 집계), `T-2`(오차 초과/속도 튐/60초 단절 직선 미반영), and `T-3`(공개 응답 비식별 필드 검증 및 대표 좌표 폴백 무제한 집계) in `../backend/src/test/java/com/ondongne/search/DensityRefreshIntegrationTest.java`
+- [X] T010 [P] [US1] Write integration tests covering `T-1`(중복 구간 1인 집계), `T-2`(오차 초과/속도 튐/60초 단절 직선 미반영), and `T-3`(공개 응답 비식별 필드 검증 및 대표 좌표 폴백 무제한 집계) in `../backend/src/test/java/com/ondongne/search/DensityRefreshIntegrationTest.java`
 
 ### Implementation for User Story 1
 
-- [ ] T011 [P] [US1] Create `DensitySourceType` enum and `DensityCellVisit` entity mapping `data-model.md` (`DensityCellVisit.alertId`, `DensityCellVisit.cellHash`, `DensityCellVisit.sessionKey`, `DensityCellVisit.participantKey`, `DensityCellVisit.sourceType`, `DensityCellVisit.updatedAt`) in `../backend/src/main/java/com/ondongne/search/domain/DensitySourceType.java` and `../backend/src/main/java/com/ondongne/search/domain/DensityCellVisit.java`
-- [ ] T012 [P] [US1] Create `DensityCell` entity mapping `data-model.md` (`DensityCell.alertId`, `DensityCell.cellHash`, `DensityCell.participantCount`, `DensityCell.level`, `DensityCell.updatedAt`) in `../backend/src/main/java/com/ondongne/search/domain/DensityCell.java`
-- [ ] T013 [P] [US1] Create JDBC/JPA repositories `DensityCellVisitRepository` and `DensityCellRepository` with session replace, source deletion, and `COUNT(DISTINCT participant_key)` cell aggregation queries in `../backend/src/main/java/com/ondongne/search/infra/DensityCellVisitRepository.java` and `../backend/src/main/java/com/ondongne/search/infra/DensityCellRepository.java`
-- [ ] T014 [US1] Implement `DensityRefreshService` with `pg_advisory_xact_lock(alertId)` serialization, `AlertQueryService.isActive(alertId)` pre-write check, same-`segment_no` 10m interpolation, `session_key` reconciliation, `density_cells` upsert/zero-delete, and `afterCommit` `publishDensityUpdated` call per `contracts/density.md` in `../backend/src/main/java/com/ondongne/search/application/DensityRefreshService.java`
-- [ ] T015 [US1] Implement `DensityQueryService` (checking `isActive`/`isReleased` per Constitution V and returning non-identifying DTO only) and `DensityController` (`GET /api/alerts/{alertId}/density`) in `../backend/src/main/java/com/ondongne/search/application/DensityQueryService.java`, `../backend/src/main/java/com/ondongne/search/api/DensityController.java`, and `../backend/src/main/java/com/ondongne/search/api/dto/DensityResponse.java`
-- [ ] T016 [US1] Wire `DensityRefreshService.reconcileRealSession` into `doAppendTracks` and `doFinishSession` (plus `publishKpiUpdated` on start/finish after commit) in `../backend/src/main/java/com/ondongne/search/application/SearchSessionService.java`
-- [ ] T017 [P] [US1] Create density API module (`getAlertDensity`) in `../frontend/src/api/density.js`
-- [ ] T018 [P] [US1] Build `DensityLayer.vue` rendering Geohash-8 `kakao.maps.Rectangle` overlays using `CANVAS_TOKENS.DENSITY_1/2/3`, `decodeGeohashBounds`, fixed legend `"많이 지나간 길일수록 진하게 보여요"`, and zero completion-rate/percentage labels in `../frontend/src/components/search/DensityLayer.vue`
-- [ ] T019 [US1] Assemble `DensityLayer.vue` into `StatusView.vue` (`<template #layers>`) removing any placeholder text in `../frontend/src/views/StatusView.vue`
-- [ ] T020 [US1] Add compact `KakaoMap` mini-map hosting `DensityLayer.vue` (preserving `[자료 출처: 경찰청]` / `alert.sourceLabel`) in `../frontend/src/views/AlertDetailView.vue`
-- [ ] T021 [US1] Assemble `DensityLayer.vue` below `SearchPathLayer` inside `<template #layers>` in `../frontend/src/views/SearchingView.vue`
+- [X] T011 [P] [US1] Create `DensitySourceType` enum and `DensityCellVisit` entity mapping `data-model.md` (`DensityCellVisit.alertId`, `DensityCellVisit.cellHash`, `DensityCellVisit.sessionKey`, `DensityCellVisit.participantKey`, `DensityCellVisit.sourceType`, `DensityCellVisit.updatedAt`) in `../backend/src/main/java/com/ondongne/search/domain/DensitySourceType.java` and `../backend/src/main/java/com/ondongne/search/domain/DensityCellVisit.java`
+- [X] T012 [P] [US1] Create `DensityCell` entity mapping `data-model.md` (`DensityCell.alertId`, `DensityCell.cellHash`, `DensityCell.participantCount`, `DensityCell.level`, `DensityCell.updatedAt`) in `../backend/src/main/java/com/ondongne/search/domain/DensityCell.java`
+- [X] T013 [P] [US1] Create JDBC/JPA repositories `DensityCellVisitRepository` and `DensityCellRepository` with session replace, source deletion, and `COUNT(DISTINCT participant_key)` cell aggregation queries in `../backend/src/main/java/com/ondongne/search/infra/DensityCellVisitRepository.java` and `../backend/src/main/java/com/ondongne/search/infra/DensityCellRepository.java`
+- [X] T014 [US1] Implement `DensityRefreshService` with `pg_advisory_xact_lock(alertId)` serialization, `AlertQueryService.isActive(alertId)` pre-write check, same-`segment_no` 10m interpolation, `session_key` reconciliation, `density_cells` upsert/zero-delete, and `afterCommit` `publishDensityUpdated` call per `contracts/density.md` in `../backend/src/main/java/com/ondongne/search/application/DensityRefreshService.java`
+- [X] T015 [US1] Implement `DensityQueryService` (checking `isActive`/`isReleased` per Constitution V and returning non-identifying DTO only) and `DensityController` (`GET /api/alerts/{alertId}/density`) in `../backend/src/main/java/com/ondongne/search/application/DensityQueryService.java`, `../backend/src/main/java/com/ondongne/search/api/DensityController.java`, and `../backend/src/main/java/com/ondongne/search/api/dto/DensityResponse.java`
+- [X] T016 [US1] Wire `DensityRefreshService.reconcileRealSession` into `doAppendTracks` and `doFinishSession` (plus `publishKpiUpdated` on start/finish after commit) in `../backend/src/main/java/com/ondongne/search/application/SearchSessionService.java`
+- [X] T017 [P] [US1] Create density API module (`getAlertDensity`) in `../frontend/src/api/density.js`
+- [X] T018 [P] [US1] Build `DensityLayer.vue` rendering Geohash-8 `kakao.maps.Rectangle` overlays using `CANVAS_TOKENS.DENSITY_1/2/3`, `decodeGeohashBounds`, fixed legend `"많이 지나간 길일수록 진하게 보여요"`, and zero completion-rate/percentage labels in `../frontend/src/components/search/DensityLayer.vue`
+- [X] T019 [US1] Assemble `DensityLayer.vue` into `StatusView.vue` (`<template #layers>`) removing any placeholder text in `../frontend/src/views/StatusView.vue`
+- [X] T020 [US1] Add compact `KakaoMap` mini-map hosting `DensityLayer.vue` (preserving `[자료 출처: 경찰청]` / `alert.sourceLabel`) in `../frontend/src/views/AlertDetailView.vue`
+- [X] T021 [US1] Assemble `DensityLayer.vue` below `SearchPathLayer` inside `<template #layers>` in `../frontend/src/views/SearchingView.vue`
 
 **Checkpoint**: US1 서버 테스트(`T-1`, `T-2`, `T-3`) 통과 및 공개/수색 화면 4단계 밀집도 표시 완료.
 
@@ -84,18 +84,18 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 ### Tests for User Story 2 & 6
 
-- [ ] T022 [P] [US2] Write integration tests covering `T-7`(파기 후 밀집도/합성/제보 DB 및 물리 사진 `0건`, 재호출 멱등, 해제 후 늦은 제보/트랙/합성 투입 차단) and WebSocket `/ws/alerts/{alertId}` + `/ws/admin` first-frame `AUTH` (`4401`/`4403`/`AUTH_OK`) and `ALERT_RELEASED` payload verification in `../backend/src/test/java/com/ondongne/realtime/PurgeAndRealtimeIntegrationTest.java`
+- [X] T022 [P] [US2] Write integration tests covering `T-7`(파기 후 밀집도/합성/제보 DB 및 물리 사진 `0건`, 재호출 멱등, 해제 후 늦은 제보/트랙/합성 투입 차단) and WebSocket `/ws/alerts/{alertId}` + `/ws/admin` first-frame `AUTH` (`4401`/`4403`/`AUTH_OK`) and `ALERT_RELEASED` payload verification in `../backend/src/test/java/com/ondongne/realtime/PurgeAndRealtimeIntegrationTest.java`
 
 ### Implementation for User Story 2 & 6
 
-- [ ] T023 [P] [US2] Implement `WebSocketSessionRegistry` managing per-`alertId` public sessions and authenticated admin sessions in `../backend/src/main/java/com/ondongne/realtime/infra/WebSocketSessionRegistry.java`
-- [ ] T024 [P] [US2] Implement `PublicAlertWebSocketHandler` (no auth, `isActive` check on connect, `ALERT_RELEASED` close when inactive, `PING`/`PONG`) in `../backend/src/main/java/com/ondongne/realtime/infra/PublicAlertWebSocketHandler.java`
-- [ ] T025 [P] [US2] Implement `AdminWebSocketHandler` (5s first-frame `{ type: "AUTH", token }` checked via `JwtTokenService` for `UserRole.ADMIN`, close `4401`/`4403`, send `AUTH_OK`, `PING`/`PONG`) in `../backend/src/main/java/com/ondongne/realtime/infra/AdminWebSocketHandler.java`
-- [ ] T026 [US2] Implement `DefaultAlertRealtimePublisher` (`afterCommit` safe publishing of `DENSITY_UPDATED`, `REPORT_UPDATED`, `KPI_UPDATED`, `ALERT_RELEASED`) and register handlers in `WebSocketConfig` (origin restriction from `ondongne.cors-origins`) in `../backend/src/main/java/com/ondongne/realtime/infra/DefaultAlertRealtimePublisher.java` and `../backend/src/main/java/com/ondongne/realtime/infra/WebSocketConfig.java`
-- [ ] T027 [P] [US6] Implement `SearchDensityPurgeService.purgeByAlertId` (`Propagation.REQUIRES_NEW`, `pg_advisory_xact_lock(alertId)`, idempotent deletion of `density_cell_visits`, `density_cells`, `synthetic_track_points`, `synthetic_sessions`) in `../backend/src/main/java/com/ondongne/search/application/SearchDensityPurgeService.java`
-- [ ] T028 [P] [US6] Implement `ReportPurgeService.purgeByAlertId` (`Propagation.REQUIRES_NEW`, `pg_advisory_xact_lock(alertId)`, DB delete + physical photo files and alert upload dir removal with path-traversal guard, idempotent) in `../backend/src/main/java/com/ondongne/report/application/ReportPurgeService.java`
-- [ ] T029 [P] [US2] Implement `useRealtime.js` composable supporting `mode: 'public' | 'admin'`, first-frame `AUTH`, exponential backoff (`1s~30s` + jitter), REST `onResync()`, `15s` polling fallback, `ALERT_RELEASED` propagation to `search.handleAlertReleased`, and unmount cleanup in `../frontend/src/composables/useRealtime.js`
-- [ ] T030 [US2] Connect `useRealtime(mode: 'public')` to `StatusView.vue` and `SearchingView.vue` for live `DENSITY_UPDATED` and immediate `ALERT_RELEASED` clearing in `../frontend/src/views/StatusView.vue` and `../frontend/src/views/SearchingView.vue`
+- [X] T023 [P] [US2] Implement `WebSocketSessionRegistry` managing per-`alertId` public sessions and authenticated admin sessions in `../backend/src/main/java/com/ondongne/realtime/infra/WebSocketSessionRegistry.java`
+- [X] T024 [P] [US2] Implement `PublicAlertWebSocketHandler` (no auth, `isActive` check on connect, `ALERT_RELEASED` close when inactive, `PING`/`PONG`) in `../backend/src/main/java/com/ondongne/realtime/infra/PublicAlertWebSocketHandler.java`
+- [X] T025 [P] [US2] Implement `AdminWebSocketHandler` (5s first-frame `{ type: "AUTH", token }` checked via `JwtTokenService` for `UserRole.ADMIN`, close `4401`/`4403`, send `AUTH_OK`, `PING`/`PONG`) in `../backend/src/main/java/com/ondongne/realtime/infra/AdminWebSocketHandler.java`
+- [X] T026 [US2] Implement `DefaultAlertRealtimePublisher` (`afterCommit` safe publishing of `DENSITY_UPDATED`, `REPORT_UPDATED`, `KPI_UPDATED`, `ALERT_RELEASED`) and register handlers in `WebSocketConfig` (origin restriction from `ondongne.cors-origins`) in `../backend/src/main/java/com/ondongne/realtime/infra/DefaultAlertRealtimePublisher.java` and `../backend/src/main/java/com/ondongne/realtime/infra/WebSocketConfig.java`
+- [X] T027 [P] [US6] Implement `SearchDensityPurgeService.purgeByAlertId` (`Propagation.REQUIRES_NEW`, `pg_advisory_xact_lock(alertId)`, idempotent deletion of `density_cell_visits`, `density_cells`, `synthetic_track_points`, `synthetic_sessions`) in `../backend/src/main/java/com/ondongne/search/application/SearchDensityPurgeService.java`
+- [X] T028 [P] [US6] Implement `ReportPurgeService.purgeByAlertId` (`Propagation.REQUIRES_NEW`, `pg_advisory_xact_lock(alertId)`, DB delete + physical photo files and alert upload dir removal with path-traversal guard, idempotent) in `../backend/src/main/java/com/ondongne/report/application/ReportPurgeService.java`
+- [X] T029 [P] [US2] Implement `useRealtime.js` composable supporting `mode: 'public' | 'admin'`, first-frame `AUTH`, exponential backoff (`1s~30s` + jitter), REST `onResync()`, `15s` polling fallback, `ALERT_RELEASED` propagation to `search.handleAlertReleased`, and unmount cleanup in `../frontend/src/composables/useRealtime.js`
+- [X] T030 [US2] Connect `useRealtime(mode: 'public')` to `StatusView.vue` and `SearchingView.vue` for live `DENSITY_UPDATED` and immediate `ALERT_RELEASED` clearing in `../frontend/src/views/StatusView.vue` and `../frontend/src/views/SearchingView.vue`
 
 **Checkpoint**: US2/US6 실시간 발행, `ALERT_RELEASED` 신호 확정, `C4` 파기 서비스 및 `T-7` 테스트 완료.
 
@@ -109,19 +109,19 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 ### Tests for User Story 3 & 4
 
-- [ ] T031 [P] [US3] Write integration tests covering `T-4`(비로그인 `401` 및 해제 경보 `409 ALERT_RELEASED` 제보 차단, JSON/multipart 정상 등록, `memo` 공백 차단, 허용 외 사진 형식 `400`, `5MB` 초과 `413`) in `../backend/src/test/java/com/ondongne/report/ReportIntegrationTest.java`
+- [X] T031 [P] [US3] Write integration tests covering `T-4`(비로그인 `401` 및 해제 경보 `409 ALERT_RELEASED` 제보 차단, JSON/multipart 정상 등록, `memo` 공백 차단, 허용 외 사진 형식 `400`, `5MB` 초과 `413`) in `../backend/src/test/java/com/ondongne/report/ReportIntegrationTest.java`
 
 ### Implementation for User Story 3 & 4
 
-- [ ] T032 [P] [US3] Create `ReportStatus` enum (`UNHANDLED`, `FORWARDED`, `HIDDEN`) and `Report` entity mapping `data-model.md` (`Report.id`, `Report.alertId`, `Report.reporterId`, `Report.lat`, `Report.lng`, `Report.seenAt`, `Report.memo`, `Report.photoPath`, `Report.photoContentType`, `Report.status`, `Report.handledBy`, `Report.handledAt`, `Report.createdAt`) with reversible status transition method (`UNHANDLED <-> FORWARDED <-> HIDDEN`) in `../backend/src/main/java/com/ondongne/report/domain/ReportStatus.java` and `../backend/src/main/java/com/ondongne/report/domain/Report.java`
-- [ ] T033 [P] [US3] Create `ReportRepository` and `ReportPhotoStorage` (`${ondongne.upload-dir}/reports/{alertId}/{uuid}.{ext}`, jpg/png/webp check, path-traversal guard, file/dir deletion helper) in `../backend/src/main/java/com/ondongne/report/infra/ReportRepository.java` and `../backend/src/main/java/com/ondongne/report/infra/ReportPhotoStorage.java`
-- [ ] T034 [US3] Implement `ReportService.createReport` (advisory lock + `isActive`/`isReleased` check per Constitution V, optional photo storage with cleanup on DB failure, non-identifying citizen response, `afterCommit` `REPORT_UPDATED`/`KPI_UPDATED` publishing) in `../backend/src/main/java/com/ondongne/report/application/ReportService.java`
-- [ ] T035 [US3] Implement `ReportController` handling both `application/json` and `multipart/form-data` on `POST /api/alerts/{alertId}/reports` in `../backend/src/main/java/com/ondongne/report/api/ReportController.java` and DTOs under `../backend/src/main/java/com/ondongne/report/api/dto/`
-- [ ] T036 [P] [US4] Build `Safety112Sheet.vue` (safety text, one-shot `addressOf`, address copy + fallback when denied/failed, `182` and `[자료 출처: 경찰청]` preservation, `isTest` hard-blocking `tel:112` with demo notice) in `../frontend/src/components/alert/Safety112Sheet.vue`
-- [ ] T037 [P] [US4] Build `AlertReport112Actions.vue` (`"비슷한 사람 제보하기"` reusing existing `pendingAction` `{ type: 'ROUTE', to: '/alerts/:id/report' }` handled by `../frontend/src/stores/user.js` `consumePostLoginNavigation` for 1-time login return and login-free `"112 신고 연결"` opening `Safety112Sheet`) in `../frontend/src/components/alert/AlertReport112Actions.vue`
-- [ ] T038 [US4] Mount `AlertReport112Actions.vue` inside `[data-slot="search-report-112"]` in `../frontend/src/views/AlertDetailView.vue` and replace hardcoded `tel:112` inside `[data-slot="report-112-actions"]` in `../frontend/src/views/SearchingView.vue`
-- [ ] T039 [P] [US3] Update `../frontend/src/api/reports.js` to support both JSON and `FormData` multipart submission on `POST /api/alerts/{alertId}/reports`
-- [ ] T040 [US3] Upgrade `../frontend/src/views/ReportView.vue` with top-priority `"직접 접촉하거나 뒤쫓지 마세요"` warning banner, one-shot location/time fill + `KakaoMap` `pick` pin adjustment (manual prompt if denied), required `memo`, optional photo validation, 1-tap `"메모와 위치만 먼저 보내기"` JSON fallback on photo upload failure, `ALERT_RELEASED` handling, and post-submit transition to `Safety112Sheet`
+- [X] T032 [P] [US3] Create `ReportStatus` enum (`UNHANDLED`, `FORWARDED`, `HIDDEN`) and `Report` entity mapping `data-model.md` (`Report.id`, `Report.alertId`, `Report.reporterId`, `Report.lat`, `Report.lng`, `Report.seenAt`, `Report.memo`, `Report.photoPath`, `Report.photoContentType`, `Report.status`, `Report.handledBy`, `Report.handledAt`, `Report.createdAt`) with reversible status transition method (`UNHANDLED <-> FORWARDED <-> HIDDEN`) in `../backend/src/main/java/com/ondongne/report/domain/ReportStatus.java` and `../backend/src/main/java/com/ondongne/report/domain/Report.java`
+- [X] T033 [P] [US3] Create `ReportRepository` and `ReportPhotoStorage` (`${ondongne.upload-dir}/reports/{alertId}/{uuid}.{ext}`, jpg/png/webp check, path-traversal guard, file/dir deletion helper) in `../backend/src/main/java/com/ondongne/report/infra/ReportRepository.java` and `../backend/src/main/java/com/ondongne/report/infra/ReportPhotoStorage.java`
+- [X] T034 [US3] Implement `ReportService.createReport` (advisory lock + `isActive`/`isReleased` check per Constitution V, optional photo storage with cleanup on DB failure, non-identifying citizen response, `afterCommit` `REPORT_UPDATED`/`KPI_UPDATED` publishing) in `../backend/src/main/java/com/ondongne/report/application/ReportService.java`
+- [X] T035 [US3] Implement `ReportController` handling both `application/json` and `multipart/form-data` on `POST /api/alerts/{alertId}/reports` in `../backend/src/main/java/com/ondongne/report/api/ReportController.java` and DTOs under `../backend/src/main/java/com/ondongne/report/api/dto/`
+- [X] T036 [P] [US4] Build `Safety112Sheet.vue` (safety text, one-shot `addressOf`, address copy + fallback when denied/failed, `182` and `[자료 출처: 경찰청]` preservation, `isTest` hard-blocking `tel:112` with demo notice) in `../frontend/src/components/alert/Safety112Sheet.vue`
+- [X] T037 [P] [US4] Build `AlertReport112Actions.vue` (`"비슷한 사람 제보하기"` reusing existing `pendingAction` `{ type: 'ROUTE', to: '/alerts/:id/report' }` handled by `../frontend/src/stores/user.js` `consumePostLoginNavigation` for 1-time login return and login-free `"112 신고 연결"` opening `Safety112Sheet`) in `../frontend/src/components/alert/AlertReport112Actions.vue`
+- [X] T038 [US4] Mount `AlertReport112Actions.vue` inside `[data-slot="search-report-112"]` in `../frontend/src/views/AlertDetailView.vue` and replace hardcoded `tel:112` inside `[data-slot="report-112-actions"]` in `../frontend/src/views/SearchingView.vue`
+- [X] T039 [P] [US3] Update `../frontend/src/api/reports.js` to support both JSON and `FormData` multipart submission on `POST /api/alerts/{alertId}/reports`
+- [X] T040 [US3] Upgrade `../frontend/src/views/ReportView.vue` with top-priority `"직접 접촉하거나 뒤쫓지 마세요"` warning banner, one-shot location/time fill + `KakaoMap` `pick` pin adjustment (manual prompt if denied), required `memo`, optional photo validation, 1-tap `"메모와 위치만 먼저 보내기"` JSON fallback on photo upload failure, `ALERT_RELEASED` handling, and post-submit transition to `Safety112Sheet`
 
 **Checkpoint**: US3/US4 서버 테스트(`T-4`), 제보 선전송 폴백, `TEST` 112 발신 차단 완료.
 
@@ -135,15 +135,15 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 ### Tests for User Story 5
 
-- [ ] T041 [P] [US5] Extend `ReportIntegrationTest.java` with `T-5`(비로그인 `401`/일반 시민 `403` 차단: 목록, 사진, 상태 변경, 지표; 관리자 최신순 조회; `UNHANDLED -> HIDDEN -> UNHANDLED` 및 `FORWARDED` 되돌리기와 `unhandledReports` 정확성) in `../backend/src/test/java/com/ondongne/report/ReportIntegrationTest.java`
+- [X] T041 [P] [US5] Extend `ReportIntegrationTest.java` with `T-5`(비로그인 `401`/일반 시민 `403` 차단: 목록, 사진, 상태 변경, 지표; 관리자 최신순 조회; `UNHANDLED -> HIDDEN -> UNHANDLED` 및 `FORWARDED` 되돌리기와 `unhandledReports` 정확성) in `../backend/src/test/java/com/ondongne/report/ReportIntegrationTest.java`
 
 ### Implementation for User Story 5
 
-- [ ] T042 [P] [US5] Implement `AdminMetricsQueryService` (counting `ACTIVE` distinct `user_id` from `search_sessions` and `UNHANDLED` rows from `reports`) and `AdminMetricsController` (`GET /api/admin/metrics`) in `../backend/src/main/java/com/ondongne/report/application/AdminMetricsQueryService.java` and `../backend/src/main/java/com/ondongne/report/api/AdminMetricsController.java`
-- [ ] T043 [US5] Implement admin endpoints `GET /api/admin/alerts/{alertId}/reports`, `GET /api/admin/reports/{reportId}/photo` (`Cache-Control: no-store`), and `PATCH /api/admin/reports/{reportId}/status` (reversible `UNHANDLED <-> FORWARDED <-> HIDDEN` updating `Report.handledBy`, `Report.handledAt`, and `Report.status` per `data-model.md` with `afterCommit` `REPORT_UPDATED`/`KPI_UPDATED`) in `../backend/src/main/java/com/ondongne/report/application/ReportService.java` and `../backend/src/main/java/com/ondongne/report/api/AdminReportController.java`
-- [ ] T044 [P] [US5] Update `../frontend/src/api/admin.js` with `getAdminMetrics`, `getAdminAlertReports`, `updateReportStatus` (`PATCH /api/admin/reports/{reportId}/status`), and `fetchReportPhotoBlob` (Bearer header fetch without query token)
-- [ ] T045 [P] [US5] Build `AdminReportFeed.vue` (latest-first list, pin selection emit, reversible `UNHANDLED`/`FORWARDED`/`HIDDEN` controls, modal photo preview with `URL.revokeObjectURL` cleanup) in `../frontend/src/components/admin/AdminReportFeed.vue`
-- [ ] T046 [US5] Integrate `DensityLayer.vue`, report location pins, `getAdminMetrics` (`activeSearchers`, `unhandledReports`), `AdminReportFeed.vue`, and `useRealtime(mode: 'admin')` into `../frontend/src/views/admin/AdminDashboardView.vue`
+- [X] T042 [P] [US5] Implement `AdminMetricsQueryService` (counting `ACTIVE` distinct `user_id` from `search_sessions` and `UNHANDLED` rows from `reports`) and `AdminMetricsController` (`GET /api/admin/metrics`) in `../backend/src/main/java/com/ondongne/report/application/AdminMetricsQueryService.java` and `../backend/src/main/java/com/ondongne/report/api/AdminMetricsController.java`
+- [X] T043 [US5] Implement admin endpoints `GET /api/admin/alerts/{alertId}/reports`, `GET /api/admin/reports/{reportId}/photo` (`Cache-Control: no-store`), and `PATCH /api/admin/reports/{reportId}/status` (reversible `UNHANDLED <-> FORWARDED <-> HIDDEN` updating `Report.handledBy`, `Report.handledAt`, and `Report.status` per `data-model.md` with `afterCommit` `REPORT_UPDATED`/`KPI_UPDATED`) in `../backend/src/main/java/com/ondongne/report/application/ReportService.java` and `../backend/src/main/java/com/ondongne/report/api/AdminReportController.java`
+- [X] T044 [P] [US5] Update `../frontend/src/api/admin.js` with `getAdminMetrics`, `getAdminAlertReports`, `updateReportStatus` (`PATCH /api/admin/reports/{reportId}/status`), and `fetchReportPhotoBlob` (Bearer header fetch without query token)
+- [X] T045 [P] [US5] Build `AdminReportFeed.vue` (latest-first list, pin selection emit, reversible `UNHANDLED`/`FORWARDED`/`HIDDEN` controls, modal photo preview with `URL.revokeObjectURL` cleanup) in `../frontend/src/components/admin/AdminReportFeed.vue`
+- [X] T046 [US5] Integrate `DensityLayer.vue`, report location pins, `getAdminMetrics` (`activeSearchers`, `unhandledReports`), `AdminReportFeed.vue`, and `useRealtime(mode: 'admin')` into `../frontend/src/views/admin/AdminDashboardView.vue`
 
 **Checkpoint**: US5 `T-5` 통과 및 PC 관제 화면 실시간 제보/밀집도/지표 연동 완료.
 
@@ -157,14 +157,14 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 ### Tests & Benchmark for User Story 7
 
-- [ ] T047 [P] [US7] Write integration tests covering `T-6`(실제 경보 `409`, 비관리자 `401`/`403`, `TEST` 투입/삭제 시 `REAL` 보존) and `C8` 3-tier benchmark (`10`, `50`, `200` synthetic participants recording non-identifying `participantCount`, `pointsInserted`, `cellsUpdated`, `elapsedMs`) in `../backend/src/test/java/com/ondongne/search/SyntheticTrackIntegrationTest.java`
+- [X] T047 [P] [US7] Write integration tests covering `T-6`(실제 경보 `409`, 비관리자 `401`/`403`, `TEST` 투입/삭제 시 `REAL` 보존) and `C8` 3-tier benchmark (`10`, `50`, `200` synthetic participants recording non-identifying `participantCount`, `pointsInserted`, `cellsUpdated`, `elapsedMs`) in `../backend/src/test/java/com/ondongne/search/SyntheticTrackIntegrationTest.java`
 
 ### Implementation for User Story 7
 
-- [ ] T048 [P] [US7] Create `SyntheticSession` and `SyntheticTrackPoint` entities mapping `data-model.md` (`SyntheticSession.id`, `SyntheticSession.alertId`, `SyntheticSession.participantNo`, `SyntheticSession.batchId`, `SyntheticSession.createdBy`, `SyntheticSession.createdAt`, `SyntheticTrackPoint.id`, `SyntheticTrackPoint.syntheticSessionId`, `SyntheticTrackPoint.seq`, `SyntheticTrackPoint.lat`, `SyntheticTrackPoint.lng`, `SyntheticTrackPoint.segmentNo`, `SyntheticTrackPoint.recordedAt`) and repositories in `../backend/src/main/java/com/ondongne/search/domain/SyntheticSession.java`, `../backend/src/main/java/com/ondongne/search/domain/SyntheticTrackPoint.java`, `../backend/src/main/java/com/ondongne/search/infra/SyntheticSessionRepository.java`, and `../backend/src/main/java/com/ondongne/search/infra/SyntheticTrackPointRepository.java`
-- [ ] T049 [US7] Implement `SyntheticTrackService` (verifying `AlertQueryService.findActiveSource(alertId)` == `AlertSource.TEST`, generating deterministic tracks, calling `DensityRefreshService.reconcileSyntheticSession`, deleting only `SYNTHETIC` rows and recalculating affected cells while preserving `REAL`, returning non-identifying `elapsedMs`) in `../backend/src/main/java/com/ondongne/search/application/SyntheticTrackService.java`
-- [ ] T050 [US7] Implement `SyntheticTrackController` (`POST` and `DELETE /api/admin/alerts/{alertId}/synthetic-tracks`) with DTO validation (`participantCount` 1~500) in `../backend/src/main/java/com/ondongne/search/api/SyntheticTrackController.java` and DTOs under `../backend/src/main/java/com/ondongne/search/api/dto/`
-- [ ] T051 [P] [US7] Add `injectSyntheticTracks` and `deleteSyntheticTracks` helpers in `../frontend/src/api/density.js`
+- [X] T048 [P] [US7] Create `SyntheticSession` and `SyntheticTrackPoint` entities mapping `data-model.md` (`SyntheticSession.id`, `SyntheticSession.alertId`, `SyntheticSession.participantNo`, `SyntheticSession.batchId`, `SyntheticSession.createdBy`, `SyntheticSession.createdAt`, `SyntheticTrackPoint.id`, `SyntheticTrackPoint.syntheticSessionId`, `SyntheticTrackPoint.seq`, `SyntheticTrackPoint.lat`, `SyntheticTrackPoint.lng`, `SyntheticTrackPoint.segmentNo`, `SyntheticTrackPoint.recordedAt`) and repositories in `../backend/src/main/java/com/ondongne/search/domain/SyntheticSession.java`, `../backend/src/main/java/com/ondongne/search/domain/SyntheticTrackPoint.java`, `../backend/src/main/java/com/ondongne/search/infra/SyntheticSessionRepository.java`, and `../backend/src/main/java/com/ondongne/search/infra/SyntheticTrackPointRepository.java`
+- [X] T049 [US7] Implement `SyntheticTrackService` (verifying `AlertQueryService.findActiveSource(alertId)` == `AlertSource.TEST`, generating deterministic tracks, calling `DensityRefreshService.reconcileSyntheticSession`, deleting only `SYNTHETIC` rows and recalculating affected cells while preserving `REAL`, returning non-identifying `elapsedMs`) in `../backend/src/main/java/com/ondongne/search/application/SyntheticTrackService.java`
+- [X] T050 [US7] Implement `SyntheticTrackController` (`POST` and `DELETE /api/admin/alerts/{alertId}/synthetic-tracks`) with DTO validation (`participantCount` 1~500) in `../backend/src/main/java/com/ondongne/search/api/SyntheticTrackController.java` and DTOs under `../backend/src/main/java/com/ondongne/search/api/dto/`
+- [X] T051 [P] [US7] Add `injectSyntheticTracks` and `deleteSyntheticTracks` helpers in `../frontend/src/api/density.js`
 
 **Checkpoint**: US7 `T-6` 및 `C8` `10 / 50 / 200`명 벤치마크 수치 확보 완료.
 
@@ -174,9 +174,9 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 **Purpose**: 전체 회귀 검증, 린트/빌드, 비식별 로그 점검, A 재현용 문서 정합성 확인을 마무리한다.
 
-- [ ] T052 [P] Run `..\backend\gradlew.bat test` verifying `T-1`~`T-7` and record `C8` (`10 / 50 / 200`명) `elapsedMs` results without coordinates/PII in MR notes and `specs/004-density-report/quickstart.md`
-- [ ] T053 [P] Run `npm run lint` (`oxlint`, `eslint`, `lint:design`) and `npm run build` in `../frontend`, verifying zero design-token violations, `360px` mobile tap targets `>= 44px`, and PC `/admin` layout
-- [ ] T054 Verify zero raw coordinates, real names, photo bytes, or JWT/API keys in server logs, WebSocket frames, and test outputs (Constitution III) and hand off nginx `/ws/` proxy snippet from `specs/004-density-report/contracts/realtime.md` to A in the MR
+- [X] T052 [P] Run `..\backend\gradlew.bat test` verifying `T-1`~`T-7` and record `C8` (`10 / 50 / 200`명) `elapsedMs` results without coordinates/PII in MR notes and `specs/004-density-report/quickstart.md`
+- [X] T053 [P] Run `npm run lint` (`oxlint`, `eslint`, `lint:design`) and `npm run build` in `../frontend`, verifying zero design-token violations, `360px` mobile tap targets `>= 44px`, and PC `/admin` layout
+- [X] T054 Verify zero raw coordinates, real names, photo bytes, or JWT/API keys in server logs, WebSocket frames, and test outputs (Constitution III) and hand off nginx `/ws/` proxy snippet from `specs/004-density-report/contracts/realtime.md` to A in the MR
 
 ---
 
