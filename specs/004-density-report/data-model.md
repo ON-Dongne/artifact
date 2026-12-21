@@ -15,7 +15,12 @@
 
 ## 1. `DensityCellVisit` (`density_cell_visits`, search 도메인)
 
-세션 재조정(`reconcileSession`)과 참여자 중복 제거를 위한 내부 집계 원본 매핑 테이블. 공개 API로 절대 노출하지 않으며 경보 해제 시 전량 삭제된다.
+세션 재조정(`reconcileRealSession` / `reconcileSyntheticSession`)과 참여자 중복 제거를 위한 내부 집계 원본 매핑 테이블. 공개 API로 절대 노출하지 않으며 경보 해제 시 전량 삭제된다.
+
+- **저장 범위 규칙 (진행 중 위치 추적 방지)**:
+  - `ACTIVE` 실제 수색 세션: `departedAt + 5m <= now` 및 최근 방문 고유 `3개` 셀 제외 규칙을 통과한 **공개 적격 셀만** 저장한다. 기존 저장 셀 집합과 새 적격 셀 집합이 동일하면(`oldCells.equals(newCells)`) DB 쓰기와 `DENSITY_UPDATED` 발행을 생략한다.
+  - `COMPLETED` 실제 수색 세션 및 `SYNTHETIC` 세션: 모든 유효 셀을 즉시 저장한다.
+- **스키마 마이그레이션 불필요**: 기존 `track_points`에 `recorded_at`이 이미 저장되어 있어 이탈 시각(`departedAt`)과 최근 방문 순서를 결정적으로 재평가할 수 있으므로 `density_cell_visits`나 `track_points`에 컬럼을 추가하지 않는다.
 
 | Field (Entity.field) | Column | Type | Nullable | Constraints / Description |
 | --- | --- | --- | --- | --- |
@@ -41,7 +46,7 @@
 
 ## 2. `DensityCell` (`density_cells`, search 도메인)
 
-공개 조회 및 지도 표시용 비식별 구체화 테이블. 참여자 수가 `0`인 셀은 저장하지 않는다.
+공개 조회 및 지도 표시용 비식별 구체화 테이블. 참여자 수가 `0`인 셀은 저장하지 않는다. `density_cell_visits`에서만 집계하므로 `ACTIVE` 세션의 공개 적격 셀과 `COMPLETED`/`SYNTHETIC` 세션의 전체 유효 셀만 자연스럽게 반영된다.
 
 | Field (Entity.field) | Column | Type | Nullable | Constraints / Description |
 | --- | --- | --- | --- | --- |
@@ -141,9 +146,9 @@ UNHANDLED  <-->  FORWARDED
 
 DB 테이블 없이 `AlertRealtimePublisher`를 통해 JSON 메시지로 발행한다. 상세 스키마는 [contracts/realtime.md](./contracts/realtime.md)를 참조한다.
 
-| Event `type` | 대상 채널 | 주요 필드 |
-| --- | --- | --- |
-| `DENSITY_UPDATED` | `/ws/alerts/{alertId}`, `/ws/admin` | `alertId`, `updatedAt`, `cells` |
-| `REPORT_UPDATED` | `/ws/admin` | `alertId`, `reportId`, `action`(`CREATED`/`STATUS_CHANGED`), `status`, `unhandledReports` |
-| `KPI_UPDATED` | `/ws/admin` | `alertId`(nullable), `activeSearchers`, `unhandledReports`, `updatedAt` |
-| `ALERT_RELEASED` | `/ws/alerts/{alertId}`, `/ws/admin` | `alertId`, `releasedAt` |
+| Event `type` | 대상 채널 | 주요 필드 | 비고 |
+| --- | --- | --- | --- |
+| `DENSITY_UPDATED` | `/ws/alerts/{alertId}`, `/ws/admin` | `alertId`, `updatedAt`, `cells` | `ACTIVE` 세션 적격 셀 집합 무변경 시 발행 생략 |
+| `REPORT_UPDATED` | `/ws/admin` | `alertId`, `reportId`, `action`(`CREATED`/`STATUS_CHANGED`), `status`, `unhandledReports` | 관리자 전용 |
+| `KPI_UPDATED` | `/ws/admin` | `alertId`(nullable), `activeSearchers`, `unhandledReports`, `updatedAt` | 관리자 전용 |
+| `ALERT_RELEASED` | `/ws/alerts/{alertId}`, `/ws/admin` | `alertId`, `releasedAt` | 공식 해제 확정 시 발행 |

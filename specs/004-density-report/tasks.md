@@ -9,7 +9,7 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 **Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
-**Tests**: [spec.md](./spec.md) 확인 방법에 명시된 서버 자동 테스트(`T-1`~`T-7`)와 `C8` 3단계(`10 / 50 / 200`명) 성능 측정 작업을 포함한다.
+**Tests**: [spec.md](./spec.md) 확인 방법에 명시된 서버 자동 테스트(`T-1`~`T-8`)와 `C8` 3단계(`10 / 50 / 200`명) 성능 측정 작업을 포함한다.
 
 **Organization**: 모든 구현 코드는 형제 저장소 `../backend`와 `../frontend`에 작성한다(`artifact`에는 문서만 둔다). User Story 순서(`US1`~`US7`)에 따라 독립 구현 및 검증이 가능하도록 단계를 나눈다.
 
@@ -50,7 +50,7 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 ## Phase 3: User Story 1 - 시민이 4단계 발길 밀집도를 보고 아직 안 간 길을 고른다 (Priority: P1) MVP
 
-**Goal**: 002 유효 이동 기록(진행 중 및 종료 수색 포함, Q2=B)을 Geohash-8 셀의 서로 다른 참여자 수로 집계해 공개 수색 현황, 실종자 상세 미니 지도, 수색 진행 화면에 4단계 색과 범례로 표시하고, 개인 원경로 및 완료율/백분율 표현을 전면 배제한다.
+**Goal**: 002 유효 이동 기록(종료 및 합성 기록 즉시 반영, 진행 중 기록은 Phase 9의 `5분` 이탈 지연 및 최근 고유 `3개` 셀 제외 보호 장치 적용)을 Geohash-8 셀의 서로 다른 참여자 수로 집계해 공개 수색 현황, 실종자 상세 미니 지도, 수색 진행 화면에 4단계 색과 범례로 표시하고, 개인 원경로 및 완료율/백분율 표현을 전면 배제한다.
 
 **Independent Test**: 비로그인으로 `/status`와 `/alerts/:id` 미니 지도를 열어 4단계 색, `"많이 지나간 길일수록 진하게 보여요"` 범례, 식별 정보/완료율 `0건`을 확인하고, `/alerts/:id/searching`에서 내 파란 경로 아래에 밀집도가 중첩되는지 확인한다.
 
@@ -180,6 +180,16 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 ---
 
+## Phase 9: Active Session Privacy Guard (US1 Hardening, `backend!14`)
+
+**Purpose**: 진행 중(`ACTIVE`) 수색의 단독 참여자 실시간 위치 및 경로 역추적을 방지하기 위해 `5분` 이탈 지연, 최근 방문 고유 `3개` 셀 제외, 무변경 발행 생략, `30초` 성숙 스윕을 반영한다. (Item 2B에서 `backend!14`로 병행 구현 중이며 완료 기준으로 `[X]` 표기)
+
+- [X] T055 [US1] Implement `Geohash.collectEligibleActiveCells(segments, now, activeDelay, tailExcludeCells)` enforcing `departedAt + activeDelay <= now`, revisit withdrawal (`departedAt = null`), and trailing `tailExcludeCells` (`3`) unique cell exclusion while keeping `COMPLETED`/`SYNTHETIC` immediate in `../backend/src/main/java/com/ondongne/search/domain/Geohash.java`
+- [X] T056 [US1] Update `DensityRefreshService` (`reconcileRealSession(..., SearchSessionStatus, ...)`, zero-change suppression when `oldCells.equals(newCells)`, `sweepMaturedActiveSessions()`) and add `DensitySchedulingConfig` + `ondongne.density.{active-delay, active-tail-exclude-cells, maturation-sweep-ms}` properties in `../backend/src/main/java/com/ondongne/search/application/DensityRefreshService.java`, `../backend/src/main/java/com/ondongne/search/application/DensitySchedulingConfig.java`, `../backend/src/main/java/com/ondongne/search/application/SearchSessionService.java`, and `../backend/src/main/resources/application.yml`
+- [X] T057 [P] [US1] Add `T-8` automated tests verifying active-session `5분` departure delay, `3개` tail exclusion, revisit withdrawal, zero-change `DENSITY_UPDATED` suppression, `30초` maturation sweep promotion, and immediate full inclusion on `COMPLETED`/`SYNTHETIC` in `../backend/src/test/java/com/ondongne/search/DensityRefreshIntegrationTest.java`
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -192,6 +202,7 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 - **Phase 6 (US5, P1)**: Phase 5 `Report` 엔티티/저장소/서비스(`T032`~`T034`) 완료 필요
 - **Phase 7 (US7, P2)**: Phase 3 `DensityRefreshService`(`T014`) 완료 필요
 - **Phase 8 (Polish)**: 대상 User Story 완료 후 실행
+- **Phase 9 (Active Session Privacy Guard)**: Phase 3 (`T004`, `T014`, `T016`) 이후 적용 (`backend!14` 병행 구현)
 
 ### Parallel Opportunities
 
@@ -214,3 +225,4 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 5. `feature/004-us5`: `T041`~`T046` (관리자 제보 피드 + 양방향 되돌리기 + `003` 지표)
 6. `feature/004-us7`: `T047`~`T051` (`TEST` 전용 합성 참여자 + `C8` 3단계 측정)
 7. 마무리 검증: `T052`~`T054`
+8. 진행 중 수색 실시간 위치 추적 방지 보강(`backend!14`): `T055`~`T057` (총 57개 작업)

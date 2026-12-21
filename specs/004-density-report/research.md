@@ -10,20 +10,30 @@
 - 참여자 중복 제거는 `(alert_id, cell_hash, participant_key)` 복합 고유 키로 수행한다. 실제 수색 참여자는 `REAL:{userId}`, 합성 참여자는 `SYNTH:{n}`(시연용 투입 실행 내 고유 번호 또는 `SYNTH:{syntheticSessionId}`) 형식을 사용하여, 동일 참여자가 여러 세션이나 반복 왕복으로 같은 셀을 지나가도 `1명`으로 센다.
 - 세션 단위 재조정(`reconcileSession`)을 적용한다. `session_key`는 실제 수색 `S:{sessionId}`, 합성 수색 `SYN:{syntheticSessionId}`로 구분한다. 위치 묶음 저장이나 종료로 `TrackEvaluator`가 과거 지점을 재판정할 때마다, 해당 `session_key`의 기존 `density_cell_visits` 행을 지우고 새 유효 셀 집합으로 교체한 뒤 영향 받은 `cell_hash` 집합에 대해서만 `density_cells`를 재집계한다.
 - 조회 성능을 위해 비식별 구체화 테이블 `density_cells (alert_id, cell_hash, participant_count, level, updated_at)`를 유지한다. `level`은 `1`(1~2명), `2`(3~4명), `3`(5명 이상)이며 `0명` 셀은 저장 및 응답에서 생략한다.
-- 진행 중 수색(`ACTIVE`)과 종료된 수색(`COMPLETED`)의 유효 기록을 모두 즉시 반영하되(Q2=B), 공개 조회 응답에는 `{ alertId, updatedAt, cells: [{ cellHash, participantCount, level }] }`만 내려보낸다. 개인 식별자, 시각, 순서, 원경로, `session_key`, `participant_key`는 공개 응답에 절대 포함하지 않는다.
+- 종료된 수색(`COMPLETED`)과 시연용 합성 참여자(`SYNTHETIC`) 세션의 유효 기록은 즉시 전량 반영한다. 진행 중 수색(`ACTIVE`) 세션은 단독 참여자의 실시간 위치 및 경로 역추적을 막기 위해 아래 4가지 보호 장치를 적용한다(사용자 합의 완료):
+  1. **이탈 지연 (`ondongne.density.active-delay: PT5M`, `5분`)**: 참여자가 다른 Geohash-8 셀로 이동한 시각(`departedAt`)으로부터 `departedAt + 5m <= now`인 셀만 공개 집계 후보가 된다. 현재 체류 셀(`departedAt == null`)은 항상 제외하며, 이미 방문했던 셀을 재방문하면 최근 순 맨 끝으로 이동하고 `departedAt = null`로 초기화해 다시 이탈 후 `5분`이 지날 때까지 공개 밀집도에서 철회한다.
+  2. **최근 꼬리 셀 제외 (`ondongne.density.active-tail-exclude-cells: 3`)**: 가장 최근 방문 순 기준 마지막 고유 Geohash-8 셀 `3개`(위도 `37.5N` 기준 약 `60~110m`)는 `COMPLETED` 전환 전까지 항상 공개 밀집도와 WebSocket 발행에서 제외한다. 5분이 지나도 한 자리에 정차/체류 중인 위치가 노출되는 것을 막는다.
+  3. **무변경 발행 생략**: `ACTIVE` 세션의 공개 적격 셀 집합이 기존 `density_cell_visits`에 저장된 셀 집합과 동일하면(`oldCells.equals(newCells)`), DB 쓰기와 `DENSITY_UPDATED` WebSocket 발행을 생략한다. `10초` 배치 업로드 주기가 외부에 드러나는 것을 막는다.
+  4. **성숙 스윕 (`ondongne.density.maturation-sweep-ms: 30000`, `30초`)**: `DensitySchedulingConfig`의 스케줄 스윕이 새로운 `POST /tracks` 호출 없이도 `departedAt + 5m <= now`를 충족한 셀을 공개 밀집도로 승격한다.
+- 참여자 본인의 파란 경로(`POST /tracks`, `GET /api/searches/active`)는 그대로 실시간 전체 `segments`를 반환해 `SearchingView.vue` 사용 경험을 유지한다.
+- 공개 조회 응답에는 `{ alertId, updatedAt, cells: [{ cellHash, participantCount, level }] }`만 내려보낸다. 개인 식별자, 시각, 순서, 원경로, `session_key`, `participant_key`는 공개 응답에 절대 포함하지 않는다.
 
 ### Rationale
 - Geohash-8은 외부 PostGIS 확장이나 별도 공간 DB 없이 표준 PostgreSQL 16과 Java 17/JS만으로 동일한 결정적 경계를 계산할 수 있다.
 - 위도 `37.5N` 기준 약 `38.2m x 19.1m` 크기는 도보 수색 골목 및 블록 구분에 적합하며, `10m` 간격 샘플링은 셀 경계를 가로지르는 빠른 도보 이동에서도 중간 셀 누락을 막는다.
 - `session_key` 기준 재조정은 `002`의 `TrackEvaluator`가 늦게 도착한 점(out-of-order) 때문에 기존 지점을 `REJECTED_SPEED`로 바꾸거나 `segment_no`를 분리했을 때 과거 밀집도 잔여물을 깨끗이 제거할 수 있는 가장 단순하고 일관된 방법이다.
 - `density_cells` 구체화 테이블은 공개 조회가 매번 `track_points` 원기록을 스캔하지 않도록 차단해 프라이버시 경계와 응답 속도를 함께 확보한다.
+- `ACTIVE` 세션의 `5분` 이탈 지연과 최근 `3개` 고유 셀 제외 조합은 실시간 중복 수색 방지 효과를 유지하면서 단독 수색자의 현재 위치, 정차 위치, 이동 방향 역추적 위험을 낮춘다. `track_points`에 이미 `recorded_at`이 저장되어 있어 스키마 마이그레이션 없이도 결정적 재계산(`departedAt`과 최근 방문 순서)이 가능하다. 무변경 발행 생략은 업로드 타이밍 부채널을 차단하고, `30초` 스윕은 이동을 멈추거나 앱이 대기 중일 때도 만료된 과거 셀이 누락되지 않게 한다.
 
 ### Alternatives considered
 - **고정 미터 격자(기준점 상대 좌표)**: 경보마다 기준점이 달라지고 행정구역 대표 좌표 폴백 경보에서 원점이 이동하거나 경계 오차가 커질 수 있어 제외했다.
 - **도로 링크/선분 스냅 매칭**: 외부 도로망 데이터와 맵 매칭 엔진이 필요해 MVP 범위와 12/23 시연 일정을 초과한다.
 - **증분 누적(+1만 수행)**: `TrackEvaluator`가 순서 뒤바뀐 점을 재평가해 기존 구간을 무효화할 때 감산이 불가능해 부정확한 밀집도가 남으므로 제외했다.
 - **PostGIS `ST_GeoHash`**: 현재 프로젝트 의존성과 Testcontainers `postgres:16` 기본 이미지에 PostGIS가 없어 배포 및 테스트 복잡도가 올라가므로 순수 Java/JS 구현을 택했다.
-- **진행 중 수색 종료 후 일괄 반영**: 실시간 수색 중 이웃이 이미 지나간 길을 즉시 피해 가는 핵심 가치가 사라져 Q2=B로 확정했다.
+- **진행 중 수색 종료 후 일괄 반영**: 장시간 수색 중 이웃이 이미 지나간 길을 피해 가는 핵심 가치가 사라져 제외했다.
+- **진행 중 수색 전량 즉시 반영**: 단독 수색자의 실시간 현재 위치, 이동 방향, `10초` 업로드 시점이 공개 밀집도와 WebSocket 갱신에 그대로 드러나 스토킹 및 역추적 위험이 있어 보호 장치(`5분` 지연 + 최근 `3개` 고유 셀 제외 + 무변경 발행 생략)를 추가했다.
+- **이탈 지연(`5분`)만 적용하고 꼬리 셀 제외 없음**: 한 자리에 `5분` 이상 정차해도 바로 직전 셀들이 노출되거나 직후 위치가 좁혀질 수 있어 최근 고유 `3개` 셀(`60~110m`)을 항상 제외했다.
+- **매 배치 업로드마다 `DENSITY_UPDATED` 무조건 발행**: 공개 셀 집합 변화가 없는데도 발행하면 `10초` 업로드 주기 자체가 노출되므로 `oldCells.equals(newCells)`일 때 DB 쓰기와 발행을 생략했다.
 
 ## 2. 실시간 갱신 전송 방식 및 경보 해제 신호 확정 (C6, C4)
 
@@ -117,4 +127,5 @@
 - **공공 API 연동 경계**:
   - [public-api-verification.md](../../01_plan/public-api-verification.md)의 실측 결과대로, 행정구역 대표 좌표 폴백 경보에서도 밀집도를 대표 좌표 주변으로 자르지 않고 모든 유효 이동 구간을 집계하며, 제보 위치는 시민의 1회 위치(또는 수동 지정 핀)를 저장한다. `[자료 출처: 경찰청]` 표기도 112 안전 안내 시트와 상세 화면에서 유지한다.
 - **헌법 III 문구 정합성**:
-  - Q2=B 결정에 따라 진행 중 수색의 유효 기록도 즉시 밀집도에 반영한다. 공개 응답에는 비식별 구간 단계/인원수만 노출하여 헌법 II/III의 비공개 원칙을 지킨다. 잠금 문서 `.specify/memory/constitution.md`는 임의 수정하지 않으며, "종료된 기록은 해당 경보의 구간 집계에 사용한다" 문구를 진행 중 기록 포함 의미로 패치 개정할지 MR에서 장민주와 합의한다.
+  - 종료(`COMPLETED`) 및 합성(`SYNTHETIC`) 세션은 즉시 반영하고, 진행 중(`ACTIVE`) 세션은 `5분` 이탈 지연, 최근 `3개` 고유 셀 제외, 무변경 발행 생략, `30초` 성숙 스윕 보호 장치를 적용해 공개 응답 비식별 및 단독 위치 추적 방지 원칙을 지킨다.
+  - 잠금 문서 `.specify/memory/constitution.md`는 이 브랜치(`docs/004-density-report`)에서 수정하지 않으며, 헌법 `v1.2.0` 개정은 별도 MR(`docs/constitution-1.2.0`)에서 진행한다.

@@ -53,6 +53,9 @@
 }
 ```
 
+- **진행 중 수색 보호 장치**: `ACTIVE` 세션은 `5분` 이탈 지연(`ondongne.density.active-delay: PT5M`)과 최근 방문 고유 `3개` 셀 제외(`ondongne.density.active-tail-exclude-cells: 3`)를 통과한 공개 적격 셀만 `cells`에 포함된다. `COMPLETED`와 `SYNTHETIC` 세션은 모든 유효 셀을 즉시 반영한다.
+- **무변경 발행 생략**: `ACTIVE` 세션의 적격 셀 집합이 이전 `density_cell_visits` 집합과 동일하면(`oldCells.equals(newCells)`) `DENSITY_UPDATED`를 발행하지 않아 `10초` 배치 업로드 주기가 드러나지 않게 한다. `30초` 성숙 스윕(`ondongne.density.maturation-sweep-ms: 30000`) 역시 실제 적격 셀 변화가 생긴 경보에만 발행한다.
+
 ### `REPORT_UPDATED` (관리자 `/ws/admin` 전용, 비관리자 절대 미전송)
 
 ```json
@@ -116,7 +119,7 @@ public interface AlertRealtimePublisher {
 ```
 
 - **커밋 후 발행 보장**: DB 변경이 수반되는 호출(`DensityRefreshService`, `ReportService`, `SearchSessionService`, `SyntheticTrackService`, `005` 해제 서비스)은 `TransactionSynchronizationManager.isActualTransactionActive()`일 때 `afterCommit()`에서 발행하도록 감싸 롤백된 변경이 브로드캐스트되지 않게 한다.
-- `publishDensityUpdated(alertId)`는 커밋 이후 최신 `density_cells`를 읽어 페이로드를 구성한다.
+- `publishDensityUpdated(alertId)`는 커밋 이후 최신 `density_cells`를 읽어 페이로드를 구성한다. `ACTIVE` 세션 재조정 또는 성숙 스윕에서 적격 셀 집합 변화가 없는 경우(`oldCells.equals(newCells)`) 호출 자체를 생략한다.
 
 ## 5. 재접속, 재동기화 및 폴링 폴백 (`useRealtime.js`)
 

@@ -46,6 +46,19 @@
   - `filter_status`가 `REJECTED_ACCURACY` 또는 `REJECTED_SPEED`인 점
   - `segment_no`가 다른 두 점 사이(`>= 60s` 단절 구간 직선)
 - **중복 제거 (`T-1`)**: `(alert_id, cell_hash, participant_key)` 기준 서로 다른 참여자 수(`COUNT(DISTINCT participant_key)`) 집계.
+- **진행 중 수색(`ACTIVE`) 실시간 위치 추적 방지 규칙 (`T-8`)**:
+  - `COMPLETED` 실제 수색 세션과 `SYNTHETIC` 합성 참여자 세션은 위 보간으로 산출된 모든 유효 셀을 즉시 공개 밀집도에 반영한다.
+  - `ACTIVE` 실제 수색 세션은 `Geohash.collectEligibleActiveCells(segments, now, activeDelay, tailExcludeCells)`로 공개 적격 셀만 선별한다:
+    1. 같은 `segment_no` 내 `10m` 선형 보간 셀을 시간순(`recorded_at` 기준)으로 순회하면서 `LinkedHashMap<String, OffsetDateTime>`(셀 -> `departedAt`)으로 최근 방문 순서를 유지한다.
+    2. 이전 셀 `prev`에서 다른 셀 `curr`로 넘어갈 때 `prev`의 `departedAt`을 전환 지점의 `recorded_at`으로 기록한다.
+    3. `curr`는 최근 순 맨 끝으로 이동하고 `departedAt = null`로 설정한다(현재 체류 셀은 항상 제외되며, 이미 방문했던 셀을 재방문하면 공개 밀집도에서 철회되고 다시 이탈 후 `activeDelay`가 지나야 재반영된다).
+    4. 최근 방문 순 마지막 고유 `tailExcludeCells` (`3`)개 셀(위도 `37.5N` 기준 약 `60~110m`)은 `COMPLETED` 전환 전까지 항상 제외한다.
+    5. 나머지 셀 중 `departedAt != null && !departedAt.plus(activeDelay).isAfter(now)` (즉 `departedAt + 5m <= now`)인 셀만 적격 집합으로 반환한다.
+  - 참여자 본인의 파란 경로(`POST /tracks`, `GET /api/searches/active`)는 이 필터의 영향을 받지 않고 전체 `segments`를 실시간 반환한다.
+  - 기본 설정값(`application.yml`):
+    - `ondongne.density.active-delay`: `PT5M` (`5분`)
+    - `ondongne.density.active-tail-exclude-cells`: `3`
+    - `ondongne.density.maturation-sweep-ms`: `30000` (`30초`)
 
 ## 3. 내부 서비스 계약
 
@@ -54,12 +67,14 @@
 ```java
 public interface DensityRefreshService {
     RefreshResult reconcileRealSession(long alertId, long sessionId, long userId,
-            List<List<AcceptedSegmentPoint>> segments);
+            SearchSessionStatus status, List<List<AcceptedSegmentPoint>> segments);
 
     RefreshResult reconcileSyntheticSession(long alertId, long syntheticSessionId, int participantNo,
             List<List<AcceptedSegmentPoint>> segments);
 
     void recalculateAffectedCells(long alertId, Set<String> affectedCellHashes);
+
+    void sweepMaturedActiveSessions();
 }
 
 public record RefreshResult(long alertId, int affectedCells, boolean skippedDueToInactive) {}
@@ -68,10 +83,14 @@ public record RefreshResult(long alertId, int affectedCells, boolean skippedDueT
 - **동작 규칙**:
   1. `pg_advisory_xact_lock(alertId)`로 동일 경보의 파기(`purgeByAlertId`)와 직렬화한다.
   2. 쓰기 직전 `AlertQueryService.isActive(alertId)`를 재확인한다. 비활성이면 아무것도 쓰지 않고 `skippedDueToInactive = true`를 반환한다 (`isReleased`가 `true`이면 트랜잭션 종료 후 `purgeByAlertId` 호출 가능).
-  3. `session_key` (`S:{sessionId}` 또는 `SYN:{syntheticSessionId}`)의 기존 `density_cell_visits` 행을 삭제하고 새 셀 집합을 삽입한다.
-  4. 기존 셀 집합과 새 셀 집합의 합집합(`affectedCells`)만 `density_cell_visits`에서 `COUNT(DISTINCT participant_key)`로 재집계해 `density_cells`에 upsert 또는 `0명` 시 delete 한다.
-  5. 커밋 후(`afterCommit`) `AlertRealtimePublisher.publishDensityUpdated(alertId)`를 호출한다.
-- **호출 지점**: `SearchSessionService.doAppendTracks` (트랙 반영 직후), `SearchSessionService.doFinishSession` (세션 종료 시 잔여 반영 및 일관성 보장).
+  3. `status == SearchSessionStatus.ACTIVE`이면 `Geohash.collectEligibleActiveCells(segments, now, activeDelay, tailExcludeCells)`로 공개 적격 셀을 산출하고, `status == COMPLETED` 또는 `SYNTHETIC`이면 전체 유효 보간 셀을 산출한다.
+  4. **무변경 발행 생략**: `ACTIVE` 세션의 새 적격 셀 집합이 `density_cell_visits`의 기존 저장 셀 집합과 동일하면(`oldCells.equals(newCells)`), DB 삭제/삽입과 `DENSITY_UPDATED` WebSocket 발행을 모두 생략한다(`10초` 업로드 타이밍 노출 방지).
+  5. 집합이 바뀐 경우 `session_key` (`S:{sessionId}` 또는 `SYN:{syntheticSessionId}`)의 기존 `density_cell_visits` 행을 삭제하고 새 셀 집합을 삽입한다.
+  6. 기존 셀 집합과 새 셀 집합의 합집합(`affectedCells`)만 `density_cell_visits`에서 `COUNT(DISTINCT participant_key)`로 재집계해 `density_cells`에 upsert 또는 `0명` 시 delete 한다.
+  7. 커밋 후(`afterCommit`) `AlertRealtimePublisher.publishDensityUpdated(alertId)`를 호출한다.
+- **성숙 스윕 (`DensitySchedulingConfig`)**: `ondongne.density.maturation-sweep-ms`(`30000ms`) 주기로 `sweepMaturedActiveSessions()`를 실행하여, 새 `POST /tracks` 호출이 없어도 `departedAt + 5m <= now`가 된 셀을 공개 밀집도로 승격한다(실제 변경이 발생한 경보에만 `DENSITY_UPDATED` 발행).
+- **호출 지점**: `SearchSessionService.doAppendTracks` (`SearchSessionStatus.ACTIVE` 전달), `SearchSessionService.doFinishSession` (`SearchSessionStatus.COMPLETED` 전달하여 전체 유효 셀 즉시 반영).
+- **검증 계약 (`T-8`)**: `ACTIVE` 세션에서 현재 체류 셀, 최근 `3개` 고유 셀, 이탈 후 `5분` 미만 셀 제외, 재방문 시 철회, 무변경 시 DB 쓰기/WebSocket 발행 생략, `30초` 성숙 스윕 승격, `COMPLETED`/`SYNTHETIC` 즉시 전량 반영을 자동 테스트로 검증한다.
 
 ### `SearchDensityPurgeService` (`com.ondongne.search.application`, `C4`용)
 

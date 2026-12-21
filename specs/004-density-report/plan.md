@@ -6,7 +6,7 @@
 
 ## Summary
 
-002에서 수집 및 필터링한 수색 이동 경로(`track_points`)를 Geohash precision 8 (`char(8)`, 위도 `37.5N` 기준 약 `38.2m x 19.1m`) 공간 해시 셀로 집계해 4단계 발길 밀집도를 공개 지도(수색 현황, 실종자 상세 미니 지도, 수색 진행, 관제 화면)에 표시한다. 진행 중 수색의 유효 이동 기록도 즉시 반영하되(Q2=B), 공개 응답에는 구간별 인원 단계와 참여자 수만 내려보낸다. `spring-boot-starter-websocket` 기반 원시 JSON WebSocket으로 밀집도 변화, 새 제보(관리자 전용), 경보 해제(`ALERT_RELEASED`)를 새로 고침 없이 전달하고, 단절 시 지수 백오프 재접속, REST 재동기화, 15초 폴링 폴백을 제공한다. 시민 목격 제보는 1회 위치 확인과 사진 실패 시 메모/위치 선전송 폴백을 지원하고, 112 안전 안내는 비로그인 허용 및 `TEST` 경보 발신 차단을 적용한다. 관리자는 `UNHANDLED <-> FORWARDED <-> HIDDEN` 되돌리기가 가능한 제보 피드(Q3=A)와 `TEST` 전용 합성 참여자 경로 투입/삭제 및 3단계 성능 측정(`10 / 50 / 200`명)을 사용한다.
+002에서 수집 및 필터링한 수색 이동 경로(`track_points`)를 Geohash precision 8 (`char(8)`, 위도 `37.5N` 기준 약 `38.2m x 19.1m`) 공간 해시 셀로 집계해 4단계 발길 밀집도를 공개 지도(수색 현황, 실종자 상세 미니 지도, 수색 진행, 관제 화면)에 표시한다. 종료된 수색(`COMPLETED`)과 합성 참여자(`SYNTHETIC`) 기록은 즉시 전량 반영하고, 진행 중 수색(`ACTIVE`)은 단독 참여자 실시간 위치 추적 방지를 위해 `5분` 이탈 지연(`ondongne.density.active-delay: PT5M`), 최근 방문 고유 `3개` 셀 제외(`ondongne.density.active-tail-exclude-cells: 3`), 무변경 발행 생략, `30초` 성숙 스윕(`ondongne.density.maturation-sweep-ms: 30000`)을 적용한다. 참여자 본인의 파란 경로는 `POST /tracks`와 `GET /api/searches/active`에서 계속 실시간 반환한다. 공개 응답에는 구간별 인원 단계와 참여자 수만 내려보낸다. `spring-boot-starter-websocket` 기반 원시 JSON WebSocket으로 밀집도 변화, 새 제보(관리자 전용), 경보 해제(`ALERT_RELEASED`)를 새로 고침 없이 전달하고, 단절 시 지수 백오프 재접속, REST 재동기화, 15초 폴링 폴백을 제공한다. 시민 목격 제보는 1회 위치 확인과 사진 실패 시 메모/위치 선전송 폴백을 지원하고, 112 안전 안내는 비로그인 허용 및 `TEST` 경보 발신 차단을 적용한다. 관리자는 `UNHANDLED <-> FORWARDED <-> HIDDEN` 되돌리기가 가능한 제보 피드(Q3=A)와 `TEST` 전용 합성 참여자 경로 투입/삭제 및 3단계 성능 측정(`10 / 50 / 200`명)을 사용한다.
 
 ## Technical Context
 
@@ -16,7 +16,7 @@
 
 **Storage**: PostgreSQL 16 (Flyway 도메인 폴더 마이그레이션: `db/migration/search/`, `db/migration/report/`), 제보 사진 로컬 저장(`${ondongne.upload-dir}/reports/{alertId}/{uuid}.{ext}`, 최대 `5MB`)
 
-**Testing**: Backend JUnit 5 + Spring Boot Test + Testcontainers PostgreSQL (`T-1`~`T-7`, `C8` 3단계 벤치마크), Frontend `npm run lint` (`oxlint`, `eslint`, `lint:design`) + `npm run build` + 상대(A) 타 기기 재현 검증
+**Testing**: Backend JUnit 5 + Spring Boot Test + Testcontainers PostgreSQL (`T-1`~`T-8`, `C8` 3단계 벤치마크), Frontend `npm run lint` (`oxlint`, `eslint`, `lint:design`) + `npm run build` + 상대(A) 타 기기 재현 검증
 
 **Target Platform**: Linux Docker/nginx 배포 서버 (WebSocket `/ws/` 프록시 포함), 모바일 웹 PWA(시민 화면 `360px` 이상), PC 웹 브라우저(관리자 관제 화면)
 
@@ -24,7 +24,7 @@
 
 **Performance Goals**: 정상 실시간 연결 상태에서 밀집도 변경, 새 제보 등록, 경보 해제 반영 `5초` 이내(SC-003, SC-004). `C8` 3단계(`10`, `50`, `200`명) 합성 참여자 밀집도 갱신 소요 시간(`elapsedMs`) 측정 기록
 
-**Constraints**: 완료율/백분율/"수색 완료" 표현 금지(헌법 II), 개인 원경로 및 제보 비공개(헌법 II), 제보 1회 위치 확인(헌법 III), 해제 시 파기 및 늦은 요청/재접속 복원 차단(헌법 III), 조회 실패/미검출만으로 영구 파기 금지(헌법 V), `TEST` 경보 112 실제 발신 및 실제 경보 합성 경로 투입 차단(헌법 MVP), 로그/시험 기록에 원좌표/실명/원본 사진/인증키 비기록(헌법 III), 시민 화면 터치 영역 최소 `44px`, `tokens.css`와 `canvasTokens.js`만 사용(`lint:design`)
+**Constraints**: 완료율/백분율/"수색 완료" 표현 금지(헌법 II), 개인 원경로 및 제보 비공개(헌법 II), 진행 중 수색 실시간 위치 역추적 방지(`ondongne.density.active-delay: PT5M`, `ondongne.density.active-tail-exclude-cells: 3`, `ondongne.density.maturation-sweep-ms: 30000`, 무변경 발행 생략), 제보 1회 위치 확인(헌법 III), 해제 시 파기 및 늦은 요청/재접속 복원 차단(헌법 III), 조회 실패/미검출만으로 영구 파기 금지(헌법 V), `TEST` 경보 112 실제 발신 및 실제 경보 합성 경로 투입 차단(헌법 MVP), 로그/시험 기록에 원좌표/실명/원본 사진/인증키 비기록(헌법 III), 시민 화면 터치 영역 최소 `44px`, `tokens.css`와 `canvasTokens.js`만 사용(`lint:design`)
 
 **Scale/Scope**: 백엔드 신규 패키지 `com.ondongne.report`, `com.ondongne.realtime` 및 `com.ondongne.search` 밀집도/합성 확장, Flyway SQL 2개, REST 엔드포인트 7개, WebSocket 엔드포인트 2개, 프론트엔드 신규 컴포넌트/유틸 6개 및 기존 뷰 5개 조립
 
@@ -38,8 +38,8 @@
 | --- | --- | --- |
 | I. 조회와 참여 권한 구분 | PASS | 밀집도 조회(`GET /api/alerts/{alertId}/density`), 공개 실시간 채널(`/ws/alerts/{alertId}`), 112 안전 안내는 비로그인 허용. 제보 화면은 로그인 복귀 1회(`pendingAction`). 관리자 제보/사진/상태/지표/합성 경로는 `ROLE_ADMIN` 및 `/ws/admin` 첫 프레임 `AUTH`로 서버에서 검증 |
 | II. 원문과 통행 기록 한계 | PASS | Geohash-8 셀의 서로 다른 참여자 수(`REAL:{userId}` / `SYNTH:{n}`) 기준 4단계만 노출. 완료율, 백분율, "수색 완료" 표현 금지. 개인 원경로 및 제보 원문/위치 비공개 |
-| III. 경보 해제와 원자료 파기 | PASS (합의 확인 필요) | 제보 1회 위치 확인. `SearchDensityPurgeService`와 `ReportPurgeService`로 해제 시 원문, 사진, 위치, 밀집도, 합성 경로 전량 파기. `ALERT_RELEASED` 수신 즉시 중단/비우기. Q2=B(진행 중 유효 이동 기록 즉시 반영)는 비식별 유지로 원칙에 부합하며, 헌법 III의 "종료된 기록은 해당 경보의 구간 집계에 사용한다" 문구 패치 개정 여부는 잠금 문서를 임의 수정하지 않고 MR 합의 항목으로 장민주와 확인한다 |
-| IV. 한 사람이 한 기능 완수 | PASS | B가 화면, 서버, 자동 테스트(`T-1`~`T-7`), `C8` 벤치마크를 모두 담당. 공통 계약(`contracts/*.md`)과 `A` 재현 체크리스트(`quickstart.md`)를 먼저 정리 |
+| III. 경보 해제와 원자료 파기 | PASS (별도 MR 확인) | 제보 1회 위치 확인. `SearchDensityPurgeService`와 `ReportPurgeService`로 해제 시 원문, 사진, 위치, 밀집도, 합성 경로 전량 파기. `ALERT_RELEASED` 수신 즉시 중단/비우기. 진행 중 수색은 `5분` 이탈 지연 + 최근 `3개` 고유 셀 제외 + 무변경 발행 생략 + `30초` 스윕으로 단독 위치 추적을 방지하며, 헌법 `v1.2.0` 개정은 별도 MR(`docs/constitution-1.2.0`)에서 처리한다 |
+| IV. 한 사람이 한 기능 완수 | PASS | B가 화면, 서버, 자동 테스트(`T-1`~`T-8`), `C8` 벤치마크를 모두 담당. 공통 계약(`contracts/*.md`)과 `A` 재현 체크리스트(`quickstart.md`)를 먼저 정리 |
 | V. 실제 공공 API 검증 경계 | PASS | `public-api-verification.md` 근거 반영. `isReleased(alertId)`가 `true`일 때만 영구 파기 실행. 대표 좌표 폴백 경보에서도 밀집도 반경 제한 없음, `[자료 출처: 경찰청]` 유지 |
 | MVP 규칙 (112 오신고 차단) | PASS | `TEST` 경보에서 `112` 발신 선택 시 `tel:112` 링크를 열지 않고 시연 안내만 표시 |
 
@@ -49,7 +49,7 @@
 | --- | --- | --- |
 | I | PASS | `SecurityConfig` + `AdminWebSocketHandler` 첫 프레임 JWT `ROLE_ADMIN` 검증으로 쿼리 파라미터 토큰 로그 유출 방지 |
 | II | PASS | `GET /api/alerts/{alertId}/density` DTO에 `{ alertId, updatedAt, cells: [{ cellHash, participantCount, level }] }` 외 필드 없음 (`T-3`로 검증) |
-| III | PASS (MR 문구 확인 유지) | `afterCommit` 발행, `pg_advisory_xact_lock` 직렬화 및 `isActive` 재검사, `REQUIRES_NEW` 멱등 파기, 물리 사진 파일 삭제까지 설계 반영 (`T-7`로 검증) |
+| III | PASS (별도 MR `docs/constitution-1.2.0`) | `afterCommit` 발행, `pg_advisory_xact_lock` 직렬화 및 `isActive` 재검사, `REQUIRES_NEW` 멱등 파기, 물리 사진 파일 삭제, 진행 중 수색 `5분` 지연/최근 `3개` 셀 제외/무변경 발행 생략까지 설계 반영 (`T-7`, `T-8`로 검증) |
 | IV | PASS | `contracts/density.md`, `contracts/realtime.md`, `contracts/reports.md`, `contracts/frontend-components.md`에 입출력, 오류 코드, 슬롯 계약을 고정. nginx `/ws/` 설정 스니펫을 `realtime.md`에 포함 |
 | V | PASS | `AlertQueryService.isReleased` / `findActiveSource`만 사용, cross-domain FK 없음 |
 
@@ -64,7 +64,7 @@ specs/004-density-report/
 ├── research.md                          # Phase 0 기술 결정, 근거, 대안
 ├── plan.md                              # 본 구현 계획
 ├── data-model.md                        # 엔티티, 컬럼, 제약, 인덱스, Flyway 위치
-├── quickstart.md                        # T-1~T-7, C8 3단계 측정, A 재현 가이드
+├── quickstart.md                        # T-1~T-8, C8 3단계 측정, A 재현 가이드
 ├── contracts/
 │   ├── density.md                       # 밀집도 조회, 재조정, 파기, 합성 경로 계약
 │   ├── realtime.md                      # WebSocket 프로토콜, AlertRealtimePublisher, nginx 설정
@@ -87,7 +87,7 @@ specs/004-density-report/
     │   │   ├── auth/infra/SecurityConfig.java                        # /ws/** 허용 규칙 정리 (인증은 핸드셰이크 첫 프레임)
     │   │   ├── search/
     │   │   │   ├── domain/
-    │   │   │   │   ├── Geohash.java                                  # 순수 Java 17 Geohash-8 + 10m 보간
+    │   │   │   │   ├── Geohash.java                                  # 순수 Java 17 Geohash-8 + 10m 보간 + ACTIVE 적격 셀 산출
     │   │   │   │   ├── DensityCell.java                              # density_cells 엔티티
     │   │   │   │   ├── DensityCellVisit.java                         # density_cell_visits 엔티티
     │   │   │   │   ├── DensitySourceType.java                        # REAL, SYNTHETIC
@@ -99,11 +99,12 @@ specs/004-density-report/
     │   │   │   │   ├── SyntheticSessionRepository.java
     │   │   │   │   └── SyntheticTrackPointRepository.java
     │   │   │   ├── application/
-    │   │   │   │   ├── DensityRefreshService.java                    # session_key 재조정 + density_cells 갱신 + afterCommit 알림
+    │   │   │   │   ├── DensityRefreshService.java                    # session_key 재조정(ACTIVE 보호 장치 포함) + 성숙 스윕 + afterCommit 알림
+    │   │   │   │   ├── DensitySchedulingConfig.java                  # ondongne.density.maturation-sweep-ms(30초) 스케줄 설정
     │   │   │   │   ├── DensityQueryService.java                      # 비식별 공개 밀집도 조회
     │   │   │   │   ├── SearchDensityPurgeService.java                # C4 파기(밀집도 + 합성 경로)
     │   │   │   │   ├── SyntheticTrackService.java                    # C8 TEST 전용 투입/삭제/측정
-    │   │   │   │   └── SearchSessionService.java                     # (수정) 트랙 반영/종료 후 DensityRefreshService & KPI 발행 연동
+    │   │   │   │   └── SearchSessionService.java                     # (수정) 트랙 반영/종료 후 DensityRefreshService(status 전달) & KPI 발행 연동
     │   │   │   └── api/
     │   │   │       ├── DensityController.java                        # GET /api/alerts/{alertId}/density
     │   │   │       ├── SyntheticTrackController.java                 # POST/DELETE /api/admin/alerts/{alertId}/synthetic-tracks
@@ -132,11 +133,13 @@ specs/004-density-report/
     │   │           ├── AdminWebSocketHandler.java                    # 첫 프레임 AUTH 검증(ROLE_ADMIN)
     │   │           ├── WebSocketSessionRegistry.java                 # alertId별 및 admin 세션 관리
     │   │           └── DefaultAlertRealtimePublisher.java            # AlertRealtimePublisher 구현체
-    │   └── resources/db/migration/
-    │       ├── search/V202612211900__create_density_and_synthetic_tables.sql
-    │       └── report/V202612211910__create_reports_table.sql
+    │   └── resources/
+    │       ├── application.yml                                       # ondongne.density.{active-delay, active-tail-exclude-cells, maturation-sweep-ms}
+    │       └── db/migration/
+    │           ├── search/V202612211900__create_density_and_synthetic_tables.sql
+    │           └── report/V202612211910__create_reports_table.sql
     └── test/java/com/ondongne/
-        ├── search/DensityRefreshIntegrationTest.java                 # T-1, T-2, T-3
+        ├── search/DensityRefreshIntegrationTest.java                 # T-1, T-2, T-3, T-8
         ├── search/SyntheticTrackIntegrationTest.java                 # T-6, C8 10/50/200 벤치마크
         ├── report/ReportIntegrationTest.java                         # T-4, T-5, Q3 되돌리기
         └── realtime/PurgeAndRealtimeIntegrationTest.java             # T-7, WebSocket 인증/발행
@@ -174,7 +177,7 @@ specs/004-density-report/
 의존 순서와 병합 리스크 최소화를 위해 아래 브랜치 슬라이스 순서대로 구현 및 MR 검증을 진행한다.
 
 1. `feature/004-base`: 백엔드 의존성(`websocket`), `ErrorCode`, Flyway SQL 2개(`search/`, `report/`), `Geohash.java` / `geohash.js`, `tokens.css` / `canvasTokens.js`, `AlertRealtimePublisher` 및 WebSocket 인프라 기본 골격, `SearchDensityPurgeService` / `ReportPurgeService`
-2. `feature/004-us1`: `DensityRefreshService`, `DensityQueryService`, `DensityController`, `SearchSessionService` 연동, `DensityLayer.vue`, `StatusView.vue` / `AlertDetailView.vue` 미니 지도 / `SearchingView.vue` 조립 (`T-1`, `T-2`, `T-3`)
+2. `feature/004-us1`: `DensityRefreshService`, `DensitySchedulingConfig`, `DensityQueryService`, `DensityController`, `SearchSessionService` 연동, `DensityLayer.vue`, `StatusView.vue` / `AlertDetailView.vue` 미니 지도 / `SearchingView.vue` 조립 (`T-1`, `T-2`, `T-3`, `T-8`)
 3. `feature/004-us2`: `PublicAlertWebSocketHandler`, `AdminWebSocketHandler`, `afterCommit` 발행 연결, `useRealtime.js` (재접속 + REST 재동기화 + 15초 폴링 폴백), `ALERT_RELEASED` 연동 및 `T-7`
 4. `feature/004-us3-us4`: `Report` 도메인/저장소/서비스/컨트롤러(JSON + multipart), `ReportPhotoStorage`, `AlertReport112Actions.vue`, `Safety112Sheet.vue`, `ReportView.vue` (경고 우선, 1회 위치/미세조정, 사진 실패 선전송, 112 연결, `TEST` 발신 차단) (`T-4`)
 5. `feature/004-us5`: `AdminReportController`, `AdminMetricsController`, `AdminMetricsQueryService`, `AdminReportFeed.vue`, `AdminDashboardView.vue` (최신순 피드, 제보 핀, `UNHANDLED <-> FORWARDED <-> HIDDEN` 되돌리기, `ROLE_ADMIN` 차단) (`T-5`)
@@ -186,4 +189,4 @@ specs/004-density-report/
 
 | 항목 | 내용 | 대응 |
 | --- | --- | --- |
-| 헌법 III 문구 확인 (Q2=B) | "종료된 기록은 해당 경보의 구간 집계에 사용한다" 문구와 진행 중 유효 기록 즉시 반영 간 해석 명시 필요 | 잠금 파일(`.specify/memory/constitution.md`)은 임의 수정하지 않고, `artifact!13` MR 합의 항목으로 장민주와 패치 개정 여부 확인 |
+| 헌법 III 문구 확인 (`v1.2.0`) | 진행 중 유효 기록 반영 시 보호 장치(`5분` 이탈 지연, 최근 `3개` 고유 셀 제외, 무변경 발행 생략, `30초` 스윕) 적용과 헌법 문구 정합성 | 잠금 파일(`.specify/memory/constitution.md`)은 이 브랜치에서 수정하지 않고, 별도 MR(`docs/constitution-1.2.0`)에서 헌법 `v1.2.0`으로 반영 |
