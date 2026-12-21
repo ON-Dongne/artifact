@@ -11,6 +11,7 @@ AI 에이전트(Claude · Codex · Antigravity · 이미지 생성 모델)와 �
   ```bash
   python tools/check_brand.py           # 해시·해상도·컬러 일치 검사
   python tools/check_brand.py --update  # 합의된 에셋 교체 시 해시 갱신
+  git config core.hooksPath .githooks   # PC당 최초 1회: 커밋 시 자동 검사 활성화
   ```
 
 ---

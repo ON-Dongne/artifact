@@ -1,4 +1,4 @@
-#Requires -Version 7
+﻿#Requires -Version 7
 # Smoke test for Spec Kit only. No project files or feature pointers are written.
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot)
@@ -24,6 +24,11 @@ try {
     $constitution = Get-Content .specify/memory/constitution.md -Raw -Encoding utf8
     if ($constitution -notmatch '# ON동네 Constitution' -or $constitution -match '\[[A-Z_]+\]') {
         throw '프로젝트 헌법의 미치환 항목을 확인하세요.'
+    }
+    if (Test-Path -LiteralPath 'tools/check_brand.py' -PathType Leaf) {
+        $pyCmd = if (Get-Command python -ErrorAction SilentlyContinue) { 'python' } else { 'python3' }
+        & $pyCmd tools/check_brand.py
+        if ($LASTEXITCODE -ne 0) { throw '브랜드 에셋·컬러 해시 린트에 실패했습니다.' }
     }
     Write-Output "Spec Kit $($settings.version) · 스킬 경로 2곳 · 템플릿 5개 · 헌법 형식 확인"
     Write-Output '기능 명세 정합성, API 호출 및 구현 검증은 별도입니다.'
