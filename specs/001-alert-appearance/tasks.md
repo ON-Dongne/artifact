@@ -227,6 +227,18 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 - [ ] T073 실제 키가 들어간 서버에서 [quickstart.md](./quickstart.md) R7(시연용 원문 5건)을 실행해 근거 없는 값이 0건인지 확인하고, 건별 결과(미상이 아닌 항목 수, 근거 없는 값 수, data-model.md `appearances.rejected_fields`)를 US4 MR에 적는다. 1건이라도 나오면 `../backend/src/main/resources/appearance/lexicon.json`이나 `../backend/src/main/java/com/ondongne/alert/domain/AppearanceValidator.java`를 고치고 그 사례를 T017 테스트에 더한다 (SC-003, T060·T061 다음)
 - [ ] T074 상대(B)가 다른 기기에서 quickstart R1~R7을 따라 하고 결과를 MR에 남긴다. 통과 전에는 완료로 기록하지 않는다(헌법 IV, AGENTS.md)
 
+### API 문서 (Swagger UI, research 1-9)
+
+이미 만든 공개 API 세 개(US1 목록·사진, US2 상세)만 다룬다. API의 동작과 응답 모양은 바꾸지 않는다. `feature/001-swagger`로 따로 병합하며 T069~T074를 기다리지 않는다.
+
+- [X] T076 `../backend/build.gradle`에 `org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0`을 더하고, Spring Boot 4.2.1에서 빌드되고 서버가 뜨는지 확인한다. 맞지 않으면 다른 버전으로 바꾸지 말고 멈춰서 알린다 (T040 다음)
+- [X] T077 `../backend/src/test/java/com/ondongne/common/config/ApiDocsProfileTest.java`에 프로필별 테스트를 쓰고 실패를 확인한다. `local`에서는 `/v3/api-docs`가 200이고 경로 `/api/alerts`, `/api/alerts/{alertId}`, `/api/alerts/{alertId}/photo`와 T080·T081의 응답 코드가 들어 있으며 `/swagger-ui/index.html`이 열린다. `prod`에서는 `/v3/api-docs`, `/swagger-ui.html`, `/swagger-ui/index.html`이 모두 404다. `PostgresTestBase`의 DB를 쓰되 `test` 프로필은 물려받지 않고, `prod`에 필요한 값은 시험용 값으로, 업로드 폴더는 임시 폴더로 넣는다 (T076 다음)
+- [X] T078 `../backend/src/main/resources/application.yml`에서 springdoc의 문서 주소와 화면을 모두 끄고, `../backend/src/main/resources/application-local.yml`에서만 둘 다 켠다. `application-prod.yml`은 고치지 않는다 (T077 다음)
+- [X] T079 [P] `../backend/src/main/java/com/ondongne/common/config/OpenApiConfig.java`에 문서 제목, 설명, 버전을 담은 `OpenAPI` 설정을 만든다. 설명에 "API의 기준은 `contracts/`이고 이 화면은 확인용"이라고 적는다. 로그인 인증 표시는 넣지 않는다(002 몫) (T076 다음)
+- [X] T080 `../backend/src/main/java/com/ondongne/alert/api/AlertController.java`의 US1 API에 설명을 단다. 목록은 `lat`·`lng`(함께 보냄), `radiusKm`(1·2·3·5, 기본 2)와 200·400, 사진은 `alertId`와 200(이미지)·400·404를 적는다. 오류 본문은 `../backend/src/main/java/com/ondongne/common/error/ErrorResponse.java` 모양이다. 문구는 contracts/alerts.md와 contracts/common.md를 따르고 예시에 실명과 실제 좌표를 쓰지 않는다 (T078 다음)
+- [X] T081 같은 `../backend/src/main/java/com/ondongne/alert/api/AlertController.java`의 US2 상세 API에 `alertId`와 200·400·404 설명을 단다. 없는 경보와 해제된 경보가 같은 404라는 것을 적는다 (contracts/alerts.md, T080 다음)
+- [X] T082 `./quickstart.md`에 "API 문서 (Swagger UI)" 절을 더한다. 로컬에서 여는 주소, 세 API를 불러 보는 순서와 기대 결과, `prod`에서 꺼졌는지 백엔드에 직접 요청해 확인하는 방법(배포 주소는 nginx가 화면으로 넘겨 200이 나올 수 있음)을 적고, 적은 절차를 그대로 따라 해 확인한다. 이어서 `../backend`에서 `./gradlew test`를 모두 통과시킨다 (T079·T081 다음)
+
 ---
 
 ## Dependencies & Execution Order
@@ -241,6 +253,7 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 - **US4 (Phase 6)**: Phase 2와 **B의 002 base 병합** 다음이다. US1~US3과 독립이다
 - **US5 (Phase 7)**: T027(배포) 다음이고, 점검 대상 화면이 있어야 하므로 확인하려는 스토리 다음이다
 - **Polish (Phase 8)**: 원하는 스토리가 끝난 뒤
+- **API 문서 (Phase 8의 T076~T082)**: US2의 T040 다음이면 바로 할 수 있다. US3~US5와 독립이다
 
 ### User Story Dependencies
 
@@ -266,6 +279,7 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 | `feature/001-us3` | backend + frontend | T046~T050 |
 | `feature/001-us4` | backend + frontend | T051~T064 |
 | `feature/001-us5` | frontend (+배포) | T065~T068 |
+| `feature/001-swagger` | backend | T076~T082 (T082의 quickstart.md는 artifact `docs/001-swagger`) |
 
 ### Parallel Opportunities
 

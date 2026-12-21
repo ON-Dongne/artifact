@@ -14,7 +14,7 @@
 
 **Language/Version**: 서버 Java 17 대상(개발 PC JDK 21 가능, `options.release = 17`) · Spring Boot 4.2.1 / 화면 JavaScript(ES2022), Vue 3.5
 
-**Primary Dependencies**: 서버는 Spring Web MVC, Spring Data JPA, Bean Validation, Flyway, Spring `RestClient`(OpenAI Responses API 호출)를 쓴다. 화면은 Vite, Vue Router, Pinia, vite-plugin-pwa, three, 카카오 지도 JS SDK를 쓴다.
+**Primary Dependencies**: 서버는 Spring Web MVC, Spring Data JPA, Bean Validation, Flyway, Spring `RestClient`(OpenAI Responses API 호출)를 쓴다. API 확인용으로 springdoc-openapi 3.3.0(Swagger UI)을 `local` 프로필에서만 켠다([research 1-9](./research.md#1-9-api-문서-화면-swagger-ui)). 화면은 Vite, Vue Router, Pinia, vite-plugin-pwa, three, 카카오 지도 JS SDK를 쓴다.
 
 **Storage**: PostgreSQL 16(경보·실종자·착의·`app_meta`). 모의 발령 사진은 서버 로컬 폴더 `${ONDONGNE_UPLOAD_DIR}`에 둔다.
 
@@ -111,6 +111,8 @@ specs/001-alert-appearance/
 3. **US1·US2·US3 (화면)**: 홈 반경·정렬, 상세·착의 칩·3D, 늦은 응답 걸러 내기. 서버는 base 그대로 쓴다.
 4. **US4**: 002 base(보안·시험용 로그인) 병합 뒤 진행한다. 모의 발령 API, 사진 저장, 착의 추출·원문 대조, 시드 다시 만들기, T-1·T-3, S-09 화면.
 5. **US5**: 360px 점검과 배포 주소 재현.
+
+**API 문서(서버, 따로 병합)**: US2 병합 뒤 backend `feature/001-swagger`에서 Swagger UI를 더한다. 이미 있는 목록·사진·상세 API만 다루고 동작과 응답 모양은 바꾸지 않는다. US3~US5와 순서가 얽히지 않는다.
 
 ## Complexity Tracking
 
