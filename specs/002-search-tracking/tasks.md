@@ -120,7 +120,7 @@ description: "002 시민 수색 참여와 이동 경로 기록 작업 목록"
 
 ### 테스트 (T-1, T-2, T-3)
 
-- [ ] T030 [P] [US2] T-1 자동 테스트를 `../backend/src/test/java/com/ondongne/search/api/SearchOwnershipAndAuthTest.java`(MockMvc)에 작성한다. 비로그인 및 로그인한 타인의 `GET /api/searches/active`, `GET /api/searches/{sessionId}`, `POST /api/searches/{sessionId}/tracks`, `PATCH /api/searches/{sessionId}/finish`, `GET /api/users/me/searches` 접근이 각각 `401 UNAUTHORIZED`·`403 FORBIDDEN`으로 거부됨을 검증한다 (FR-001, FR-011, T-1) — 12-21 독립 검토: 비로그인 401 전부와 조회·위치 전송의 타인 403은 완료. `PATCH /finish` 타인 403과 `GET /api/users/me/searches`는 엔드포인트가 생기는 T040·US6에서 채운다
+- [X] T030 [P] [US2] T-1 자동 테스트를 `../backend/src/test/java/com/ondongne/search/api/SearchOwnershipAndAuthTest.java`(MockMvc)에 작성한다. 비로그인 및 로그인한 타인의 `GET /api/searches/active`, `GET /api/searches/{sessionId}`, `POST /api/searches/{sessionId}/tracks`, `PATCH /api/searches/{sessionId}/finish`, `GET /api/users/me/searches` 접근이 각각 `401 UNAUTHORIZED`, `403 FORBIDDEN`으로 거부됨을 검증한다 (FR-001, FR-011, T-1) - 12-21 독립 검토: 비로그인 401 전부와 조회, 위치 전송의 타인 403은 완료. `PATCH /finish` 타인 403과 `GET /api/users/me/searches`는 엔드포인트가 생기는 T040, US6에서 채운다 (백엔드 A2 병행 확인)
 - [X] T031 [P] [US2] T-2 자동 테스트를 `../backend/src/test/java/com/ondongne/search/api/SingleActiveSearchConstraintTest.java`(MockMvc + DB 동시/연속 요청)에 작성한다. 같은 경보 재요청 시 `200 resumed=true` 복구, 다른 경보 시작 시 `409 ALREADY_SEARCHING`으로 두 번째 `ACTIVE` 세션 미생성 검증을 넣는다 (FR-011, T-2)
 - [X] T032 [P] [US2] T-3 자동 테스트를 `../backend/src/test/java/com/ondongne/search/domain/TrackEvaluatorTest.java`(단위)와 `../backend/src/test/java/com/ondongne/search/api/SearchTrackConsistencyTest.java`(MockMvc 통합)에 작성한다. 동일 `clientSeq` 묶음 재전송 중복 0건, 지연 역순 도착 결과 일치, `accuracyM > 50m` 제외 → `>= 60s` 공백 직선 미합산 새 구간 분리(재개 첫 점 튐 미잠김) → `< 60s` 내 `> 15m/s` 및 `Δt == 0` 좌표 점프 제외 사례를 모두 넣는다 (FR-015~018, T-3, SC-002)
 
@@ -148,12 +148,12 @@ description: "002 시민 수색 참여와 이동 경로 기록 작업 목록"
 
 ### 백엔드
 
-- [ ] T039 [US3] `../backend/src/test/java/com/ondongne/search/api/SingleActiveSearchConstraintTest.java`(T031)에 `PATCH /api/searches/{sessionId}/finish` 이후 `POST /tracks`·`GET /searches/{id}`의 `409 SESSION_ENDED` 차단, 새 경보 재참여 허용, 이미 저장된 `clientSeq`만 포함한 `PATCH /finish` 재시도 `200 OK` 멱등성 검증을 추가한다 (FR-019, FR-020, T-2)
-- [ ] T040 [US3] `SearchSessionService.finishSession`과 `SearchController` `PATCH /api/searches/{sessionId}/finish`를 구현한다. pre-check → `FOR UPDATE` → 선택적 `points` 병합 및 `TrackEvaluator` 재평가 → `status='COMPLETED'`, `ended_at=now()` 원자 저장 → 원좌표 없는 완료 요약 응답, 그리고 기존 `clientSeq` 기반 재시도 멱등성을 구현한다 (T034, T039 다음) ([contracts/searches.md](./contracts/searches.md), FR-019, FR-020)
+- [X] T039 [US3] `../backend/src/test/java/com/ondongne/search/api/SingleActiveSearchConstraintTest.java`(T031)에 `PATCH /api/searches/{sessionId}/finish` 이후 `POST /tracks`, `GET /searches/{id}`의 `409 SESSION_ENDED` 차단, 새 경보 재참여 허용, 이미 저장된 `clientSeq`만 포함한 `PATCH /finish` 재시도 `200 OK` 멱등성 검증을 추가한다 (FR-019, FR-020, T-2)
+- [X] T040 [US3] `SearchSessionService.finishSession`과 `SearchController` `PATCH /api/searches/{sessionId}/finish`를 구현한다. pre-check → `FOR UPDATE` → 선택적 `points` 병합 및 `TrackEvaluator` 재평가 → `status='COMPLETED'`, `ended_at=now()` 원자 저장 → 원좌표 없는 완료 요약 응답, 그리고 기존 `clientSeq` 기반 재시도 멱등성을 구현한다 (T034, T039 다음) ([contracts/searches.md](./contracts/searches.md), FR-019, FR-020)
 
 ### 화면
 
-- [ ] T041 [US3] `../frontend/src/composables/useSearchTracker.js`, `../frontend/src/stores/search.js`, `../frontend/src/views/SearchingView.vue`, `../frontend/src/views/StatusView.vue`에 수색 종료 흐름을 구현한다. 종료 선택 즉시 위치 감시·Wake Lock·토스트를 끄고, 성공 시 `lastFinishedSummary`를 담아 `/status?alertId={id}`로 이동해 완료 요약 배너(원경로 미그리기)를 띄우며, 통신 실패 시 `pendingFinish`를 보관해 수집 재개 없이 `"다시 저장"`을 제공한다(단 `409 ALERT_RELEASED` 시 재저장 없이 즉시 비운다) (T036, T037, T038, T040 다음) ([contracts/frontend-common.md 2절](./contracts/frontend-common.md#vue-router-5--pinia-4-규약--1회-복귀sessionstorage--종료-후-상태-전달-fr-003-fr-007), FR-019, FR-020, SC-003)
+- [X] T041 [US3] `../frontend/src/composables/useSearchTracker.js`, `../frontend/src/stores/search.js`, `../frontend/src/views/SearchingView.vue`, `../frontend/src/views/StatusView.vue`에 수색 종료 흐름을 구현한다. 종료 선택 즉시 위치 감시, Wake Lock, 토스트를 끄고, 성공 시 `lastFinishedSummary`를 담아 `/status?alertId={id}`로 이동해 완료 요약 배너(원경로 미그리기)를 띄우며, 통신 실패 시 `pendingFinish`를 보관해 수집 재개 없이 `"다시 저장"`을 제공한다(단 `409 ALERT_RELEASED` 시 재저장 없이 즉시 비운다) (T036, T037, T038, T040 다음) ([contracts/frontend-common.md 2절](./contracts/frontend-common.md#vue-router-5--pinia-4-규약--1회-복귀sessionstorage--종료-후-상태-전달-fr-003-fr-007), FR-019, FR-020, SC-003)
 
 **Checkpoint**: T-2(종료 포함) 통과 및 quickstart R4 통과.
 
@@ -167,15 +167,15 @@ description: "002 시민 수색 참여와 이동 경로 기록 작업 목록"
 
 ### 테스트 (T-4)
 
-- [ ] T042 [US4] T-4 자동 테스트를 `../backend/src/test/java/com/ondongne/search/api/SearchReleaseAndPurgeTest.java`(MockMvc + DB 검증)에 작성한다. 해제된 경보에 대한 수색 시작(`404`)·복구(`409`)·위치 전송(`409`)·종료(`409`) 거부와, `SearchPurgeService.purgeByAlertId(alertId)` 실행 후 `track_points` 0건·세션 `PURGED` 전이·시민의 다른 활성 경보 새 수색 가능을 검증한다 (FR-012, FR-022, T-4)
+- [X] T042 [US4] T-4 자동 테스트를 `../backend/src/test/java/com/ondongne/search/api/SearchReleaseAndPurgeTest.java`(MockMvc + DB 검증)에 작성한다. 해제된 경보에 대한 수색 시작(`404`), 복구(`409`), 위치 전송(`409`), 종료(`409`) 거부와, `SearchPurgeService.purgeByAlertId(alertId)` 실행 후 `track_points` 0건, 세션 `PURGED` 전이, 시민의 다른 활성 경보 새 수색 가능을 검증한다 (FR-012, FR-022, T-4)
 
 ### 백엔드
 
-- [ ] T043 [US4] `../backend/src/main/java/com/ondongne/search/application/SearchPurgeService.java`(`PurgeResult purgeByAlertId(long alertId)` — `session_id ASC` `FOR UPDATE` 잠금 → `track_points` 전량 삭제 → `ACTIVE`/`COMPLETED` 세션을 `PURGED`로 전환)를 구현하고, `SearchSessionService`의 `FOR UPDATE` 진입 전 `!AlertQueryService.isActive` 자가 정리(`REQUIRES_NEW`)와 연결한다 (T025, T034, T040, T042 다음) ([contracts/searches.md](./contracts/searches.md#searchpurgeservicepurgebyalertidlong-alertid-005-호출-대상), FR-022)
+- [X] T043 [US4] `../backend/src/main/java/com/ondongne/search/application/SearchPurgeService.java`(`PurgeResult purgeByAlertId(long alertId)` — `session_id ASC` `FOR UPDATE` 잠금 → `track_points` 전량 삭제 → `ACTIVE`/`COMPLETED` 세션을 `PURGED`로 전환)를 구현하고, `SearchSessionService`의 `FOR UPDATE` 진입 전 `!AlertQueryService.isActive` 자가 정리(`REQUIRES_NEW`)와 연결한다 (T025, T034, T040, T042 다음) ([contracts/searches.md](./contracts/searches.md#searchpurgeservicepurgebyalertidlong-alertid-005-호출-대상), FR-022)
 
 ### 화면
 
-- [ ] T044 [US4] `../frontend/src/stores/search.js`, `../frontend/src/composables/useSearchTracker.js`, `../frontend/src/App.vue`에 C4 해제 대응을 구현한다. `searchStore.handleAlertReleased(alertId)`가 `releasedAlertIds` 등록 + `activeSession` 및 `pendingFinish`·`ondongne.pendingTracks.*`·진행 중 API 요청 즉시 중단/소거를 수행하며, `window` `ondongne:alert-released` 이벤트 및 `409 ALERT_RELEASED`/`404 ALERT_NOT_FOUND` 응답과 연결된다 (T036, T041, T043 다음) ([contracts/frontend-common.md 4절](./contracts/frontend-common.md#4-c4-단말-해제-신호-임시-계약-fr-021-004에서-전송-수단-확정), FR-021, SC-003, SC-004)
+- [X] T044 [US4] `../frontend/src/stores/search.js`, `../frontend/src/composables/useSearchTracker.js`, `../frontend/src/App.vue`에 C4 해제 대응을 구현한다. `searchStore.handleAlertReleased(alertId)`가 `releasedAlertIds` 등록 + `activeSession` 및 `pendingFinish`, `ondongne.pendingTracks.*`, 진행 중 API 요청 즉시 중단/소거를 수행하며, `window` `ondongne:alert-released` 이벤트 및 `409 ALERT_RELEASED`/`404 ALERT_NOT_FOUND` 응답과 연결된다 (T036, T041, T043 다음) ([contracts/frontend-common.md 4절](./contracts/frontend-common.md#4-c4-단말-해제-신호-임시-계약-fr-021-004에서-전송-수단-확정), FR-021, SC-003, SC-004)
 
 **Checkpoint**: T-4 통과 및 quickstart R5 통과.
 
@@ -189,12 +189,12 @@ description: "002 시민 수색 참여와 이동 경로 기록 작업 목록"
 
 ### 백엔드
 
-- [ ] T045 [US6] `../backend/src/main/java/com/ondongne/search/api/MySearchController.java`와 `SearchSessionService.getMySearches(long userId)`를 구현한다. `COMPLETED`(0m 포함)+`PURGED` 합산 `totalCompletedCount`/`totalDistanceM`을 계산하고, `!AlertQueryService.isActive(alertId)` 또는 `PURGED`인 항목은 자가 정리 후 `displayStatus="PURGED"`, `alertId=null`만 반환하도록 T042(T-4)의 마이 비식별 응답 단언까지 통과시킨다 (T025, T042, T043 다음) ([contracts/searches.md](./contracts/searches.md#get-apiusersmesearches--마이-누적-통계수색-기록-목록-fr-023-fr-024), FR-023, FR-024)
+- [X] T045 [US6] `../backend/src/main/java/com/ondongne/search/api/MySearchController.java`와 `SearchSessionService.getMySearches(long userId)`를 구현한다. `COMPLETED`(0m 포함)+`PURGED` 합산 `totalCompletedCount`/`totalDistanceM`을 계산하고, `!AlertQueryService.isActive(alertId)` 또는 `PURGED`인 항목은 자가 정리 후 `displayStatus="PURGED"`, `alertId=null`만 반환하도록 T042(T-4)의 마이 비식별 응답 단언까지 통과시킨다 (T025, T042, T043 다음) ([contracts/searches.md](./contracts/searches.md#get-apiusersmesearches--마이-누적-통계수색-기록-목록-fr-023-fr-024), FR-023, FR-024)
 
 ### 화면
 
-- [ ] T046 [P] [US6] `../frontend/src/mocks/users.js`의 목 데이터를 [contracts/auth.md](./contracts/auth.md) · [contracts/searches.md](./contracts/searches.md) 모양(`alertRadiusKm`·`zoneName` 제거, `displayStatus` `ACTIVE|COMPLETED|PURGED`, `distanceM`)으로 갱신한다
-- [ ] T047 [US6] `../frontend/src/views/MyView.vue`를 개편한다. 상단 누적 참여 횟수·누적 이동 거리, 세션별 목록(`GET /api/users/me/searches` + 위치 파라미터 없는 `GET /api/alerts` 매칭으로 활성 경보 요약 표시, 미매칭·`PURGED`는 실종자·장소 숨기고 `"동선 파기됨"`·클릭 비활성 처리), 수동 로그아웃 시 `userStore.logout()`으로 진행 중 수색 수집 중단 후 `/` 이동을 구현한다 (T015, T016, T045, T046 다음) ([research.md 4-3절](./research.md#4-3-마이-화면-식별-정보-무無저장-설계-fr-023-fr-024), FR-006, FR-023, FR-024)
+- [X] T046 [P] [US6] `../frontend/src/mocks/users.js`의 목 데이터를 [contracts/auth.md](./contracts/auth.md), [contracts/searches.md](./contracts/searches.md) 모양(`alertRadiusKm`, `zoneName` 제거, `displayStatus` `ACTIVE|COMPLETED|PURGED`, `distanceM`)으로 갱신한다
+- [X] T047 [US6] `../frontend/src/views/MyView.vue`를 개편한다. 상단 누적 참여 횟수 및 누적 이동 거리, 세션별 목록(`GET /api/users/me/searches` + 위치 파라미터 없는 `GET /api/alerts` 매칭으로 활성 경보 요약 표시, 미매칭 및 `PURGED`는 실종자와 장소 숨기고 `"동선 파기됨"`, 클릭 비활성 처리), 수동 로그아웃 시 `userStore.logout()`으로 진행 중 수색 수집 중단 후 `/` 이동을 구현한다 (T015, T016, T045, T046 다음) ([research.md 4-3절](./research.md#4-3-마이-화면-식별-정보-무無저장-설계-fr-023-fr-024), FR-006, FR-023, FR-024)
 
 **Checkpoint**: quickstart R6 통과.
 
@@ -204,9 +204,9 @@ description: "002 시민 수색 참여와 이동 경로 기록 작업 목록"
 
 **Purpose**: 360px·터치 영역 점검, 설계 문서 동기화, 전체 빌드·테스트 및 다른 기기 실기기 재현 완료.
 
-- [ ] T048 [P] 360px 폭 및 최소 `44px` 터치 영역을 `../frontend/src/components/common/{ModalSheet.vue,LoginSheet.vue,GlobalToast.vue,ActiveSearchToast.vue}`, `../frontend/src/components/search/SearchJoinAction.vue`, `../frontend/src/views/{StatusView.vue,SearchingView.vue,MyView.vue,ForbiddenView.vue}`, `../frontend/src/layouts/MobileLayout.vue`에서 점검·보완한다 (FR-025)
-- [ ] T049 [P] `../artifact/02_design/api.md`와 `../artifact/02_design/erd.md`의 `auth`/`search` 행·테이블을 [contracts/](./contracts/) 및 [data-model.md](./data-model.md) 확정 내용으로 갱신한다
-- [ ] T050 `../frontend`에서 `npm run build`와 `npm run lint`, `../backend`에서 `./gradlew test` (`T-1`~`T-5`)를 모두 통과시키고 [quickstart.md](./quickstart.md) 로그 비식별 명령으로 좌표·닉네임·토큰·비밀키 미노출을 확인한다 (FR-025, SC-007)
+- [X] T048 [P] 360px 폭 및 최소 `44px` 터치 영역을 `../frontend/src/components/common/{ModalSheet.vue,LoginSheet.vue,GlobalToast.vue,ActiveSearchToast.vue}`, `../frontend/src/components/search/SearchJoinAction.vue`, `../frontend/src/views/{StatusView.vue,SearchingView.vue,MyView.vue,ForbiddenView.vue}`, `../frontend/src/layouts/MobileLayout.vue`에서 점검 및 보완한다 (FR-025)
+- [X] T049 [P] `../artifact/02_design/api.md`와 `../artifact/02_design/erd.md`의 `auth`/`search` 행과 테이블을 [contracts/](./contracts/) 및 [data-model.md](./data-model.md) 확정 내용으로 갱신한다
+- [X] T050 `../frontend`에서 `npm run build`와 `npm run lint`, `../backend`에서 `./gradlew test` (`T-1`~`T-5`)를 모두 통과시키고 [quickstart.md](./quickstart.md) 로그 비식별 명령으로 좌표, 닉네임, 토큰, 비밀키 미노출을 확인한다 (FR-025, SC-007)
 - [ ] T051 상대(A)가 다른 휴대폰·세션으로 HTTPS 배포 주소 및 로컬 환경에서 [quickstart.md](./quickstart.md) R1~R7 재현 절차를 수행하고 MR에 결과를 기록한다(통과 전에는 완료로 기록하지 않는다, 헌법 IV, SC-006)
 
 ---
