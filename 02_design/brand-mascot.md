@@ -6,9 +6,12 @@ AI 에이전트(Claude · Codex · Antigravity · 이미지 생성 모델)와 �
   - 마스터 마스코트: [`../assets/mascot-master.png`](../assets/mascot-master.png) (`1024×1024`, 투명 배경 RGBA PNG — 파생 에셋 생성 시 기준 원본)
   - PWA 앱 아이콘: [`../assets/pwa-icon.png`](../assets/pwa-icon.png) (`1024×1024`, 딥 네이비 풀블리드 · Maskable 안전 여백 적용, `192×192`·`512×512` 리사이즈 원본)
   - 가로형 브랜드 로고: [`../assets/logo-horizontal.png`](../assets/logo-horizontal.png) (`1344×756`, 투명 배경 RGBA PNG — 라이트 헤더·스플래시·발표 슬라이드용)
-- **브랜드 컨셉**: **야간 가로등 수호자** — 어두운 밤길 실종 수색을 따뜻하게 밝히는 **딥 네이비 + 웜 앰버** 조합.
-  - 기존 프로토타입의 종이색 배경(`#F4F3EF`) + 코랄 주황(`#FF5A1F`) 조합은 사용하지 않는다(일반 AI 템플릿 인상 방지).
-  - 헌법 IV에 따라 `frontend/src/styles/tokens.css` 재설계 시 아래 팔레트를 기준으로 맞춘다.
+- **브랜드 컨셉**: **야간 가로등 수호자** — 딥 네이비(`#1E3A8A`) + 웜 앰버(`#FFB703`) + 쿨 화이트(`#F6F8FB`). 기존 종이색(`#F4F3EF`)·코랄 주황(`#FF5A1F`) 대신 이 팔레트를 `frontend/src/styles/tokens.css` 기준으로 사용한다(헌법 IV).
+- **무결성 검증(해시 린트)**: 확정 에셋의 SHA-256 해시·해상도·알파 채널과 아래 컬러 토큰은 [`brand-lock.json`](brand-lock.json)에 고정한다. 변경 감지는 아래 명령으로 실행한다.
+  ```bash
+  python tools/check_brand.py           # 해시·해상도·컬러 일치 검사
+  python tools/check_brand.py --update  # 합의된 에셋 교체 시 해시 갱신
+  ```
 
 ---
 
@@ -27,9 +30,9 @@ AI 에이전트(Claude · Codex · Antigravity · 이미지 생성 모델)와 �
 
 ---
 
-## 2. 마스코트 고정 스펙 (절대 임의 변경 금지)
+## 2. 마스코트 기준 스펙
 
-새 포즈·아이콘·배너를 생성할 때 아래 외형과 질감을 그대로 유지한다.
+새 포즈·아이콘·배너를 생성할 때 기준 이미지(`assets/mascot-master.png`)와 아래 외형·질감을 맞춘다. 에셋 원본이 의도치 않게 바뀌었는지는 `python tools/check_brand.py`로 감지한다.
 
 - **비율·실루엣**: 2등신 통통하고 둥근 수호 생명체, 짧은 팔과 짧은 다리, 각진 모서리 0개.
 - **몸통**: 깨끗한 소프트 화이트(`#F8FAFC`) + 은은한 쿨 블루 음영(`#DBEAFE`). 누런 베이지 톤 금지.
