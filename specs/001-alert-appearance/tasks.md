@@ -176,26 +176,26 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 
 ### 테스트 (T-1)
 
-- [ ] T051 [US4] T-1 자동 테스트를 `../backend/src/test/java/com/ondongne/alert/api/AdminAlertAuthorizationTest.java`(T023 상속, MockMvc + `spring-security-test`)에 쓴다. `POST /api/admin/alerts/mock`과 `POST /api/admin/alerts/mock/seed`에 대해 관리자는 201, 일반 사용자는 403, 비로그인은 401이고, 거부된 경우 `alerts` 행 수가 늘지 않는지 확인한다. 언어 모델은 T055의 가짜 구현으로 바꾼다. 구현 전에 실패하는지 확인한다 (FR-003, FR-006a)
+- [X] T051 [US4] T-1 자동 테스트를 `../backend/src/test/java/com/ondongne/alert/api/AdminAlertAuthorizationTest.java`(T023 상속, MockMvc + `spring-security-test`)에 쓴다. `POST /api/admin/alerts/mock`과 `POST /api/admin/alerts/mock/seed`에 대해 관리자는 201, 일반 사용자는 403, 비로그인은 401이고, 거부된 경우 `alerts` 행 수가 늘지 않는지 확인한다. 언어 모델은 T055의 가짜 구현으로 바꾼다. 구현 전에 실패하는지 확인한다 (FR-003, FR-006a)
 
 ### 서버
 
-- [ ] T052 [US4] 실제 키로 `gpt-6-luna` Responses API에 [contracts/appearance-extraction.md](./contracts/appearance-extraction.md) 스키마를 `strict: true`로 한 번 보내 받아들여지는지 확인한다. 결과(받아들임/거부, 응답 시간)를 research.md 3-1 "남은 확인"에 적는다. 키와 원문은 기록하지 않는다 (research 3-1)
-- [ ] T053 [P] [US4] `../backend/src/main/java/com/ondongne/alert/api/dto/MockAlertRequest.java`를 Bean Validation으로 만든다. data-model.md `alerts.last_seen_lat`, `alerts.last_seen_lng`, `alerts.last_seen_addr`, `alerts.raw_message`, `missing_persons.missing_at`, `missing_persons.name_masked`, `missing_persons.gender`, `missing_persons.age`를 따른다. 이 요청에서만 `missingAt`이 현재 시각 이전이어야 한다는 규칙을 더한다(contracts/admin-alerts.md). `sendPush`, `targetType`은 받지 않는다
-- [ ] T054 [P] [US4] `../backend/src/main/java/com/ondongne/alert/domain/AppearanceExtractor.java` 인터페이스(원문 → 여섯 항목 또는 실패)와 `../backend/src/main/java/com/ondongne/alert/infra/OpenAiProperties.java`(`OPENAI_API_KEY`, `OPENAI_MODEL`, 연결 3초·전체 10초)를 만든다
-- [ ] T055 [US4] `../backend/src/main/java/com/ondongne/alert/infra/OpenAiAppearanceExtractor.java`를 Spring `RestClient`로 만든다. `POST /v1/responses`에 `reasoning.effort=none`과 contracts/appearance-extraction.md의 JSON 스키마를 보내고, 원문만 보내며 기본 정보는 보내지 않는다. 시간 초과·비정상 응답·스키마 불일치는 실패로 돌려주고 재시도하지 않는다. 테스트용 고정 응답 가짜 `../backend/src/test/java/com/ondongne/alert/support/FakeAppearanceExtractor.java`도 만든다 (T052, T054 다음)
-- [ ] T056 [P] [US4] `../backend/src/main/java/com/ondongne/common/config/AsyncConfig.java`에 추출 전용 스레드 풀(코어 2, 큐 20)을 둔다
-- [ ] T057 [US4] `../backend/src/main/java/com/ondongne/alert/infra/AppearanceRepository.java`에 조건부 갱신 메서드를 더한다. data-model.md `appearances.extract_status`가 `PENDING`이고 경보의 data-model.md `alerts.status`가 `ACTIVE`일 때만 결과를 쓰고, 갱신된 행 수를 돌려준다 (data-model.md 착의 추출 상태 전이, FR-021)
-- [ ] T058 [US4] `../backend/src/main/java/com/ondongne/alert/application/AppearanceExtractionService.java`를 만든다. `AlertIssuedEvent`를 `@TransactionalEventListener(AFTER_COMMIT)` + `@Async`로 받아 T055 → T018 → T057 순서로 처리한다. 실패면 `FAILED`, 갱신 0행이면 결과를 버린다. data-model.md `appearances.model`과 `appearances.extracted_at`를 채우고, 로그에는 `alertId`·상태·소요 시간·모델만 남긴다 (FR-010, FR-021, research 1-8, T055, T056, T057 다음)
-- [ ] T059 [US4] `../backend/src/main/java/com/ondongne/alert/application/MockAlertService.java`를 만든다. 경보(data-model.md `alerts.source`=`TEST`, `alerts.is_seed`=`false`, `alerts.status`=`ACTIVE`, `alerts.issued_by`=현재 사용자 ID), 실종자, 착의(`PENDING`)를 한 트랜잭션에 저장하고, 사진은 T015로 저장한 뒤 `AlertIssuedEvent`를 발행한다. 알림은 보내지 않는다 (FR-001, FR-004, FR-005, T053, T058 다음)
-- [ ] T060 [US4] `../backend/src/main/java/com/ondongne/alert/api/AdminAlertController.java`에 `POST /api/admin/alerts/mock`(multipart `data` + 선택 `photo`)을 만든다. 사진이 JPEG·PNG·WebP가 아니면 `400 UNSUPPORTED_TYPE`, 5MB 초과면 413이고, 성공하면 contracts/admin-alerts.md의 201 응답이다 (T059 다음)
-- [ ] T061 [US4] `SeedAlertService.recreate()`를 `../backend/src/main/java/com/ondongne/alert/application/SeedAlertService.java`에 더하고 `POST /api/admin/alerts/mock/seed`를 `AdminAlertController`에 더한다. data-model.md `alerts.is_seed`=`true`이고 data-model.md `alerts.status`=`ACTIVE`인 경보가 있으면 `409 SEED_ALREADY_ACTIVE`, 없으면 T020으로 새 번호를 만든다. 해제된 이전 시드는 건드리지 않는다 (FR-006a, T060 다음)
+- [X] T052 [US4] 실제 키로 `gpt-6-luna` Responses API에 [contracts/appearance-extraction.md](./contracts/appearance-extraction.md) 스키마를 `strict: true`로 한 번 보내 받아들여지는지 확인한다. 결과(받아들임/거부, 응답 시간)를 research.md 3-1 "남은 확인"에 적는다. 키와 원문은 기록하지 않는다 (research 3-1)
+- [X] T053 [P] [US4] `../backend/src/main/java/com/ondongne/alert/api/dto/MockAlertRequest.java`를 Bean Validation으로 만든다. data-model.md `alerts.last_seen_lat`, `alerts.last_seen_lng`, `alerts.last_seen_addr`, `alerts.raw_message`, `missing_persons.missing_at`, `missing_persons.name_masked`, `missing_persons.gender`, `missing_persons.age`를 따른다. 이 요청에서만 `missingAt`이 현재 시각 이전이어야 한다는 규칙을 더한다(contracts/admin-alerts.md). `sendPush`, `targetType`은 받지 않는다
+- [X] T054 [P] [US4] `../backend/src/main/java/com/ondongne/alert/domain/AppearanceExtractor.java` 인터페이스(원문 → 여섯 항목 또는 실패)와 `../backend/src/main/java/com/ondongne/alert/infra/OpenAiProperties.java`(`OPENAI_API_KEY`, `OPENAI_MODEL`, 연결 3초·전체 10초)를 만든다
+- [X] T055 [US4] `../backend/src/main/java/com/ondongne/alert/infra/OpenAiAppearanceExtractor.java`를 Spring `RestClient`로 만든다. `POST /v1/responses`에 `reasoning.effort=none`과 contracts/appearance-extraction.md의 JSON 스키마를 보내고, 원문만 보내며 기본 정보는 보내지 않는다. 시간 초과·비정상 응답·스키마 불일치는 실패로 돌려주고 재시도하지 않는다. 테스트용 고정 응답 가짜 `../backend/src/test/java/com/ondongne/alert/support/FakeAppearanceExtractor.java`도 만든다 (T052, T054 다음)
+- [X] T056 [P] [US4] `../backend/src/main/java/com/ondongne/common/config/AsyncConfig.java`에 추출 전용 스레드 풀(코어 2, 큐 20)을 둔다
+- [X] T057 [US4] `../backend/src/main/java/com/ondongne/alert/infra/AppearanceRepository.java`에 조건부 갱신 메서드를 더한다. data-model.md `appearances.extract_status`가 `PENDING`이고 경보의 data-model.md `alerts.status`가 `ACTIVE`일 때만 결과를 쓰고, 갱신된 행 수를 돌려준다 (data-model.md 착의 추출 상태 전이, FR-021)
+- [X] T058 [US4] `../backend/src/main/java/com/ondongne/alert/application/AppearanceExtractionService.java`를 만든다. `AlertIssuedEvent`를 `@TransactionalEventListener(AFTER_COMMIT)` + `@Async`로 받아 T055 → T018 → T057 순서로 처리한다. 실패면 `FAILED`, 갱신 0행이면 결과를 버린다. data-model.md `appearances.model`과 `appearances.extracted_at`를 채우고, 로그에는 `alertId`·상태·소요 시간·모델만 남긴다 (FR-010, FR-021, research 1-8, T055, T056, T057 다음)
+- [X] T059 [US4] `../backend/src/main/java/com/ondongne/alert/application/MockAlertService.java`를 만든다. 경보(data-model.md `alerts.source`=`TEST`, `alerts.is_seed`=`false`, `alerts.status`=`ACTIVE`, `alerts.issued_by`=현재 사용자 ID), 실종자, 착의(`PENDING`)를 한 트랜잭션에 저장하고, 사진은 T015로 저장한 뒤 `AlertIssuedEvent`를 발행한다. 알림은 보내지 않는다 (FR-001, FR-004, FR-005, T053, T058 다음)
+- [X] T060 [US4] `../backend/src/main/java/com/ondongne/alert/api/AdminAlertController.java`에 `POST /api/admin/alerts/mock`(multipart `data` + 선택 `photo`)을 만든다. 사진이 JPEG·PNG·WebP가 아니면 `400 UNSUPPORTED_TYPE`, 5MB 초과면 413이고, 성공하면 contracts/admin-alerts.md의 201 응답이다 (T059 다음)
+- [X] T061 [US4] `SeedAlertService.recreate()`를 `../backend/src/main/java/com/ondongne/alert/application/SeedAlertService.java`에 더하고 `POST /api/admin/alerts/mock/seed`를 `AdminAlertController`에 더한다. data-model.md `alerts.is_seed`=`true`이고 data-model.md `alerts.status`=`ACTIVE`인 경보가 있으면 `409 SEED_ALREADY_ACTIVE`, 없으면 T020으로 새 번호를 만든다. 해제된 이전 시드는 건드리지 않는다 (FR-006a, T060 다음)
 
 ### 화면
 
-- [ ] T062 [P] [US4] `../frontend/src/api/admin.js`를 고친다. `createMockAlert(data, photo)`는 multipart로 보내는 임시 업로드 함수다. `client.js`와 같은 `VITE_API_BASE_URL`과 `Authorization` 규칙을 쓰고 `client.js`는 고치지 않는다(research 7절 C5). `recreateSeed()`를 더하고, 기존 `createTestAlert`와 그 목은 지운다. `releaseAlert`는 005 몫이라 그대로 둔다
-- [ ] T063 [US4] `../frontend/src/views/admin/TestAlertView.vue`를 `../frontend/src/views/admin/MockAlertView.vue`로 옮겨 고친다. 지도 클릭으로 목격 지점을 고르고, 장소 설명·원문·실종 일시(필수)와 가린 이름·성별·나이·사진(선택)을 입력한다. `fieldErrors`는 항목 옆에 보여 준다. 발령 뒤에는 상세를 2초 간격으로 최대 15번 불러 결과 카드(항목별, 입력란 없음, TEST 배지)를 그린다. "시드 경보 다시 만들기" 버튼과 409 안내를 둔다. `sendPush`, 대상 구분 입력은 뺀다 (FR-001, FR-002, FR-011, contracts/admin-alerts.md, T062 다음)
-- [ ] T064 [US4] `../frontend/src/router/index.js`에서 `/admin/alerts/new`를 스토리보드 v2 경로 `/admin/mock`(이름 `admin-mock`, T063 화면)으로 바꾸고, `../frontend/src/views/admin/AdminDashboardView.vue`의 링크를 고친다. 가드는 건드리지 않는다 (기능 분담 7장, T063 다음)
+- [X] T062 [P] [US4] `../frontend/src/api/admin.js`를 고친다. `createMockAlert(data, photo)`는 multipart로 보내는 임시 업로드 함수다. `client.js`와 같은 `VITE_API_BASE_URL`과 `Authorization` 규칙을 쓰고 `client.js`는 고치지 않는다(research 7절 C5). `recreateSeed()`를 더하고, 기존 `createTestAlert`와 그 목은 지운다. `releaseAlert`는 005 몫이라 그대로 둔다 (현재 `client.js`가 FormData를 직접 지원해 `request()`를 사용한다)
+- [X] T063 [US4] `../frontend/src/views/admin/TestAlertView.vue`를 `../frontend/src/views/admin/MockAlertView.vue`로 옮겨 고친다. 지도 클릭으로 목격 지점을 고르고, 장소 설명·원문·실종 일시(필수)와 가린 이름·성별·나이·사진(선택)을 입력한다. `fieldErrors`는 항목 옆에 보여 준다. 발령 뒤에는 상세를 2초 간격으로 최대 15번 불러 결과 카드(항목별, 입력란 없음, TEST 배지)를 그린다. "시드 경보 다시 만들기" 버튼과 409 안내를 둔다. `sendPush`, 대상 구분 입력은 뺀다 (FR-001, FR-002, FR-011, contracts/admin-alerts.md, T062 다음)
+- [X] T064 [US4] `../frontend/src/router/index.js`에서 `/admin/alerts/new`를 스토리보드 v2 경로 `/admin/mock`(이름 `admin-mock`, T063 화면)으로 바꾸고, `../frontend/src/views/admin/AdminDashboardView.vue`의 링크를 고친다. 가드는 건드리지 않는다 (기능 분담 7장, T063 다음; 현재 `/admin/mock` 라우트 정의는 `../frontend/src/router/routes/admin.js`에 분리됨)
 
 **Checkpoint**: T-1이 통과하고 quickstart R5가 통과한다. 발령 후 홈 목록에 바로 나타난다(SC-002). 추출 실패에서도 발령 성공률이 100%다(SC-004).
 
@@ -208,9 +208,9 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 **Independent Test**: quickstart R6.
 
 - [ ] T065 [US5] T026으로 US1~US4 결과를 배포 주소에 다시 배포하고, 다른 휴대폰 브라우저에서 인증서 경고 없이 열리고 위치 권한 요청이 뜨는지 확인한다 (FR-023, T027 다음)
-- [ ] T066 [P] [US5] 360px 폭에서 `../frontend/src/views/HomeView.vue`, `../frontend/src/components/alert/AlertCard.vue`의 가로 스크롤·겹침·44px 미만 터치 영역을 고친다 (FR-024)
-- [ ] T067 [P] [US5] 360px 폭에서 `../frontend/src/views/AlertDetailView.vue`, `../frontend/src/components/alert/Figure3D.vue`, `../frontend/src/components/alert/AppearanceChips.vue`를 같은 기준으로 고친다 (FR-024)
-- [ ] T068 [P] [US5] 360px 폭에서 `../frontend/src/views/admin/MockAlertView.vue`를 같은 기준으로 고친다 (FR-024)
+- [X] T066 [P] [US5] 360px 폭에서 `../frontend/src/views/HomeView.vue`, `../frontend/src/components/alert/AlertCard.vue`의 가로 스크롤·겹침·44px 미만 터치 영역을 고친다 (FR-024)
+- [X] T067 [P] [US5] 360px 폭에서 `../frontend/src/views/AlertDetailView.vue`, `../frontend/src/components/alert/Figure3D.vue`, `../frontend/src/components/alert/AppearanceChips.vue`를 같은 기준으로 고친다 (FR-024)
+- [X] T068 [P] [US5] 360px 폭에서 `../frontend/src/views/admin/MockAlertView.vue`를 같은 기준으로 고친다 (FR-024)
 
 **Checkpoint**: 상대가 다른 휴대폰으로 quickstart R6을 통과한다(SC-006).
 
@@ -220,11 +220,11 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 
 **Purpose**: 여러 스토리에 걸친 확인과 문서
 
-- [ ] T069 [P] `../artifact/02_design/api.md`의 경보·관리자 경보 행을 contracts/ 기준으로 고친다(`radiusKm`, 해제·없음 404, `/admin/alerts/mock`, `/mock/seed`, 사진 경로). 격자 관련 행은 건드리지 않는다
-- [ ] T070 [P] `../frontend/docs/screens.md`의 홈·상세·모의 발령 상태와 경로를 갱신한다(frontend 완료 기준 3)
-- [ ] T071 `../frontend`에서 `npm run build`와 `npm run lint`, `../backend`에서 `./gradlew test`를 돌려 모두 통과시킨다(SC-007)
-- [ ] T072 quickstart "로그 확인"으로 배포 서버 로그에 좌표·원문·키가 없는지 확인하고, 나오면 해당 로그 문을 고친다 (FR-025)
-- [ ] T073 실제 키가 들어간 서버에서 [quickstart.md](./quickstart.md) R7(시연용 원문 5건)을 실행해 근거 없는 값이 0건인지 확인하고, 건별 결과(미상이 아닌 항목 수, 근거 없는 값 수, data-model.md `appearances.rejected_fields`)를 US4 MR에 적는다. 1건이라도 나오면 `../backend/src/main/resources/appearance/lexicon.json`이나 `../backend/src/main/java/com/ondongne/alert/domain/AppearanceValidator.java`를 고치고 그 사례를 T017 테스트에 더한다 (SC-003, T060·T061 다음)
+- [X] T069 [P] `../artifact/02_design/api.md`의 경보·관리자 경보 행을 contracts/ 기준으로 고친다(`radiusKm`, 해제·없음 404, `/admin/alerts/mock`, `/mock/seed`, 사진 경로). 격자 관련 행은 건드리지 않는다
+- [X] T070 [P] `../frontend/docs/screens.md`의 홈·상세·모의 발령 상태와 경로를 갱신한다(frontend 완료 기준 3)
+- [X] T071 `../frontend`에서 `npm run build`와 `npm run lint`, `../backend`에서 `./gradlew test`를 돌려 모두 통과시킨다(SC-007)
+- [X] T072 quickstart "로그 확인"으로 배포 서버 로그에 좌표·원문·키가 없는지 확인하고, 나오면 해당 로그 문을 고친다 (FR-025)
+- [X] T073 실제 키가 들어간 서버에서 [quickstart.md](./quickstart.md) R7(시연용 원문 5건)을 실행해 근거 없는 값이 0건인지 확인하고, 건별 결과(미상이 아닌 항목 수, 근거 없는 값 수, data-model.md `appearances.rejected_fields`)를 US4 MR에 적는다. 1건이라도 나오면 `../backend/src/main/resources/appearance/lexicon.json`이나 `../backend/src/main/java/com/ondongne/alert/domain/AppearanceValidator.java`를 고치고 그 사례를 T017 테스트에 더한다 (SC-003, T060·T061 다음)
 - [ ] T074 상대(B)가 다른 기기에서 quickstart R1~R7을 따라 하고 결과를 MR에 남긴다. 통과 전에는 완료로 기록하지 않는다(헌법 IV, AGENTS.md)
 
 ### API 문서 (Swagger UI, research 1-9)
