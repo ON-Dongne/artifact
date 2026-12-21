@@ -108,6 +108,30 @@ docker compose exec db psql -U ondongne -c "SELECT a.alert_id, p.extract_status,
 
 **기대**: 다섯 건 모두에서 원문에 근거가 없는 값이 미상이 아닌 값으로 저장된 경우가 0건이다(SC-003). 참고 기대값과 다르더라도, 모델이 근거 있는 항목을 빠뜨려 미상이 된 경우는 실패가 아니다. MR에는 건별로 "미상이 아닌 항목 수 / 근거 없는 값 수 / `rejected_fields`"만 적고 원문은 옮기지 않는다.
 
+## API 문서 (Swagger UI)
+
+001의 공개 API 세 개(목록·상세·사진)를 브라우저에서 불러 보는 확인용 화면이다. `local` 프로필에서만 열린다(research 1-9). API의 기준은 [contracts/alerts.md](./contracts/alerts.md)이고, 화면과 다르면 계약이 맞다.
+
+1. 위 "로컬 실행"대로 서버를 빈 DB로 띄우고 `http://localhost:8080/swagger-ui.html`을 연다. **기대**: "경보 조회" 아래에 API 세 개가 설명과 함께 보인다. 문서 원본은 `http://localhost:8080/v3/api-docs`다.
+2. API를 펼쳐 **Try it out**을 누르고, 아래 값을 넣어 **Execute**를 누른다.
+
+| API | 넣는 값 | 기대 |
+| --- | --- | --- |
+| 목록 | 비워 둠 | `200`. 진행 중 시드 1건이고 `distanceKm`는 `null` |
+| 목록 | `lat`만 넣음 | `400 INVALID_INPUT`. `fieldErrors`에 `lng`, `REQUIRED` |
+| 상세 | `alertId` 1 | `200`. `sourceLabel`은 `TEST · 모의 발령`, `shoes`는 `null` |
+| 상세 | `alertId` 2 (해제된 시드) | `404 ALERT_NOT_FOUND` |
+| 사진 | `alertId` 1 | `200`과 사진 |
+| 사진 | `alertId` 2 | `404 ALERT_NOT_FOUND` |
+
+`prod`에서 꺼졌는지는 배포 서버의 `~/backend`에서 백엔드에 직접 요청해 확인한다. **기대**: 두 줄 모두 `404`다.
+
+```bash
+for p in v3/api-docs swagger-ui/index.html; do docker compose -f compose.prod.yaml exec nginx curl -s -o /dev/null -w "%{http_code}\n" http://backend:8080/$p; done
+```
+
+배포 주소(`https://ondongne.site/swagger-ui.html`)로는 확인할 수 없다. nginx가 `/api/` 밖의 경로를 화면으로 넘겨 `200`이 나온다.
+
 ## 로그 확인 (FR-025)
 
 R1~R7을 마친 뒤 서버 로그를 확인한다.
