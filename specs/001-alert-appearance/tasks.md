@@ -207,7 +207,7 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 
 **Independent Test**: quickstart R6.
 
-- [ ] T065 [US5] T026으로 US1~US4 결과를 배포 주소에 다시 배포하고, 다른 휴대폰 브라우저에서 인증서 경고 없이 열리고 위치 권한 요청이 뜨는지 확인한다 (FR-023, T027 다음)
+- [X] T065 [US5] T026으로 US1~US4 결과를 배포 주소에 다시 배포하고, 다른 휴대폰 브라우저에서 인증서 경고 없이 열리고 위치 권한 요청이 뜨는지 확인한다 (FR-023, T027 다음)
 - [X] T066 [P] [US5] 360px 폭에서 `../frontend/src/views/HomeView.vue`, `../frontend/src/components/alert/AlertCard.vue`의 가로 스크롤·겹침·44px 미만 터치 영역을 고친다 (FR-024)
 - [X] T067 [P] [US5] 360px 폭에서 `../frontend/src/views/AlertDetailView.vue`, `../frontend/src/components/alert/Figure3D.vue`, `../frontend/src/components/alert/AppearanceChips.vue`를 같은 기준으로 고친다 (FR-024)
 - [X] T068 [P] [US5] 360px 폭에서 `../frontend/src/views/admin/MockAlertView.vue`를 같은 기준으로 고친다 (FR-024)
