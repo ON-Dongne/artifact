@@ -74,7 +74,7 @@ specs/002-search-tracking/
     │   ├── common/error/ErrorCode.java              # DEMO_LOGIN_DISABLED, ALREADY_SEARCHING, SESSION_*, ALERT_RELEASED 추가
     │   ├── auth/                                    # B: C2 인증·권한·시험용 로그인
     │   │   ├── api/                                 # AuthController, UserController, AuthUser, 요청·응답 DTO
-    │   │   ├── application/                         # AuthService, JwtTokenService, AuthConfigService
+    │   │   ├── application/                         # AuthService, JwtTokenService
     │   │   ├── domain/                              # User, AuthProvider, UserRole
     │   │   └── infra/                               # SecurityConfig, JwtAuthenticationFilter, JsonSecurityHandlers,
     │   │                                            # UserRepository, KakaoOAuthClient, RestKakaoOAuthClient
@@ -93,33 +93,45 @@ specs/002-search-tracking/
         └── search/                                  # T-1~T-4: 소유권·1인1수색·TrackEvaluator·파기 통합 테스트
 
 ../frontend/                                         # GitLab 03_team/frontend (001-base 기준 확장)
-├── vite.config.js                                   # PWA registerType:'prompt', /api 비캐시, 브랜드 theme_color, 아이콘
+├── index.html                                       # theme-color(#1E3A8A), apple-touch-icon 메타 갱신
+├── vite.config.js                                   # PWA prompt, /api 비캐시, cleanupOutdatedCaches, 4MiB 한도
 ├── public/                                          # pwa-192x192.png, pwa-512x512.png, pwa-maskable-512x512.png, apple-touch-icon.png
 └── src/
-    ├── styles/tokens.css                            # brand-mascot.md 확정 팔레트(light-dark, 기존 변수명 유지 + --alert-red)
+    ├── App.vue                                      # 루트 <Teleport to="body"> (LoginSheet, GlobalToast, ActiveSearchToast) & 해제 리스너
+    ├── styles/tokens.css                            # brand-mascot.md 팔레트(light-dark, --alert-red, --z-* 레이어, 카카오 고정)
     ├── views/HomeView.vue                             # (002-base 조율) 비로그인 401 방지를 위한 getMe() 토큰 가드 확인
     ├── api/
-    │   ├── client.js                                # C5: ApiError, FormData, timeout, 401 처리 (기존 시그니처 유지)
+    │   ├── client.js                                # C5: ApiError, FormData, timeout, suppressToast, 401 처리 (기존 시그니처 유지)
     │   ├── auth.js                                  # config, kakao, demo 로그인
     │   ├── searches.js                              # start, active, get, sendTracks, finish
     │   └── users.js                                 # getMe, getMySearches
-    ├── router/index.js                              # C5: 3탭·공개 /status·인증/관리자 가드·pendingAction 소비
+    ├── router/
+    │   ├── index.js                                 # C5: Vue Router 5 반환값 가드, pendingAction 소비, 도메인 라우트 합병
+    │   └── routes/                                  # alert.js(A), admin.js(A), public.js(B), search.js(B) — 2인 충돌 차단
     ├── stores/
-    │   ├── user.js                                  # 로그인 사용자, demoConfig, loginSheet 제어
-    │   └── search.js                                # 활성 세션, 미전송 버퍼, handleAlertReleased, releasedAlertIds
+    │   ├── toast.js                                 # 전역 일시 오류·안내 토스트 스토어 (reset() 포함)
+    │   ├── user.js                                  # 로그인 사용자, demoConfig, loginSheet 제어 (reset() 포함)
+    │   └── search.js                                # 활성 세션, 미전송 버퍼, handleAlertReleased, releasedAlertIds (reset() 포함)
+    ├── utils/
+    │   └── pendingAction.js                         # sessionStorage 1회 복귀(15분 TTL, 소비/취소 시 즉시 삭제)
     ├── composables/
     │   ├── useGeolocation.js                        # 권한 상태 확인, 단발·watchPosition 래퍼, 거부/미지원 원인 분류
     │   ├── useWakeLock.js                           # Screen Wake Lock API + visibilitychange 재획득
     │   └── useSearchTracker.js                      # clientSeq·10초/5개 묶음 전송·오프라인 큐·종료/해제 즉시 중단
-    ├── layouts/MobileLayout.vue                     # 하단 3탭(홈·수색 현황·마이) + 전역 ActiveSearchToast
+    ├── layouts/MobileLayout.vue                     # 하단 3탭(홈·수색 현황·마이, meta.tab === true만 노출)
     ├── components/
     │   ├── common/
-    │   │   ├── LoginSheet.vue                       # 3가지 약속·카카오 버튼·스위치 조건부 시험용 보조 로그인
-    │   │   └── ActiveSearchToast.vue                # 전역 "수색 중" 플로팅 토스트
+    │   │   ├── KakaoMap.vue                         # (002-us1-us2 조율) @ready 이벤트·<slot /> 확장 (SearchPathLayer·밀집도용)
+    │   │   ├── ModalSheet.vue                       # 공용 바텀시트 틀 (z-sheet 50, safe-area-inset-bottom)
+    │   │   ├── LoginSheet.vue                       # 3가지 약속·카카오 버튼(#FEE500 고정)·스위치 조건부 시험용 보조 로그인
+    │   │   ├── GlobalToast.vue                      # 일시 오류/안내 토스트 (<Teleport to="body">)
+    │   │   └── ActiveSearchToast.vue                # 전역 "수색 중" 플로팅 바 (<Teleport to="body">)
     │   └── search/
-    │       └── SearchJoinAction.vue                 # AlertDetailView·StatusView 슬롯용 수색 참여 버튼·중복 안내
+    │       ├── SearchJoinAction.vue                 # AlertDetailView·StatusView 슬롯용 수색 참여 버튼·중복 안내
+    │       └── SearchPathLayer.vue                  # KakaoMap 위 다중 구간 폴리라인 레이어 컴포넌트
     └── views/
         ├── KakaoCallbackView.vue                    # 인가 코드 교환 및 pendingAction 1회 복귀
+        ├── ForbiddenView.vue                        # 일반 시민 관리자 경로 차단(/forbidden) 안내
         ├── StatusView.vue                           # 공개 수색 현황(다중 경보 전환·종료 요약 배너·004 밀집도 자리)
         ├── SearchingView.vue                        # 수색 진행(다중 구간 폴리라인·거리·시간·WakeLock·종료 실패 재시도)
         └── MyView.vue                               # 누적 횟수/거리·세션 목록·해제 건 "동선 파기됨"·로그아웃
@@ -131,10 +143,10 @@ specs/002-search-tracking/
 
 1. **`feature/002-base` (C2 · 시험용 로그인 · C5 공통 — 최우선 병합, `001 US4` 잠금 해제)**:
    - **서버**: `build.gradle` Spring Security + `oauth2-jose` 추가, `ErrorCode` 확장, `auth` 도메인(`users` Flyway 마이그레이션, `SecurityConfig`, JWT 발급·검증, `GET /api/auth/config`, `POST /api/auth/kakao`, `POST /api/auth/demo`, `GET /api/users/me`), 자동 테스트 **T-5**.
-   - **화면**: `brand-mascot.md` 기반 `tokens.css`·PWA 아이콘·`vite.config.js`(`/api` 비캐시·`prompt`), `client.js`(`ApiError`·`FormData`·`401`), `router/index.js`(인증·관리자 가드, `sessionStorage` 1회 복귀, `/status` 공개 라우트), `LoginSheet.vue`, `KakaoCallbackView.vue`, 3탭 `MobileLayout.vue`, `ActiveSearchToast.vue` 틀.
+   - **화면**: `brand-mascot.md` 기반 `tokens.css`·`index.html`·PWA 아이콘·`vite.config.js`(`/api` 비캐시·`prompt`·4MiB 한도), `client.js`(`ApiError`·`FormData`·`suppressToast`·`401`), 도메인 분리 라우트(`routes/*.js`) + `router/index.js`(Vue Router 5 반환값 가드, `sessionStorage` 1회 복귀, `/status` 공개 빈 틀 및 `StatusView.vue` 스텁), `ModalSheet.vue` + `LoginSheet.vue`, `GlobalToast.vue`, `ForbiddenView.vue`, `KakaoCallbackView.vue`, 3탭 `MobileLayout.vue`, `App.vue` `<Teleport to="body">` 마운트, `ActiveSearchToast.vue` 틀.
 2. **`feature/002-us1-us2` (수색 시작 · 실시간 경로 기록 · 정합성 · 복구)**:
    - **서버**: `search_sessions`·`track_points` 마이그레이션(부분 유니크 인덱스 포함), `SearchController`·`SearchSessionService`(`POST /alerts/{id}/searches`, `GET /searches/active`, `GET /searches/{id}`, `POST /searches/{id}/tracks`), `TrackEvaluator`, 자동 테스트 **T-1, T-2, T-3**.
-   - **화면**: `SearchJoinAction.vue`, `useGeolocation.js`(권한 확인·거부/비보안 안내), `useWakeLock.js`, `useSearchTracker.js`(10초/5개 묶음 전송·오프라인 큐), `SearchingView.vue`(다중 구간 폴리라인·경과 시간·누적 거리·다른 경보 수색 중 안내), `StatusView.vue` 기본 틀, `ActiveSearchToast.vue` 실시간 연결.
+   - **화면**: `SearchJoinAction.vue`, `useGeolocation.js`(권한 확인·거부/비보안 안내), `useWakeLock.js`, `useSearchTracker.js`(10초/5개 묶음 전송·오프라인 큐), `KakaoMap` `@ready`/`<slot />` 조율 및 `SearchPathLayer.vue`, `SearchingView.vue`(다중 구간 폴리라인·경과 시간·누적 거리·다른 경보 수색 중 안내), `StatusView.vue` 본 기능, `ActiveSearchToast.vue` 실시간 연결.
 3. **`feature/002-us3-us4-us6` (수색 종료 · 경보 해제 대응 · 원기록 파기 계약 · 마이)**:
    - **서버**: 원자적 종료(`PATCH /searches/{id}/finish`), `SearchPurgeService.purgeByAlertId`, `GET /api/users/me/searches` 비식별 통계·목록, 자동 테스트 **T-4**.
    - **화면**: 종료 즉시 중단 및 `/status` 완료 요약 배너·오프라인 종료 재저장, `handleAlertReleased`·`ondongne:alert-released` 단말 버퍼/화면 초기화 및 복원 차단, `MyView.vue` 누적 통계·`"동선 파기됨"` 표시, 360px·HTTPS 실기기 점검.

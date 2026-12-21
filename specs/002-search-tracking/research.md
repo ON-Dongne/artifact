@@ -175,6 +175,7 @@
   - `GET /api/users/me/searches`는 각 세션의 `alertId`에 대해 `AlertQueryService.isActive(alertId)`를 배치 확인해, `status != 'PURGED' && active`인 경우에만 `alertId`(숫자)와 `displayStatus: "ACTIVE" | "COMPLETED"`를 반환한다.
   - 경보가 해제되었거나(`!isActive`) 세션이 `PURGED` 상태이면 `displayStatus: "PURGED"`, `alertId: null`만 반환하고 `startedAt`, `endedAt`, `durationSeconds`, `distanceM`만 노출한다.
   - 프론트 `MyView.vue`는 진행 중인 항목(`alertId != null`)에 한해서만 공개 **`GET /api/alerts`(위치 파라미터 `lat`/`lng` 없이 호출해 반경 필터 없이 전체 진행 중 경보 수신)** 응답과 매칭해 경보 요약을 붙이고 상세 링크(`/alerts/{alertId}`)를 연결한다. 만약 `items[].alertId`가 전체 진행 중 경보 목록에 없으면 동시 해제된 것으로 간주해 `"동선 파기됨"`(클릭 비활성)으로 처리한다. `PURGED` 항목도 동일하게 클릭 비활성 행으로 렌더링한다.
+  - `KakaoMap.vue` 연동 (`feature-split.md` 7장): `001-base`의 `KakaoMap.vue`(A 소유)는 지도 인스턴스 외부 노출이 없으므로, `002-us1-us2` MR에서 A와 조율해 `@ready` 이벤트(`{ map, kakao }`)와 `.wrap` 내부 `<slot />` 한 곳을 열고, 다중 구간 `Polyline` 렌더링은 B의 별도 컴포넌트 `SearchPathLayer.vue`로 분리해 올린다.
 - **이유**: 세션 테이블에 식별 문자열을 복사해 두지 않으면 파기 누락 버그가 원천적으로 발생할 수 없다.
 - **검토한 대안**: `search_sessions`에 `alert_summary_snapshot`을 두고 파기 시 `NULL` 업데이트하기. 파기 전 스냅샷 동기화 문제가 생기고 헌법 III 위반 위험이 커서 버렸다.
 
@@ -184,11 +185,11 @@
 
 ### 5-1. `src/api/client.js` 하위 호환 확장 (`FR-006`)
 
-- **결정**: 기존 `001` 코드(`request('GET', '/alerts', { params, mock })`)가 수정 없이 동작하도록 `request(method, path, { params, body, headers, signal, timeoutMs, mock, mockError } = {})` 시그니처를 유지하면서 다음을 보완한다.
-  - `ApiError` 클래스 (`status`, `code`, `message`, `fieldErrors`)를 도입해 HTTP 오류(백엔드 `ErrorResponse` JSON 파싱), 네트워크 오류(`status: 0, code: 'NETWORK_ERROR'`), 시간 초과/중단(`code: 'TIMEOUT' | 'ABORTED'`)을 한국어 사용자 메시지로 정규화한다.
+- **결정**: 기존 `001` 코드(`request('GET', '/alerts', { params, mock })`)가 수정 없이 동작하도록 `request(method, path, { params, body, headers, signal, timeoutMs, suppressToast, silentAuth, mock, mockError } = {})` 시그니처를 유지하면서 다음을 보완한다.
+  - `ApiError` 클래스 (`status`, `code`, `message`, `fieldErrors`)를 도입해 HTTP 오류(백엔드 `ErrorResponse` JSON 파싱), 네트워크 오류(`status: 0, code: 'NETWORK_ERROR'`), 시간 초과/중단(`code: 'TIMEOUT' | 'ABORTED'`)을 한국어 사용자 메시지로 정규화한다. 백그라운드 위치 재전송처럼 UI를 가리지 않아야 하는 호출은 `suppressToast: true`로 전역 오류 토스트(`GlobalToast`)를 억제한다.
   - `body instanceof FormData`일 때 `Content-Type` 헤더를 강제 설정하지 않아 브라우저가 `multipart/form-data; boundary=...`를 자동 지정하게 한다(`001/research.md 7절`의 `admin.js` 임시 업로드 함수 통합 지원).
   - `params`에서 `null`/`undefined`/빈 문자열 키를 자동 제거해 `?lat=undefined` 같은 잘못된 쿼리를 막는다.
-  - `401 UNAUTHORIZED` 응답 시 등록된 인증 만료 핸들러를 호출해 만료 토큰 정리, 진행 중 수색 수집·Wake Lock 중단(`FR-006`), 로그인 시트/안내 전환을 일괄 수행한다. 또한 기존 `001-base` `HomeView.vue`가 마운트 시 비로그인 상태에서 `getMe()`를 호출해 홈 진입이 `401`로 막히지 않도록(`FR-001`, 헌법 I) `002-base`에서 `userStore.restoreAuth()`가 토큰 유무로 `getMe()` 호출을 가드하고, `HomeView.vue`의 조건부 `getMe()` 정리를 MR 설명으로 A와 조율한다. `userStore.setMe()`는 `alertRadiusKm`가 없어도 기본값 `radiusKm = 2`를 보존한다.
+  - `401 UNAUTHORIZED` 응답 시 등록된 인증 만료 핸들러를 호출해 만료 토큰 정리, 진행 중 수색 수집·Wake Lock 중단(`FR-006`), 로그인 시트/안내 전환을 일괄 수행한다. 또한 기존 `001-base` `HomeView.vue`가 마운트 시 비로그인 상태에서 `getMe()`를 호출하거나 만료 토큰으로 홈 진입이 막히지 않도록(`FR-001`, 헌법 I) `002-base`에서 `userStore.restoreAuth()`가 `silentAuth: true`로 토큰을 검증하고 만료 시 조용히 정리하며, `HomeView.vue`는 `await user.restoreAuth()`를 부르도록 MR 설명으로 A와 조율한다. `userStore.setMe()`는 `alertRadiusKm`가 없어도 기본값 `radiusKm = 2`를 보존한다.
   - 기본 타임아웃 `10000ms` (`timeoutMs`로 재정의 가능) + 외부 `AbortSignal` 합성.
 - **이유**: 헌법 IV("한 번 정한 뒤에는 두 사람이 같은 계층과 토큰을 쓴다")를 지키면서 이미 병합·구현 중인 `001` API 모듈을 깨뜨리지 않기 위해서다.
 - **검토한 대안**: Axios 도입 또는 함수 시그니처 변경(`api.get()` 등). `001` 파일(`alerts.js`, `admin.js`) 전부 수정이 필요해 `fetch` 기반 `request()` 확장을 유지한다.
@@ -197,9 +198,10 @@
 
 - **결정**: 로그인 전후 복귀 의도는 브라우저 **`sessionStorage`(`ondongne.pendingAction`)**에 JSON(`{ type: 'ROUTE' | 'START_SEARCH', alertId?, to, createdAt }`)으로 저장하고, 로그인 완료 직후(카카오 콜백 또는 시험용 로그인 성공) **읽는 즉시 `removeItem`으로 1회 소비**한다.
   - `type: 'ROUTE'`: `/my`나 `/admin/mock` 등 인증·권한이 필요한 경로로 1회 이동한다.
-  - `type: 'START_SEARCH'`: `/alerts/{alertId}` 또는 `/status`로 돌아와 `pendingStartAlertId` 1회성 트리거로 ① 대상 경보가 아직 `ACTIVE`인지 재확인(`GET /api/alerts/{id}`, `404`면 안내 후 미시작) → ② 브라우저 위치 권한 확인(`FR-008`) → ③ `POST /api/alerts/{id}/searches` 호출 순서로 진행한다.
+  - `type: 'START_SEARCH'`: `KakaoCallbackView` 또는 `LoginSheet` 시험용 로그인 성공 시 `userStore.pendingStartAlertId = pending.alertId`를 1회 설정한 뒤 `/alerts/{alertId}` 또는 `/status`로 돌아간다(이미 해당 화면에서 시험용 로그인을 완료한 경우에도 `SearchJoinAction.vue`가 `onMounted` + `watch`로 즉시 감지해 `pendingStartAlertId`를 1회 소비·삭제). 소비 시 ① 대상 경보 활성 재확인(`GET /api/alerts/{id}`, `404`면 안내 후 미시작) → ② 브라우저 위치 권한 확인(`FR-008`) → ③ `POST /api/alerts/{id}/searches` 호출 순서로 진행한다.
   - `sessionStorage` **`ondongne.pendingAction`**은 `createdAt` 기준 유효시간(15분)을 두고, 로그인 취소(`LoginSheet` 닫기), 카카오 인가 오류/취소 콜백(`?error=...` 또는 `code` 누락), `/api/auth/kakao` 교환 실패 시에도 즉시 삭제한다.
-  - `router.beforeEach`는 `meta.requiresAuth`, `meta.requiresAdmin`을 검사한다. 비로그인이면 `pendingAction`을 저장한 뒤 `LoginSheet`(모달/시트)를 띄우고, 로그인은 되었으나 `role !== 'ADMIN'`이면 관리자 페이지 진입을 차단하고 `"관리자 권한이 필요합니다"` 안내 화면/홈 이동 동작을 보여 준다(`FR-005`). (`AdminLayout.vue`가 참조하는 `admin-test-alert` 이름은 `001 US4`가 `/admin/mock`으로 옮길 때까지 `router/index.js`에 임시 별칭으로 유지해 깨짐을 막는다.)
+  - **도메인별 라우트 분리 (`src/router/routes/{alert,admin,public,search}.js`)**: 현행 종류별 폴더(`api/`, `views/`, `components/`, `stores/`, `mocks/`)는 유지하되, 라우트 배열만 도메인별 파일(`alert.js`·`admin.js` A, `public.js`·`search.js` B)로 쪼개 `router/index.js`에서 전개(`...`) 합병해 2인 협업 시 라우터 병합 충돌을 차단한다(기능 분담 7장 정렬). Vue Router 5 권장 규약대로 `beforeEach`는 `next` 콜백 없이 반환값(`true` / `false` / route 객체)만 쓰며, Pinia 4 Setup Store(`user`, `search`, `toast`)는 모듈 최상위가 아닌 가드 콜백 내부에서 호출하고 명시적 `reset()` 메서드를 둔다.
+  - `router.beforeEach`는 `meta.requiresAuth`, `meta.requiresAdmin`을 검사한다. 비로그인이면 `pendingAction`을 저장한 뒤 `LoginSheet`(모달/시트)를 띄우고, 로그인은 되었으나 `role !== 'ADMIN'`이면 `/forbidden`(`ForbiddenView.vue`, `"관리자 권한이 필요합니다"`)으로 진입을 차단한다(`FR-005`). (`AdminLayout.vue`·`AlertDetailView.vue`·`MyView.vue`가 아직 참조하는 `admin-test-alert`, `zone-map`, `onboard` 라우트 이름은 각 후속 작업이 교체하기 전까지 리다이렉트·별칭으로 유지해 `002-base` 단독 병합 시 런타임 오류를 막는다.)
   - `localStorage.accessToken` 복원: 앱 부팅 시(`main.js` 또는 루트 가드 전) 토큰이 있으면 `GET /api/users/me`와 `GET /api/searches/active`를 확인해 로그인 상태와 진행 중 수색 세션을 복구한다(`FR-011`).
 - **이유**: 카카오 OAuth 리다이렉트는 전체 페이지를 새로 불러와 Pinia 메모리가 초기화되므로 스토리지가 필요하고, `localStorage` 대신 `sessionStorage`를 쓰면 탭을 닫았다 다시 열 때 오래된 복귀 의도가 되살아나지 않는다. 또한 로그인 복귀 직후 곧바로 `POST /searches`를 부르지 않고 위치 권한과 경보 상태를 먼저 확인해야 헌법 I·III("취소·해제·권한 거부 시 수색을 시작하지 않는다")를 지킬 수 있다.
 - **검토한 대안**: Pinia 상태만 유지 또는 쿼리 파라미터 `redirect=...`로 수색 자동 시작. Pinia는 OAuth 리다이렉트에서 날아가고, 쿼리 URL은 새로 고침할 때마다 재실행(1회성 위반)될 위험이 있어 버렸다.
@@ -209,15 +211,15 @@
 - **결정**:
   - 격자 시절의 `/onboard` 첫 진입 로그인 강제와 `/alerts/:id/zones` 4탭을 제거하고, `MobileLayout.vue` 하단 메뉴를 **홈(`/`) · 수색 현황(`/status`) · 마이(`/my`) 3탭**으로 개편한다(이 3개 라우트 `meta.tab === true`에서만 표시).
   - `/status`(`StatusView.vue`)는 비로그인 사용자도 열 수 있는 공개 수색 현황 화면으로, 진행 중 경보 목록을 불러와 선택 경보의 합산 밀집도 지도 영역(002는 경보 목격 지점·기본 지도 틀·`수색 참여하기` 버튼과 종료 직후 요약 배너, 004에서 4단계 밀집도 오버레이 결합)을 표시하고, 진행 중 경보가 0건일 때만 `"현재 진행 중인 경보가 없습니다"`를 표시한다.
-  - 전역 `ActiveSearchToast.vue`는 `searchStore.activeSession != null`이고 현재 라우트가 `searching`·`report`·`admin*`·로그인 시트 열림 상태가 아닐 때 표시한다. 하단 탭이 있는 3개 화면에서는 탭 위(`bottom: calc(68px + env(safe-area-inset-bottom))`), `AlertDetailView` 등에서는 하단 행동 버튼을 가리지 않는 안전한 부유 위치(상단 바 아래 또는 하단 여유 위치)에 배치하고, 클릭 시 `/alerts/{activeAlertId}/searching`으로 즉시 복귀한다.
+  - 전역 `ActiveSearchToast.vue`(`role="status" aria-live="polite"`)와 일시 오류 안내 `GlobalToast.vue`, 로그인 시트 `LoginSheet.vue`(공용 `ModalSheet.vue` 재사용)는 **`App.vue` 루트에서 `<Teleport to="body">`로 마운트**한다(일시 오류 토스트가 상시 `"수색 중"` 바를 지우지 않게 분리하며, `/admin/**` 직접 진입 시에도 로그인 시트가 정상 표시되고 카카오 지도·Three.js 캔버스와의 z-index 충돌을 막는다). `ActiveSearchToast.vue`는 `searchStore.activeSession != null`이고 현재 라우트가 `searching`·`report`·`admin*`·로그인 시트 열림 상태가 아닐 때 표시한다. 하단 탭이 있는 3개 화면에서는 탭 위(`bottom: calc(var(--bottom-nav-height) + 12px + env(safe-area-inset-bottom, 0px))`), `AlertDetailView` 등 비탭 화면에서는 상단 헤더 바 바로 아래 고정 위치에 두고, 클릭 시 `/alerts/{activeAlertId}/searching`으로 즉시 복귀한다.
 - **이유**: 스토리보드 v2 및 clarify Q2/Q6 확정 동작과 100% 일치한다.
 
 ### 5-4. PWA 서비스 워커와 확정 브랜드 토큰 (`FR-026`, 헌법 III)
 
 - **결정**:
-  - `vite.config.js`: `VitePWA`의 `registerType`을 `'autoUpdate'`에서 **`'prompt'`**로 변경해 수색 진행 중 새 서비스 워커가 강제 `skipWaiting` + 새로 고침을 일으키지 않게 막는다. Workbox에 `navigateFallbackDenylist: [/^\/api\//]`와 `runtimeCaching: []`를 설정해 `/api/**` 응답이 절대 서비스 워커 캐시에 남지 않도록 보장한다(헌법 III).
+  - `vite.config.js` 및 `index.html`: `VitePWA`의 `registerType`을 `'autoUpdate'`에서 **`'prompt'`**로 변경해 수색 진행 중 새 서비스 워커가 강제 `skipWaiting` + 새로 고침을 일으키지 않게 막는다. Workbox에 `navigateFallbackDenylist: [/^\/api\//]`, `runtimeCaching: []`, `cleanupOutdatedCaches: true`, `maximumFileSizeToCacheInBytes: 4 * 1024 * 1024`(`three 0.187` 번들 빌드 초과 방지)를 설정해 `/api/**` 응답이 절대 서비스 워커 캐시에 남지 않도록 보장한다(헌법 III). `Vite 8`에서는 구형 객체형 `rollupOptions.output.manualChunks`를 쓰지 않는다. `index.html`의 `<meta name="theme-color">`도 `#1E3A8A`로 바꾸고 `apple-touch-icon.png` 링크를 더한다.
   - `public/` 아이콘: 확정 원본 `../artifact/assets/pwa-icon.png`에서 `192×192`, `512×512`(regular + maskable) 및 `apple-touch-icon.png`(`180×180`)를 생성해 `frontend/public/`에 배치하고 manifest `theme_color: '#1E3A8A'`, `background_color: '#F6F8FB'`로 맞춘다.
-  - `src/styles/tokens.css`: 기존 CSS 변수 이름(`--bg`, `--card`, `--ink`, `--mute`, `--line`, `--on`, `--onbg`, `--ok`, `--okbg`, `--go`, `--gobg`, `--danger`, `--me`, `--kakao`, `--radius`, `--radius-lg`, `--tap`)을 **유지**하면서 색상 값을 [brand-mascot.md](../../02_design/brand-mascot.md) 팔레트(딥 네이비 `#1E3A8A`, 다크 네이비 `#172554`, 웜 앰버 `#FFB703`, 앰버 글로우 `#FFF3B0`, 쿨 화이트 `#F6F8FB`, 다크 배경 `#0F1420`, 경보/112 위험 `#D92D20`, 내 실시간 경로 `#2F6FED`, 3D 미상 `#9CA3AF`)로 교체하고 브랜드 전용 시맨틱 토큰(`--brand`, `--brand-dark`, `--accent`, `--accent-soft`, `--unknown`)을 추가한다.
+  - `src/styles/tokens.css`: 기존 CSS 변수 이름(`--bg`, `--card`, `--ink`, `--mute`, `--line`, `--on`, `--onbg`, `--ok`, `--okbg`, `--go`, `--gobg`, `--danger`, `--me`, `--kakao`, `--radius`, `--radius-lg`, `--tap`)을 **유지**하면서 색상 값을 [brand-mascot.md](../../02_design/brand-mascot.md) 팔레트로 교체하고 브랜드/레이어 토큰(`--brand`, `--brand-dark`, `--alert-red`, `--unknown`, `--bottom-nav-height`, `--z-appbar`~`--z-sheet`)을 추가한다. 다크 모드에서도 카카오 로그인 버튼(`#FEE500` / `#191919`)은 반전하지 않는다.
 - **이유**: 기존 CSS 변수명을 유지해야 A가 만든 `001` 컴포넌트(`AlertCard`, `AppButton`, `AppTag`, `Figure3D`)가 수정 없이 새 브랜드 톤으로 자연스럽게 전환된다.
 - **검토한 대안**: `autoUpdate` 유지 및 전면 새 CSS 토큰명 도입. 수색 중 세션 새로 고침 위험과 `001` 화면 전수 수정 부담이 커서 버렸다.
 
