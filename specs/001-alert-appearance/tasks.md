@@ -88,7 +88,7 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 - [X] T024 [P] `../backend/Dockerfile`(Java 17 런타임, 빌드된 jar 실행)과 `../backend/compose.prod.yaml`(nginx, backend, db, 업로드 볼륨, `.env` 주입)을 만든다 (research 4절)
 - [X] T025 [P] `../backend/deploy/nginx.conf`를 만든다. `/`는 `../frontend` 빌드 결과(정적, SPA fallback), `/api`는 backend로 넘기고, 80→443으로 바꾸고, Let's Encrypt 인증서 경로를 쓴다
 - [X] T026 `../backend/deploy/deploy.sh`를 만든다. 프론트 `npm run build` 결과 복사, `./gradlew bootJar`, `docker compose -f compose.prod.yaml up -d` 순서이고 certbot 최초 발급 절차를 주석으로 단다 (T024, T025 다음)
-- [ ] T027 서버(SSAFY 제공 EC2와 도메인, 없으면 개인 VM과 무료 동적 DNS)에 T026으로 배포한다. 배포 주소를 [quickstart.md](./quickstart.md)의 `{배포 주소}`에 적고, 카카오 개발자 콘솔의 JS 키 허용 도메인에 더한다 (C7, research 4절)
+- [X] T027 서버(SSAFY 제공 EC2와 도메인, 없으면 개인 VM과 무료 동적 DNS)에 T026으로 배포한다. 배포 주소를 [quickstart.md](./quickstart.md)의 `{배포 주소}`에 적고, 카카오 개발자 콘솔의 JS 키 허용 도메인에 더한다 (C7, research 4절)
 
 **Checkpoint**: `./gradlew test`가 T-3을 포함해 통과하고, 빈 DB로 처음 띄우면 시드 2건이 생기며, 재시작해도 늘지 않는다. 배포 주소가 HTTPS로 열린다. 여기까지 `feature/001-base`로 병합하고 B에게 알린다.
 
@@ -102,19 +102,19 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 
 ### 서버
 
-- [ ] T028 [P] [US1] `../backend/src/main/java/com/ondongne/alert/domain/GeoDistance.java`에 하버사인 직선거리(km, 소수 첫째 자리 반올림)를 만든다 (spec Assumptions)
-- [ ] T029 [P] [US1] `../backend/src/main/java/com/ondongne/alert/api/dto/AlertSummaryResponse.java`를 [contracts/alerts.md](./contracts/alerts.md) 목록 응답 필드대로 만든다. `isTest`는 data-model.md `alerts.source`에서, `photoUrl`은 data-model.md `missing_persons.photo_path`가 있을 때만 `/api/alerts/{id}/photo`로 만들고, `appearanceTags`는 미상이 아닌 상의·하의·신발·특징 최대 4개다. 추출 중·실패면 빈 배열이다
-- [ ] T030 [US1] `AlertQueryService.listActive(lat, lng, radiusKm)`를 `../backend/src/main/java/com/ondongne/alert/application/AlertQueryService.java`에 더한다. 위치가 있으면 반경 안·거리순, 없으면 전체·data-model.md `alerts.issued_at` 내림차순이고 `distanceKm=null`이다. data-model.md `alerts.status`가 `ACTIVE`인 것만 고른다 (FR-013, FR-014, T028, T029 다음)
-- [ ] T031 [US1] `../backend/src/main/java/com/ondongne/alert/api/AlertController.java`에 `GET /api/alerts`를 만든다. `radiusKm`은 {1,2,3,5}만, 기본 2이다. `lat`·`lng`는 함께 있거나 함께 없어야 하고 그렇지 않으면 `400 INVALID_INPUT`이다(data-model.md 검증 규칙 요약). `Cache-Control: no-store`를 붙인다 (T030 다음)
-- [ ] T032 [US1] 같은 컨트롤러에 `GET /api/alerts/{alertId}/photo`를 만든다. 진행 중이고 사진이 있을 때만 T015로 읽어 원본 `Content-Type`과 `no-store`로 주고, 나머지는 `404 ALERT_NOT_FOUND`이다 (contracts/alerts.md, T031 다음)
+- [X] T028 [P] [US1] `../backend/src/main/java/com/ondongne/alert/domain/GeoDistance.java`에 하버사인 직선거리(km, 소수 첫째 자리 반올림)를 만든다 (spec Assumptions)
+- [X] T029 [P] [US1] `../backend/src/main/java/com/ondongne/alert/api/dto/AlertSummaryResponse.java`를 [contracts/alerts.md](./contracts/alerts.md) 목록 응답 필드대로 만든다. `isTest`는 data-model.md `alerts.source`에서, `photoUrl`은 data-model.md `missing_persons.photo_path`가 있을 때만 `/api/alerts/{id}/photo`로 만들고, `appearanceTags`는 미상이 아닌 상의·하의·신발·특징 최대 4개다. 추출 중·실패면 빈 배열이다
+- [X] T030 [US1] `AlertQueryService.listActive(lat, lng, radiusKm)`를 `../backend/src/main/java/com/ondongne/alert/application/AlertQueryService.java`에 더한다. 위치가 있으면 반경 안·거리순, 없으면 전체·data-model.md `alerts.issued_at` 내림차순이고 `distanceKm=null`이다. data-model.md `alerts.status`가 `ACTIVE`인 것만 고른다 (FR-013, FR-014, T028, T029 다음)
+- [X] T031 [US1] `../backend/src/main/java/com/ondongne/alert/api/AlertController.java`에 `GET /api/alerts`를 만든다. `radiusKm`은 {1,2,3,5}만, 기본 2이다. `lat`·`lng`는 함께 있거나 함께 없어야 하고 그렇지 않으면 `400 INVALID_INPUT`이다(data-model.md 검증 규칙 요약). `Cache-Control: no-store`를 붙인다 (T030 다음)
+- [X] T032 [US1] 같은 컨트롤러에 `GET /api/alerts/{alertId}/photo`를 만든다. 진행 중이고 사진이 있을 때만 T015로 읽어 원본 `Content-Type`과 `no-store`로 주고, 나머지는 `404 ALERT_NOT_FOUND`이다 (contracts/alerts.md, T031 다음)
 
 ### 화면
 
-- [ ] T033 [P] [US1] `../frontend/src/mocks/alerts.js`를 contracts/alerts.md 목록·상세 모양으로 고친다. `RELEASED` 경보는 목록 목에서 빼고, 상세 목은 404처럼 `null`을 준다. 격자 필드와 `searcherCount`도 뺀다
-- [ ] T034 [US1] `../frontend/src/api/alerts.js`의 `getAlerts`를 `{ lat, lng, radiusKm }`로 바꾼다. 위치가 없으면 쿼리를 보내지 않는다 (contracts/alerts.md, T033 다음)
-- [ ] T035 [P] [US1] `../frontend/src/components/alert/TestBadge.vue`(TEST 배지)와 `../frontend/public/images/person-placeholder.svg`(사진 대체 이미지)를 만든다
-- [ ] T036 [US1] `../frontend/src/components/alert/AlertCard.vue`를 고친다. 사진(실패하거나 없으면 대체 이미지), 착의 태그, TEST 배지를 그리고, 거리는 `distanceKm`가 `null`이면 숨긴다 (FR-013, T035 다음)
-- [ ] T037 [US1] `../frontend/src/views/HomeView.vue`를 고친다. 처음에는 위치 없이 불러 최근 발령순으로 먼저 보여 주고, 위치가 확인되면 반경을 넣어 다시 불러 거리순으로 바꾼다. 거부·실패면 위치 없이 둔다(`useGeolocation`의 FALLBACK 좌표는 지도 중심으로만 쓴다). 빈 결과는 "현재 진행 중인 경보가 없습니다"와 현재 반경을 보여 준다. 지도를 불러오지 못해도 카드 목록과 상세 이동은 된다 (FR-014, spec Edge Cases, research 2-1, T034, T036 다음)
+- [X] T033 [P] [US1] `../frontend/src/mocks/alerts.js`를 contracts/alerts.md 목록·상세 모양으로 고친다. `RELEASED` 경보는 목록 목에서 빼고, 상세 목은 404처럼 `null`을 준다. 격자 필드와 `searcherCount`도 뺀다
+- [X] T034 [US1] `../frontend/src/api/alerts.js`의 `getAlerts`를 `{ lat, lng, radiusKm }`로 바꾼다. 위치가 없으면 쿼리를 보내지 않는다 (contracts/alerts.md, T033 다음)
+- [X] T035 [P] [US1] `../frontend/src/components/alert/TestBadge.vue`(TEST 배지)와 `../frontend/public/images/person-placeholder.svg`(사진 대체 이미지)를 만든다
+- [X] T036 [US1] `../frontend/src/components/alert/AlertCard.vue`를 고친다. 사진(실패하거나 없으면 대체 이미지), 착의 태그, TEST 배지를 그리고, 거리는 `distanceKm`가 `null`이면 숨긴다 (FR-013, T035 다음)
+- [X] T037 [US1] `../frontend/src/views/HomeView.vue`를 고친다. 처음에는 위치 없이 불러 최근 발령순으로 먼저 보여 주고, 위치가 확인되면 반경을 넣어 다시 불러 거리순으로 바꾼다. 거부·실패면 위치 없이 둔다(`useGeolocation`의 FALLBACK 좌표는 지도 중심으로만 쓴다). 빈 결과는 "현재 진행 중인 경보가 없습니다"와 현재 반경을 보여 준다. 지도를 불러오지 못해도 카드 목록과 상세 이동은 된다 (FR-014, spec Edge Cases, research 2-1, T034, T036 다음)
 
 **Checkpoint**: quickstart R1·R2가 통과한다. 배포 주소에서 시드 경보 목록이 나오면 기능 분담 8장 1단계 완료 조건을 채운다.
 
