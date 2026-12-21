@@ -1,6 +1,6 @@
 # Quickstart: 001 실행과 재현
 
-B가 MR을 확인할 때 따라 하는 절차다(헌법 IV). 계약은 [contracts/](./contracts/), 테이블은 [data-model.md](./data-model.md)를 본다. 배포 주소가 정해지면 아래 `{배포 주소}`를 바꿔 적는다.
+B가 MR을 확인할 때 따라 하는 절차다(헌법 IV). 계약은 [contracts/](./contracts/), 테이블은 [data-model.md](./data-model.md)를 본다. 배포 주소는 `https://ondongne.site`다.
 
 ## 준비
 
@@ -82,7 +82,7 @@ docker compose exec db psql -U ondongne -c "UPDATE alerts SET status='RELEASED',
 
 ### R6. 휴대폰과 HTTPS (US5, SC-006)
 
-1. 다른 휴대폰 브라우저로 `https://{배포 주소}`에 접속한다. **기대**: 인증서 경고가 없고 위치 권한을 요청할 수 있다.
+1. 다른 휴대폰 브라우저로 `https://ondongne.site`에 접속한다. **기대**: 인증서 경고가 없고 위치 권한을 요청할 수 있다.
 2. 화면 폭 360px(개발자 도구 기기 모드 또는 실제 기기)에서 홈, 상세, `/admin/mock`을 연다. **기대**: 가로 스크롤과 겹침이 없다.
 
 ### R7. 시연용 원문 5건의 근거 검사 (SC-003, US4 다음)
