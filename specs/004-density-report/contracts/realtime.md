@@ -6,7 +6,7 @@
 
 - **프로토콜**: 원시 JSON 텍스트 프레임 WebSocket (`spring-boot-starter-websocket`, STOMP 미사용).
 - **SecurityConfig 규칙**: `/ws/**` HTTP 업그레이드 핸드셰이크는 Spring Security HTTP 필터에서 `permitAll()`로 통과시킨다. 관리자 채널의 실제 인증 및 인가는 연결 직후 **첫 프레임 `AUTH` 핸드셰이크**에서 `JwtTokenService`로 강제한다 (쿼리 파라미터 `?token=...` 금지, 액세스 로그 유출 방지).
-- **Origin 검증**: `WebSocketConfig`의 `setAllowedOriginPatterns`는 `ondongne.cors-origins` (로컬) 및 배포 동일 출처로 제한한다.
+- **Origin 검증**: `WebSocketConfig`의 `setAllowedOriginPatterns`는 `ondongne.cors-origins` (로컬) 및 `ONDONGNE_DOMAIN` (배포 동일 출처, 스킴 미포함 시 `https://` 자동 부여)으로 제한한다.
 
 | 채널 | URL | 인증 방식 | 허용 이벤트 |
 | --- | --- | --- | --- |
@@ -127,7 +127,9 @@ public interface AlertRealtimePublisher {
 - **15초 REST 폴링 폴백**: WebSocket 미지원 환경이거나 연속 2회 이상 연결 실패 시 `15_000ms` 간격으로 `onResync()`를 호출한다. 백그라운드에서 연결이 복구되면 폴링 타이머를 해제한다.
 - **언마운트 정리**: 컴포넌트 `onBeforeUnmount` 시 WebSocket과 모든 타이머(재접속, 폴링, PING)를 정리한다.
 
-## 6. 배포 환경 nginx 프록시 스니펫 (A 장민주 적용용)
+## 6. 배포 환경 nginx 프록시 설정 (반영 완료)
+
+아래 `location /ws/` 블록은 `backend/deploy/nginx.conf` (`feature/004-density-report`, `backend!14`)에 직접 반영되었고, `WebSocketConfig`가 `ONDONGNE_DOMAIN` 환경변수를 자동으로 읽어 허용 출처에 추가한다. 따라서 `backend!14`를 병합한 뒤 `bash deploy/deploy.sh`를 실행하면 별도의 수동 nginx 수정 없이 WebSocket 프록시가 활성화된다.
 
 ```nginx
 location /ws/ {

@@ -9,7 +9,7 @@
 - Docker 실행 중 (백엔드 Testcontainers PostgreSQL 16 테스트용)
 - Node `>= 22.18` (프론트엔드 빌드/린트용)
 - 환경변수 설정 (`../backend/.env`): 기존 `001`/`002`와 동일하며 추가 비밀 키는 필요 없다. `ONDONGNE_UPLOAD_DIR`가 쓰기 가능해야 한다.
-- 배포/프록시 환경에서 실시간 연결을 검증하려면 [contracts/realtime.md](./contracts/realtime.md)의 nginx `/ws/` 설정을 적용한다.
+- 배포/프록시 환경의 nginx `/ws/` 설정은 `backend/deploy/nginx.conf` (`feature/004-density-report`, `backend!14`)에 직접 반영되었고 `WebSocketConfig`가 `ONDONGNE_DOMAIN`을 자동 허용한다. `backend!14` 병합 후 `bash deploy/deploy.sh`를 실행하면 별도 수동 nginx 편집 없이 실시간 연결이 활성화된다 ([contracts/realtime.md](./contracts/realtime.md) 6절 참고).
 
 ## 2. 서버 자동 테스트 (`T-1`~`T-7`)
 
