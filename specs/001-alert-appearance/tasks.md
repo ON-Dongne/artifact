@@ -153,14 +153,14 @@ description: "001 경보 발령·조회, 착의 추출 작업 목록"
 
 ### 테스트 (T-2)
 
-- [ ] T046 [US3] T-2 자동 테스트를 `../backend/src/test/java/com/ondongne/alert/api/ReleasedAlertVisibilityTest.java`(T023 상속, MockMvc)에 쓴다. 진행 중 1건·해제 1건(실종자 행 있음/없음 두 경우)을 넣는다. 목록에 해제 건이 없는지, 해제 건과 없는 번호의 상세가 같은 `404 ALERT_NOT_FOUND` 본문인지, 해제 건 사진이 404인지, 세 응답 모두 `Cache-Control: no-store`인지 확인한다 (FR-019, T032, T040 다음)
+- [X] T046 [US3] T-2 자동 테스트를 `../backend/src/test/java/com/ondongne/alert/api/ReleasedAlertVisibilityTest.java`(T023 상속, MockMvc)에 쓴다. 진행 중 1건·해제 1건(실종자 행 있음/없음 두 경우)을 넣는다. 목록에 해제 건이 없는지, 해제 건과 없는 번호의 상세가 같은 `404 ALERT_NOT_FOUND` 본문인지, 해제 건 사진이 404인지, 세 응답 모두 `Cache-Control: no-store`인지 확인한다 (FR-019, T032, T040 다음)
 
 ### 화면
 
-- [ ] T047 [P] [US3] `../frontend/src/composables/useAlertFreshness.js`를 만든다. 경보 조회 요청마다 순번을 붙여 마지막으로 반영한 순번보다 오래된 응답을 버리고, 404를 받은 경보 번호를 모듈 단위 "종료 확인" 목록에 넣는다. 목록 응답에서 그 번호를 걸러 내는 함수를 준다 (research 2-3, FR-020)
-- [ ] T048 [US3] `../frontend/src/views/HomeView.vue`에 T047을 적용한다. 목록 응답은 순번 확인과 종료 확인 필터를 거쳐서만 그린다 (T037, T047 다음)
-- [ ] T049 [US3] `../frontend/src/views/AlertDetailView.vue`에 T047을 적용한다. 진입할 때마다 다시 요청하고, 응답 전에는 이전 경보 내용을 그리지 않는다(`keep-alive` 미사용). 404면 실종자 정보 없이 "종료되었거나 없는 경보입니다"만 보여 주고 번호를 종료 확인 목록에 넣는다 (spec US3 시나리오 2·3, T045, T047 다음)
-- [ ] T050 [P] [US3] `../frontend/vite.config.js`의 VitePWA 설정에 `workbox.navigateFallbackDenylist: [/^\/api/]`를 두고 `/api` 런타임 캐시를 두지 않는다 (research 2-3)
+- [X] T047 [P] [US3] `../frontend/src/composables/useAlertFreshness.js`를 만든다. 경보 조회 요청마다 순번을 붙여 마지막으로 반영한 순번보다 오래된 응답을 버리고, 404를 받은 경보 번호를 모듈 단위 "종료 확인" 목록에 넣는다. 목록 응답에서 그 번호를 걸러 내는 함수를 준다 (research 2-3, FR-020)
+- [X] T048 [US3] `../frontend/src/views/HomeView.vue`에 T047을 적용한다. 목록 응답은 순번 확인과 종료 확인 필터를 거쳐서만 그린다 (T037, T047 다음)
+- [X] T049 [US3] `../frontend/src/views/AlertDetailView.vue`에 T047을 적용한다. 진입할 때마다 다시 요청하고, 응답 전에는 이전 경보 내용을 그리지 않는다(`keep-alive` 미사용). 404면 실종자 정보 없이 "종료되었거나 없는 경보입니다"만 보여 주고 번호를 종료 확인 목록에 넣는다 (spec US3 시나리오 2·3, T045, T047 다음)
+- [X] T050 [P] [US3] `../frontend/vite.config.js`의 VitePWA 설정에 `workbox.navigateFallbackDenylist: [/^\/api/]`를 두고 `/api` 런타임 캐시를 두지 않는다 (research 2-3)
 
 **Checkpoint**: T-2가 통과하고 quickstart R4 1~5가 통과한다.
 
