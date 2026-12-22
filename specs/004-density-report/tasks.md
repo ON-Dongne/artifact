@@ -197,7 +197,7 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 - [X] T059 [P] [US5] Enforce minimum 44px touch target height (var(--tap)) across admin report feed and dashboard controls in ../frontend/src/components/admin/AdminReportFeed.vue and ../frontend/src/views/admin/AdminDashboardView.vue (FR-030)
 - [X] T060 [P] [US1] Improve Geohash-8 density cell visibility with 1px CANVAS_TOKENS outlines, default zoom level 3 on citizen views, and one-shot per-alert bounds auto-fit (clamped to level >= 3) plus 44px mini-map link height in ../frontend/src/components/search/DensityLayer.vue, ../frontend/src/views/StatusView.vue, and ../frontend/src/views/AlertDetailView.vue (FR-003, FR-004, FR-030)
-- [X] T061 [P] Move 4-stage density legend below the mini-map when `coordPrecision === 'REGION'` in `../frontend/src/views/AlertDetailView.vue` so the `ApproxAreaLayer` dashed circle is unobstructed (keep overlay legend for `EXACT`)
+- [X] T061 [P] [US1] Move 4-stage density legend below the mini-map when `coordPrecision === 'REGION'` in `../frontend/src/views/AlertDetailView.vue` so the `ApproxAreaLayer` dashed circle is unobstructed (keep overlay legend for `EXACT`) (FR-003, FR-030)
 
 ---
 
