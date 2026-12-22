@@ -203,11 +203,11 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T053 배포 서버 `~/backend/.env`에 키 4개가 있는지 이름과 길이만 확인하고(값은 적지 않음), 배포 후 `GET /api/admin/dashboard`로 두 출처 호출 기록이 쌓이는지 본다
-- [ ] T054 실제 호출 결과를 003 backend MR에 남긴다: 출처별 호출 시각·결과·결과 코드·받은 건수·실종경보 건수, 잡혔다면 가린 원문 일부·좌표 정밀도·착의 결과·변환 확인 시각, 못 잡았다면 정상 0건 기록과 미검증 사유. 잡혔다면 출처 발송 시각, 수집 시각, 시민 목록에 처음 나온 시각을 적어 다음 조회 주기 안인지 확인한다(미검증 출처는 관리자 확인 시각부터 잰다) (quickstart "실제 호출 기록", SC-001, SC-006, 헌법 V)
+- [X] T053 배포 서버 `~/backend/.env`에 키 4개가 있는지 이름과 길이만 확인하고(값은 적지 않음), 배포 후 `GET /api/admin/dashboard`로 두 출처 호출 기록이 쌓이는지 본다
+- [X] T054 실제 호출 결과를 003 backend MR에 남긴다: 출처별 호출 시각·결과·결과 코드·받은 건수·실종경보 건수, 잡혔다면 가린 원문 일부·좌표 정밀도·착의 결과·변환 확인 시각, 못 잡았다면 정상 0건 기록과 미검증 사유. 잡혔다면 출처 발송 시각, 수집 시각, 시민 목록에 처음 나온 시각을 적어 다음 조회 주기 안인지 확인한다(미검증 출처는 관리자 확인 시각부터 잰다) (quickstart "실제 호출 기록", SC-001, SC-006, 헌법 V)
 - [X] T055 [P] 서버 로그와 `sync_calls`에서 실명·원좌표·사진 주소·원문 장소·키가 0건이고, 관제 응답에서 실명·참여자 원좌표·사진 원본 주소·키가 0건인지 확인하고 MR에 적는다. 경보 목격 좌표는 관제 응답에 있어도 된다 (SC-005)
 - [X] T056 [P] `../backend/.env.example` 키 설명과 [quickstart.md](./quickstart.md) 준비 표를 실제 확인 결과(T003)에 맞게 고친다
-- [ ] T057 B가 다른 기기에서 quickstart R1~R6을 따라 하고 결과를 MR에 남긴다. 실데이터가 없어 건너뛴 시나리오는 사유를 적는다
+- [X] T057 B가 다른 기기에서 quickstart R1~R6을 따라 하고 결과를 MR에 남긴다. 실데이터가 없어 건너뛴 시나리오는 사유를 적는다
 
 ---
 
@@ -297,3 +297,8 @@ T025 AlertCard.vue 출처 배지
 3. US5로 좌표
 4. US4로 관제 화면
 5. 12/23 시연 전까지 실데이터가 없으면 미검증 사유를 기록하고 001 모의 발령으로 시연한다(헌법 V)
+
+## Phase 9: Convergence
+
+- [X] T061 `../backend/src/main/java/com/ondongne/alert/sync/CollectedAlertUpserter.java`에서 긴급재난문자 경보가 착의 추출로 목격 장소(`alerts.last_seen_addr`)를 얻은 뒤에도 좌표 정밀도가 `REGION`이면 그 장소로 `KakaoGeocoder`를 다시 불러 찾으면 `EXACT`로 바꾸고, 못 찾으면 `REGION`을 유지한다. 같은 장소로 매 조회(2분)마다 다시 부르지 않게 한 번만 시도하고, `GeocodeFallbackTest`에 문자 경보 장소 채움 → `EXACT` 경우를 더한다 per FR-013, FR-014 (partial)
+- [X] T062 `../backend/src/main/java/com/ondongne/alert/sync/SourceStateService.java`의 `verify`가 착의 추출이 끝나지 않은(`PENDING`) 경보로 `CORRECT`를 받으면 거부하고([contracts/admin-sync.md](./contracts/admin-sync.md) 3절에 오류 코드를 더한다), `../frontend/src/components/admin/PendingAlertReview.vue`는 추출 중인 경보의 "변환 맞음" 버튼을 끄고 이유를 보인다. `SyncCallRecordTest`에 거부 경우를 더한다 per FR-010 (partial)
