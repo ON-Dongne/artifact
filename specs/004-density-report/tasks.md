@@ -191,6 +191,15 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 
 ---
 
+## Phase 10: UI Polish (Partner Reproduction Feedback)
+
+**Purpose**: 상대 재현 피드백에서 확인된 관리자 화면 최소 터치 영역과 시민 지도 밀집도 셀 시인성 및 초기 줌/영역 맞춤을 보완한다.
+
+- [X] T059 [P] [US5] Enforce minimum 44px touch target height (var(--tap)) across admin report feed and dashboard controls in ../frontend/src/components/admin/AdminReportFeed.vue and ../frontend/src/views/admin/AdminDashboardView.vue (FR-030)
+- [X] T060 [P] [US1] Improve Geohash-8 density cell visibility with 1px CANVAS_TOKENS outlines, default zoom level 3 on citizen views, and one-shot per-alert bounds auto-fit (clamped to level >= 3) plus 44px mini-map link height in ../frontend/src/components/search/DensityLayer.vue, ../frontend/src/views/StatusView.vue, and ../frontend/src/views/AlertDetailView.vue (FR-003, FR-004, FR-030)
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -204,6 +213,7 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 - **Phase 7 (US7, P2)**: Phase 3 `DensityRefreshService`(`T014`) 완료 필요
 - **Phase 8 (Polish)**: 대상 User Story 완료 후 실행
 - **Phase 9 (Active Session Privacy Guard)**: Phase 3 (`T004`, `T014`, `T016`) 이후 적용 (`backend!14` 병행 구현)
+- **Phase 10 (UI Polish)**: Phase 3 (`T017`~`T021`) 및 Phase 6 (`T041`~`T046`) 이후 적용
 
 ### Parallel Opportunities
 
@@ -227,4 +237,5 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 6. `feature/004-us7`: `T047`~`T051` (`TEST` 전용 합성 참여자 + `C8` 3단계 측정)
 7. 마무리 검증: `T052`~`T054`
 8. 진행 중 수색 실시간 위치 추적 방지 보강(`backend!14`): `T055`~`T057`
-9. `003` 시민 공개/참여 경계(`isCitizenVisible`, `isJoinable`) 및 Flyway 버전 상향(`backend!14`, `frontend!14`, `frontend!17`): `T058` (총 58개 작업)
+9. `003` 시민 공개/참여 경계(`isCitizenVisible`, `isJoinable`) 및 Flyway 버전 상향(`backend!14`, `frontend!14`, `frontend!17`): `T058`
+10. 상대 재현 피드백 기반 UI 보완: T059, T060 (총 60개 작업)
