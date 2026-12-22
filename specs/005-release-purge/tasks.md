@@ -256,3 +256,4 @@ US1만으로는 화면에서 사라지기만 하고 원자료가 남는다. 헌�
 ## Phase 9: Convergence
 
 - [X] T048 재시도를 거쳐 완료된 해제도 해제 이력 API와 `ReleaseHistoryPanel.vue`에서 실패했던 도메인을 이름으로 보이게 한다. 지금은 단계가 성공하면 `ReleasePurgeStep`이 `last_error`를 비우고, 패널은 도메인별 "시도 n회"만 보여 준다. 확인 파기도 시도 1회로 세므로 횟수만으로는 어느 도메인이 실패했는지 알 수 없다. 도메인별 실패 횟수(또는 실패 여부)를 남겨 `contracts/admin-release.md` 3장과 `data-model.md`에 더하고, 금지 정보 없이 보여 준다. per US4/AC2, FR-018 (partial)
+- [ ] T049 [US4] `../frontend/src/components/admin/ReleaseHistoryPanel.vue`가 목록에 진행 중(`IN_PROGRESS`)이나 확인 중(`VERIFYING`)인 해제가 있을 때만 12초마다 해제 이력을 다시 조회하고, 모두 끝나면 멈추게 한다. 지금은 새로 고쳐야 "파기 확인 중"이 "해제 완료"로 바뀐다. 펼친 쪽은 유지하고, 조회에 실패하면 보던 목록을 그대로 둔다. `AdminDashboardView.vue`의 해제 결과 표시도 같은 상태로 맞춘다. 구현은 frontend!37이고, B가 재현한 뒤 체크한다 per US4, FR-018, FR-020 (partial)
