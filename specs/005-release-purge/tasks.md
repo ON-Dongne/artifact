@@ -141,16 +141,16 @@ description: "005 경보 공식 해제와 원자료 파기 작업 목록"
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T036 [P] [US4] `{test}/alert/release/ReleaseHistoryApiTest.java`: `GET /api/admin/releases`가 최근 순, `page`/`size`(최대 100), `purgeStatus` 필터를 지키고 비로그인 401, 시민 403([contracts/admin-release.md](./contracts/admin-release.md) 3장)
-- [ ] T037 [P] [US4] `{test}/alert/release/ReleaseAuditPrivacyTest.java`: T-8 해제 한 건을 끝까지 진행한 뒤 `alert_releases`, `release_purge_steps` 행, 이력 API 응답, 캡처한 로그 출력에 시드의 가린 이름, 원문 일부, 장소 문자열, 좌표 문자열, 사진 파일명이 0건이다
+- [X] T036 [P] [US4] `{test}/alert/release/ReleaseHistoryApiTest.java`: `GET /api/admin/releases`가 최근 순, `page`/`size`(최대 100), `purgeStatus` 필터를 지키고 비로그인 401, 시민 403([contracts/admin-release.md](./contracts/admin-release.md) 3장)
+- [X] T037 [P] [US4] `{test}/alert/release/ReleaseAuditPrivacyTest.java`: T-8 해제 한 건을 끝까지 진행한 뒤 `alert_releases`, `release_purge_steps` 행, 이력 API 응답, 캡처한 로그 출력에 시드의 가린 이름, 원문 일부, 장소 문자열, 좌표 문자열, 사진 파일명이 0건이다
 
 ### Implementation for User Story 4
 
-- [ ] T038 [US4] `{main}/alert/api/AdminReleaseController.java`에 `GET /api/admin/releases`와 `{main}/alert/api/dto/ReleaseHistoryResponse`를 더한다. `releasedBy`는 관리자 번호만 준다
-- [ ] T039 [US4] `{main}/alert/release/` 패키지의 로그 줄을 점검해 경보 번호, 해제 번호, 도메인, 건수, 상태, 예외 이름만 남기도록 고친다(research 8)
-- [ ] T040 [P] [US4] `../frontend/src/api/admin.js`에 `listReleases({ page, size, purgeStatus })`를 더한다
-- [ ] T041 [US4] `../frontend/src/components/admin/ReleaseHistoryPanel.vue`: 최근 해제 목록, TEST 표시, 근거, 파기 상태 문구(data-model.md 4장), 실패 도메인, 다시 시도 버튼(T033 함수), 더 보기. 360px, 44px(FR-020, FR-023)
-- [ ] T042 [US4] `../frontend/src/views/admin/AdminDashboardView.vue`에 `ReleaseHistoryPanel`을 끼우고, 해제나 다시 시도 뒤 패널을 다시 불러온다
+- [X] T038 [US4] `{main}/alert/api/AdminReleaseController.java`에 `GET /api/admin/releases`와 `{main}/alert/api/dto/ReleaseHistoryResponse`를 더한다. `releasedBy`는 관리자 번호만 준다
+- [X] T039 [US4] `{main}/alert/release/` 패키지의 로그 줄을 점검해 경보 번호, 해제 번호, 도메인, 건수, 상태, 예외 이름만 남기도록 고친다(research 8)
+- [X] T040 [P] [US4] `../frontend/src/api/admin.js`에 `listReleases({ page, size, purgeStatus })`를 더한다
+- [X] T041 [US4] `../frontend/src/components/admin/ReleaseHistoryPanel.vue`: 최근 해제 목록, TEST 표시, 근거, 파기 상태 문구(data-model.md 4장), 실패 도메인, 다시 시도 버튼(T033 함수), 더 보기. 360px, 44px(FR-020, FR-023)
+- [X] T042 [US4] `../frontend/src/views/admin/AdminDashboardView.vue`에 `ReleaseHistoryPanel`을 끼우고, 해제나 다시 시도 뒤 패널을 다시 불러온다
 
 **Checkpoint**: 관리자가 이력을 보고 다시 시도할 수 있고, 금지 정보가 없다
 
