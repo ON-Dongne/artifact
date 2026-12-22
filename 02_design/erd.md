@@ -14,13 +14,11 @@ erDiagram
 
     USERS {
         BIGINT user_id PK
-        VARCHAR kakao_id UK "카카오 회원번호"
+        VARCHAR provider "KAKAO, DEMO"
+        VARCHAR provider_user_id
         VARCHAR nickname
-        ENUM role "USER, ADMIN"
-        TINYINT alert_radius_km "1, 2, 3, 5"
-        DECIMAL home_lat "동 단위로 반올림"
-        DECIMAL home_lng "동 단위로 반올림"
-        DATETIME created_at
+        VARCHAR role "USER, ADMIN"
+        TIMESTAMPTZ created_at
     }
     PUSH_SUBSCRIPTIONS {
         BIGINT sub_id PK
@@ -87,17 +85,26 @@ erDiagram
     }
     SEARCH_SESSIONS {
         BIGINT session_id PK
-        BIGINT user_id FK
-        DATETIME started_at
-        DATETIME ended_at "NULL이면 수색 중"
-        INT distance_m
+        BIGINT alert_id "FK 없음 (alert.alerts)"
+        BIGINT user_id "FK 없음 (auth.users)"
+        VARCHAR status "ACTIVE, COMPLETED, PURGED"
+        TIMESTAMPTZ started_at
+        TIMESTAMPTZ ended_at "ACTIVE일 때만 NULL"
+        TIMESTAMPTZ purged_at "PURGED일 때만 NOT NULL"
+        INTEGER distance_m ">= 0"
+        INTEGER valid_point_count ">= 0"
     }
     TRACK_POINTS {
         BIGINT point_id PK
-        BIGINT session_id FK
-        DECIMAL lat
-        DECIMAL lng
-        DATETIME recorded_at
+        BIGINT session_id FK "ON DELETE CASCADE"
+        INTEGER client_seq "단말 순번 >= 1"
+        NUMERIC lat "NUMERIC(9,6)"
+        NUMERIC lng "NUMERIC(9,6)"
+        NUMERIC accuracy_m "NUMERIC(6,2) >= 0"
+        TIMESTAMPTZ recorded_at
+        VARCHAR filter_status "ACCEPTED, REJECTED_ACCURACY, REJECTED_SPEED"
+        INTEGER segment_no "ACCEPTED일 때만 >= 1"
+        TIMESTAMPTZ created_at
     }
     REPORTS {
         BIGINT report_id PK
@@ -115,7 +122,7 @@ erDiagram
 
 > alert 도메인의 ALERTS, MISSING_PERSONS, APPEARANCES, APP_META는 [001 data-model](../specs/001-alert-appearance/data-model.md)의 이름과 타입(PostgreSQL 16)을 따른다. 격자 시절의 ZONES와 SEARCH_SESSIONS.zone_id는 삭제했다.
 
-> 002 명세 후 확정 (B) — USERS, SEARCH_SESSIONS(경보와 잇는 방식 포함), TRACK_POINTS
+> 002 확정 (B) - USERS, SEARCH_SESSIONS, TRACK_POINTS 상세 제약은 [002 data-model](../specs/002-search-tracking/data-model.md) 참고 (도메인 간 FK 없음, F22 알림 반경 및 거주 좌표는 MVP 제외)
 
 > 004 명세 후 확정 (B) — REPORTS, 밀집도 집계 테이블
 
@@ -129,15 +136,15 @@ erDiagram
 
 | 테이블             | 설명                                     | 관련 요구사항       |
 | ------------------ | ---------------------------------------- | ------------------- |
-| USERS              | 회원, 알림 반경                          | MEM-01, MEM-02      |
+| USERS              | 회원 (KAKAO, DEMO 계정) 및 역할 (USER, ADMIN) | MEM-01 |
 | PUSH_SUBSCRIPTIONS | 기기별 웹푸시 구독 정보 (추가 기능)      | NTF-01              |
 | NOTIFICATIONS      | 알림 발송·열람 기록 (추가 기능)          | NTF-01, NTF-02      |
 | ALERTS             | 실종경보 (001 모의 TEST, 003 실제 수집)  | ALT-01~04           |
 | MISSING_PERSONS    | 실종자 정보 (경보 1건에 1명)             | ALT-02, MIS-01      |
 | APPEARANCES        | LLM이 추출하고 원문 대조를 거친 인상착의 | AI-01, AI-02, AI-03 |
 | APP_META           | 시드 경보 최초 생성 기록                 | ALT-03              |
-| SEARCH_SESSIONS    | 수색 참여 기록                           | SRC-04, MEM-04      |
-| TRACK_POINTS       | 수색 중 이동 경로                        | SRC-05, PRV-02      |
+| SEARCH_SESSIONS    | 수색 참여 세션 (식별 정보 미저장, 1인 1활성) | SRC-04, MEM-04 |
+| TRACK_POINTS       | 수색 중 이동 경로 지점 (중복 방지, 정합성 판정, 해제 시 전량 삭제) | SRC-05, PRV-02 |
 | REPORTS            | 목격 제보                                | RPT-01, ADM-02      |
 
 ## 설계 규칙

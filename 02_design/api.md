@@ -19,15 +19,18 @@
 
 | 도메인 | 메서드 | 경로                                        | 화면         | 요구사항       |
 | ------ | ------ | ------------------------------------------- | ------------ | -------------- |
-| Auth   | POST   | `/api/auth/kakao`                           | 시작         | MEM-01         |
-| Auth   | POST   | `/api/auth/refresh`                         | 공통         | MEM-01         |
+| Auth   | GET    | `/api/auth/config`                          | 공통         | MEM-01         |
+| Auth   | POST   | `/api/auth/kakao`                           | 공통         | MEM-01         |
+| Auth   | POST   | `/api/auth/demo`                            | 공통         | MEM-01         |
 | User   | GET    | `/api/users/me`                             | 공통         | MEM-01         |
-| User   | PATCH  | `/api/users/me`                             | 시작, 마이   | MEM-02, MEM-03 |
 | User   | GET    | `/api/users/me/searches`                    | 마이         | MEM-04         |
 | Alert  | GET    | `/api/alerts?lat&lng&radiusKm`              | 홈           | MIS-02         |
 | Alert  | GET    | `/api/alerts/{alertId}`                     | 상세, 관리자 | MIS-01         |
 | Alert  | GET    | `/api/alerts/{alertId}/photo`               | 홈, 상세     | MIS-01, MIS-02 |
-| Search | POST   | `/api/searches/{sessionId}/track`           | 수색 중      | PRV-02, SRC-05 |
+| Search | POST   | `/api/alerts/{alertId}/searches`            | 상세, 현황   | SRC-01         |
+| Search | GET    | `/api/searches/active`                      | 공통         | SRC-01         |
+| Search | GET    | `/api/searches/{sessionId}`                 | 수색 중      | SRC-01         |
+| Search | POST   | `/api/searches/{sessionId}/tracks`          | 수색 중      | PRV-02, SRC-05 |
 | Search | PATCH  | `/api/searches/{sessionId}/finish`          | 수색 중      | SRC-04         |
 | Search | WS     | `/ws` 구독 `/topic/alerts/{alertId}`        | 수색 중      | ALT-04         |
 | Report | POST   | `/api/alerts/{alertId}/reports` (multipart) | 제보         | RPT-01         |
@@ -40,7 +43,7 @@
 
 > 005에서 결정: 해제 경로 이름. 이 표는 `release`, 001 계약([admin-alerts.md](../specs/001-alert-appearance/contracts/admin-alerts.md))은 스토리보드 v2의 `PATCH /api/admin/alerts/{alertId}/resolve`를 적었다.
 
-> 002 명세 후 확정 (B) — Auth, User, Search(수색 시작 API 포함), WS 해제 통지(004에서 확정)
+> 002 확정 (B) - Auth, User, Search 세부 계약은 [002 contracts](../specs/002-search-tracking/contracts/) 참고 (WS 해제 통지는 004에서 확정)
 
 > 004 명세 후 확정 (B) — Report, `/api/admin/reports`
 
@@ -61,14 +64,19 @@
 
 | API                                | 요점                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /auth/kakao`                 | 본문 `{ code, redirectUri }` → `{ accessToken, refreshToken, isNewUser, user }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `PATCH /users/me`                  | 보낸 필드만 바꾼다. `{ alertRadiusKm, homeLat, homeLng }`. 좌표는 동 단위로 반올림해 저장                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `GET /users/me`                    | `dongName`은 서버가 home 좌표로 구한다                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `GET /auth/config`                 | 로그인 설정 조회(비로그인 허용) → `{ kakaoEnabled, kakaoClientId, demoLoginEnabled }` |
+| `POST /auth/kakao`                 | 본문 `{ code, redirectUri }` → `{ accessToken, expiresIn, user: { userId, nickname, role } }`. 실패 시 `401 KAKAO_AUTH_FAILED` |
+| `POST /auth/demo`                  | `ondongne.auth.demo-enabled=true`일 때만 동작(`false`면 `403 DEMO_LOGIN_DISABLED`). 본문 `{ role: "USER" \| "ADMIN", slot: 1 \| 2 }` → `POST /auth/kakao`와 동일 응답 |
+| `GET /users/me`                    | 내 로그인 정보 복원 → `{ userId, nickname, role }` (F22 알림 반경 및 거주 좌표는 MVP 제외) |
+| `GET /users/me/searches`           | `Cache-Control: no-store`. `{ totalCompletedCount, totalDistanceM, items: [{ sessionId, displayStatus, alertId, startedAt, endedAt, durationSeconds, distanceM }] }`. `displayStatus`는 `ACTIVE`, `COMPLETED`, `PURGED`이며 `PURGED`면 `alertId`는 항상 `null` |
 | `GET /alerts`                      | 진행 중 경보만. 위치가 있으면 `radiusKm`(1·2·3·5, 없으면 2) 안의 경보를 `distanceKm` 오름차순, 없으면 전체를 `issuedAt` 내림차순으로 주고 `distanceKm`는 `null`. 항목은 `alertId, source, isTest, status, regionName, lastSeenAddr, lastSeenLat, lastSeenLng, issuedAt, distanceKm, missingPerson { nameMasked, gender, age, photoUrl }, appearanceTags, extractStatus`. `missingPerson.photoUrl`은 사진이 없으면 `null`, `appearanceTags`는 미상이 아닌 상의·하의·신발·특징 최대 4개(추출 중·실패면 `[]`). `lat`·`lng` 중 하나만 있거나 `radiusKm`가 1·2·3·5가 아니면 400 INVALID_INPUT. `searcherCount`는 001 응답에 없다 |
 | `GET /alerts/{id}`                 | 진행 중일 때만 200. `sourceLabel`, `rawMessage`, `missingPerson`(MISSING_PERSONS, `missingAt` 포함), `appearance { extractStatus, heightCm, bodyType { text, level }, top·bottom·shoes { text, colorKey }, features }`. `null`은 미상이고, 추출 중·실패면 `appearance`의 나머지 필드가 `null`. 없는 경보와 해제된 경보는 같은 본문의 `404 ALERT_NOT_FOUND`                                                                                                                                                                                                                                                                  |
 | `GET /alerts/{id}/photo`           | 진행 중 경보의 사진 본문(원본 형식). 사진이 없거나 경보가 해제·부재면 `404 ALERT_NOT_FOUND`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `POST /searches/{id}/track`        | `{ points: [{ lat, lng, recordedAt }] }` → 204. 수색 중에만 30초마다                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `PATCH /searches/{id}/finish`      | `{ sessionId, endedAt, durationMinutes, distanceM }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `POST /alerts/{id}/searches`       | 본문 없음. 진행 중 경보가 아니면 `404 ALERT_NOT_FOUND`, 다른 경보 수색 중이면 `409 ALREADY_SEARCHING`, 같은 경보 `ACTIVE` 복구면 `200`(`resumed: true`), 신규 시작이면 `201`(`resumed: false`) |
+| `GET /searches/active`             | 내 진행 중 수색 세션 복구. 없으면 `204 No Content`, 있으면 `200`(유효 구간 `segments`, `lastClientSeq` 포함) |
+| `GET /searches/{id}`               | 본인 `ACTIVE` 세션 상세 복구. 타인 `403 FORBIDDEN`, 해제/파기 `409 ALERT_RELEASED`, 종료 `409 SESSION_ENDED` |
+| `POST /searches/{id}/tracks`       | `{ points: [{ clientSeq, lat, lng, accuracyM, recordedAt }] }` (1~100개) → `200` `{ sessionId, status, distanceM, validPointCount, lastClientSeq, batch, segments }`. `Cache-Control: no-store` |
+| `PATCH /searches/{id}/finish`      | `{ points: [] }` (선택, 최대 100개) → `200` `{ sessionId, alertId, status: "COMPLETED", startedAt, endedAt, durationSeconds, distanceM, validPointCount }`. 원좌표 미포함, 기존 `clientSeq` 재시도 멱등 |
 | `POST /alerts/{id}/reports`        | multipart: `data`(JSON `{ lat, lng, seenAt, description }`), `photo`(선택, 10MB 이하) → 201 `{ reportId, status }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `POST /push/subscriptions`         | `PushSubscription.toJSON()` 그대로 → 201 `{ subId }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | WS `/topic/alerts/{id}`            | `{ type: "ALERT_RELEASED", alertId, releasedAt }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -78,6 +86,6 @@
 
 > 004 명세 후 확정 (B) — `searcherCount`를 경보 응답에 다시 넣을지, 제보 요청 세부
 
-> 002 명세 후 확정 (B) — track 전송 주기와 묶음, finish 응답, WS 해제 통지(004에서 확정)
+> 002 확정 (B) - track 묶음 전송, finish 원자적 종료, 마이 조회는 [002 searches.md](../specs/002-search-tracking/contracts/searches.md) 참고 (WS 해제 통지는 004에서 확정)
 
 > 005 명세 후 확정 (A) — release 처리 범위(헌법 III의 집계 파기 포함)
