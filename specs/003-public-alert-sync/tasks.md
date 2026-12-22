@@ -306,3 +306,7 @@ T025 AlertCard.vue 출처 배지
 ## Phase 10: Convergence
 
 - [X] T063 `../backend/src/test/java/com/ondongne/alert/sync/SyncCallRecordTest.java`의 `threeCallsThreeRowsWithoutPersonalData`가 금지 값(`"37."`, `"126."` 등)을 찾을 때 호출 기록의 시각 열(`started_at`, `finished_at`)을 빼고 검사하게 고친다. 지금은 실행 시각의 초가 37이면 시각 값의 `37.`에 걸려 좌표가 없어도 실패한다. 시각 열을 뺀 대신 두 열이 시각 형식인지는 따로 확인한다 per FR-009, T027 (partial)
+
+## Phase 11: Convergence
+
+- [X] T064 하루 호출 한도 초과를 `RATE_LIMITED`로 따로 기록한다. 긴급재난문자 게이트웨이의 XML 오류(`returnReasonCode` `22`, HTTP 상태와 무관), 안전Dream `result` `80`, HTTP `429`를 `../backend/src/main/java/com/ondongne/alert/sync/`의 수집기·`SyncCallRecorder`에서 나누고, 새 마이그레이션으로 `data-model.md`의 `sync_calls.result`·`source_states.last_result` 허용 값에 더한다. 연속 실패에는 더하되 `SOURCE_DOWN`으로 올리지 않는다. 관제 `../frontend/src/components/admin/SyncStatusPanel.vue`에 "호출 한도 초과"로 보인다. 자동 테스트로 게이트웨이 `22`(HTTP 200과 오류 상태), 안전Dream `80`, 3회 연속이어도 `SOURCE_DOWN`이 아닌 것을 확인한다 per FR-008, FR-022, contracts/public-sources.md 4절 (missing)

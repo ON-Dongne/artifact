@@ -25,6 +25,7 @@
 ```
 
 - `health`: 연속 실패 0이면 `OK`, 1~2 `WARN`, 3 이상 또는 키 없음 `FAIL`.
+- `lastResult`: [public-sources.md](public-sources.md) 4절의 값. `RATE_LIMITED`는 하루 호출 한도 초과다.
 - 수색 인원·미처리 제보 수는 004의 `GET /api/admin/metrics`에서 화면이 따로 받는다(FR-025).
 
 ## 2. `GET /api/admin/alerts` — 관제용 경보 목록

@@ -68,7 +68,7 @@
 | `call_id` | `BIGINT` PK | |
 | `source` | `VARCHAR(20) NOT NULL` | |
 | `started_at`, `finished_at` | `TIMESTAMPTZ` | |
-| `result` | `VARCHAR(20) NOT NULL` | `OK`, `OK_EMPTY`, `HTTP_ERROR`, `TIMEOUT`, `PARSE_ERROR`, `SKIPPED_NO_KEY` |
+| `result` | `VARCHAR(20) NOT NULL` | `OK`, `OK_EMPTY`, `HTTP_ERROR`, `TIMEOUT`, `PARSE_ERROR`, `RATE_LIMITED`, `SKIPPED_NO_KEY`. `source_states.last_result`도 같은 값 |
 | `source_code` | `VARCHAR(20)` | 출처가 준 결과 코드 또는 HTTP 상태 |
 | `received_count` | `INT NOT NULL DEFAULT 0` | 받은 전체 건수 |
 | `matched_count` | `INT NOT NULL DEFAULT 0` | 실종경보로 가려낸 건수 |
