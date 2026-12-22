@@ -15,8 +15,9 @@
 | 409 | `ALERT_RELEASED` | 대상 경보가 이미 해제되었거나 세션이 `PURGED` 상태인 경우 (FR-012, FR-021, T-4) |
 | 403 | `FORBIDDEN` | 다른 사용자의 수색 세션을 조회·기록·종료하려는 경우 (FR-011, T-1) |
 
-- **잠금 순서와 지연 자가 정리 규칙 (데드락 방지)**:
-  - `SearchSessionService`는 `SELECT ... FOR UPDATE`를 **획득하기 전에** 먼저 `AlertQueryService.isActive(alertId)`를 확인한다. 비활성이면 행 잠금 없이 별도 트랜잭션(`REQUIRES_NEW`)으로 `SearchPurgeService.purgeByAlertId(alertId)`를 실행해 `track_points`를 지우고 `PURGED`로 닫은 뒤 오류(`404 ALERT_NOT_FOUND` 또는 `409 ALERT_RELEASED`)를 반환한다.
+- **잠금 순서와 지연 자가 정리 규칙 (데드락 방지 및 헌법 V 정합)**:
+  - `SearchSessionService`는 `SELECT ... FOR UPDATE`를 **획득하기 전에** 먼저 `AlertQueryService.isActive(alertId)`를 확인해 비활성 경보의 신규 시작/복구/위치 저장/종료를 즉시 차단(`404 ALERT_NOT_FOUND` 또는 `409 ALERT_RELEASED`)한다.
+  - 단, 영구 자가 파기(`REQUIRES_NEW` 트랜잭션의 `SearchPurgeService.purgeByAlertId(alertId)`)는 **`AlertQueryService.isReleased(alertId)`가 `true`(공식 해제 확정)일 때만** 실행한다. 향후 `003`의 조회 실패, 목록 미검출, 표시 기한 만료 상태가 추가되더라도 공식 해제 전에는 시민 기록을 영구 삭제하지 않기 위해서다(헌법 V).
   - 경보가 활성이면 `search_sessions` 행을 `SELECT ... FOR UPDATE`로 잠근 뒤 **잠금 직후** `session.status`와 `AlertQueryService.isActive(alertId)`를 재확인한다(동시 파기·종료와의 경합 차단).
 
 ---
