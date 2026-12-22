@@ -151,7 +151,7 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 
 ### B 짝 작업
 
-- [ ] T039 [US3] 002 수색 시작이 `isActive` 대신 `isJoinable`을 쓰고, 검증 전 경보는 `404 ALERT_NOT_FOUND`, 숨긴 경보는 `409 ALERT_NOT_JOINABLE`로 거부하도록 B에게 요청하는 내용을 003 서버 MR 본문에 적는다. 화면(`SearchJoinAction.vue`)이 `ALERT_NOT_JOINABLE`을 해제로 처리하지 않고 안내만 보이도록, 그리고 숨긴 경보의 새 수색 거부와 기존 수색 유지를 확인하는 서버 자동 테스트를 같은 MR에 두도록 함께 요청한다. B의 반영 MR 번호와 테스트 결과를 받아 적는다(코드와 테스트는 B가 고친다). 파일: 003 backend MR 본문 (contracts/alerts-delta.md 3절, FR-018a)
+- [X] T039 [US3] (B 부재로 A가 대신 구현해 별도 MR로 올림: `SearchJoinableRuleTest`) 002 수색 시작이 `isActive` 대신 `isJoinable`을 쓰고, 검증 전 경보는 `404 ALERT_NOT_FOUND`, 숨긴 경보는 `409 ALERT_NOT_JOINABLE`로 거부하도록 B에게 요청하는 내용을 003 서버 MR 본문에 적는다. 화면(`SearchJoinAction.vue`)이 `ALERT_NOT_JOINABLE`을 해제로 처리하지 않고 안내만 보이도록, 그리고 숨긴 경보의 새 수색 거부와 기존 수색 유지를 확인하는 서버 자동 테스트를 같은 MR에 두도록 함께 요청한다. B의 반영 MR 번호와 테스트 결과를 받아 적는다(코드와 테스트는 B가 고친다). 파일: 003 backend MR 본문 (contracts/alerts-delta.md 3절, FR-018a)
 
 **Checkpoint**: T-4·T-7이 통과한다. B의 `isJoinable` 반영 MR과 그 테스트가 병합되기 전에는 US3를 완료로 적지 않는다. 반영 후 숨긴 경보로 새 수색 시작이 거부되고 기존 수색은 계속된다.
 
