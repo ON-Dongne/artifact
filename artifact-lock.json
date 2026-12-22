@@ -2,12 +2,12 @@
   "lock_schema": 1,
   "versions": {
     "speckit": "1.5.1",
-    "constitution": "1.1.0",
+    "constitution": "1.2.0",
     "brand": "1.0.0"
   },
   "documents": {
     ".specify/memory/constitution.md": {
-      "sha256": "6c0f048315f28b38dfa71e4ec46745cea461e16a06bc1baa2b08f2b44a5e880d",
+      "sha256": "37345e4b19073a47210908e3070618d50b7f843c6ef20be89ca2a0b27c7aff97",
       "reason": "승인된 프로젝트 헌법 (4차 회의 합의, 버전 변경은 양쪽 합의 필요)"
     },
     ".specify/integration.json": {
