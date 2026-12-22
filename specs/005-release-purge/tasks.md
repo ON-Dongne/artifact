@@ -172,10 +172,10 @@ description: "005 경보 공식 해제와 원자료 파기 작업 목록"
 
 **Purpose**: 전체 확인과 상대 검증
 
-- [ ] T044 `../backend`에서 `./gradlew test` 전체, `../frontend`에서 `npm run lint`와 `npm run build`를 돌려 모두 통과하는지 확인한다
+- [X] T044 `../backend`에서 `./gradlew test` 전체, `../frontend`에서 `npm run lint`와 `npm run build`를 돌려 모두 통과하는지 확인한다
 - [ ] T045 [P] 360px 모바일에서 해제 버튼, 확인 단계, 결과 표시, 이력 패널이 가로 스크롤과 겹침 없이 쓰이는지 확인하고 화면 캡처를 MR에 남긴다(FR-023, SC-008)
 - [ ] T046 B가 다른 기기에서 quickstart 재현 1~6을 진행하고 결과를 MR 댓글로 남긴다(헌법 IV). 검토 전에는 이 작업을 체크하지 않는다
-- [ ] T047 artifact에서 `python tools/check_lock.py`를 돌리고, 끝난 작업만 이 파일에 체크한다
+- [X] T047 artifact에서 `python tools/check_lock.py`를 돌리고, 끝난 작업만 이 파일에 체크한다
 
 ---
 
