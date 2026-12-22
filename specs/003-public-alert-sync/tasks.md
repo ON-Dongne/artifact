@@ -103,7 +103,7 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 
 ### B 짝 작업
 
-- [ ] T059 [US1] 004 시민 쪽 입구 세 곳(`ReportService` 제보 등록, `DensityQueryService` 공개 밀집도, `PublicAlertWebSocketHandler` 공개 실시간 연결)이 `isActive` 대신 `isCitizenVisible`을 쓰고, 검증 전 경보에 없는 경보 번호와 같은 응답을 주도록 B에게 요청하는 내용을 003 서버 MR 본문에 적는다. 같은 MR에 거부를 확인하는 서버 자동 테스트를 두도록 요청하고, B의 반영 MR 번호와 테스트 결과를 받아 적는다(코드와 테스트는 B가 고친다). `isReleased` 자가 파기 경로는 그대로 둔다. 파일: 003 backend MR 본문 (contracts/alerts-delta.md 3절, FR-005a, FR-018a)
+- [X] T059 [US1] (B 반영: backend!14 `ReportService`·`DensityQueryService`·`PublicAlertWebSocketHandler`가 `isCitizenVisible`을 쓰고, `CitizenAlertBoundaryIntegrationTest`로 검증 전 경보가 없는 경보와 같은 응답·close 4404임을 확인. 테스트 102건 통과) 004 시민 쪽 입구 세 곳(`ReportService` 제보 등록, `DensityQueryService` 공개 밀집도, `PublicAlertWebSocketHandler` 공개 실시간 연결)이 `isActive` 대신 `isCitizenVisible`을 쓰고, 검증 전 경보에 없는 경보 번호와 같은 응답을 주도록 B에게 요청하는 내용을 003 서버 MR 본문에 적는다. 같은 MR에 거부를 확인하는 서버 자동 테스트를 두도록 요청하고, B의 반영 MR 번호와 테스트 결과를 받아 적는다(코드와 테스트는 B가 고친다). `isReleased` 자가 파기 경로는 그대로 둔다. 파일: 003 backend MR 본문 (contracts/alerts-delta.md 3절, FR-005a, FR-018a)
 
 **Checkpoint**: T-6이 통과한다. 검증된 출처로 고정 응답을 돌리면 휴대폰 홈과 상세에 출처 배지가 보인다. B의 `isCitizenVisible` 반영 MR(T059)이 병합되기 전에는 FR-005a를 완료로 적지 않는다. 반영 후 검증 전 경보 번호로 제보, 공개 밀집도, 공개 실시간 연결을 시도하면 없는 경보와 같은 응답을 받는다.
 
