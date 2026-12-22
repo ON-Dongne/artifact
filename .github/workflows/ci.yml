@@ -1,0 +1,46 @@
+name: Artifact Lock & Spec CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-lock-and-specs:
+    name: Lock Integrity & Spec Structure
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify consensus lock (constitution, brand assets, skills)
+        run: python tools/check_lock.py
+
+      - name: Verify active Spec-Kit directories (001 ~ 005)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+
+          specs_root = Path("specs")
+          spec_dirs = sorted(p for p in specs_root.iterdir() if p.is_dir())
+          if not spec_dirs:
+              print("[FAIL] No feature directories under specs/", file=sys.stderr)
+              sys.exit(1)
+
+          required = ("spec.md", "plan.md", "tasks.md")
+          for d in spec_dirs:
+              for fname in required:
+                  if not (d / fname).is_file():
+                      print(f"[FAIL] Missing {d}/{fname}", file=sys.stderr)
+                      sys.exit(1)
+              print(f"[OK] {d.name}: {', '.join(required)} verified")
+          PY
