@@ -18,11 +18,11 @@
 
 ## 저장소 역할
 
-이 저장소는 **ON동네**의 **프로젝트 헌법(`v1.2.0`)**, **Spec-Kit 기반 기능 명세(`specs/001` ~ `specs/005`)**, **도메인 및 실시간 API 계약(`contracts/`)**, 그리고 브랜드 및 합의 기준 무결성 잠금 도구([`tools/check_lock.py`](./tools/check_lock.py))를 관리하는 단일 진실 공급원(SSOT)입니다.
+이 저장소는 **ON동네**의 **프로젝트 헌법(`v1.2.0`)**, **Spec-Kit 기반 기능 명세(`specs/001` ~ `specs/006`)**, **도메인 및 실시간 API 계약(`contracts/`)**, 그리고 브랜드 및 합의 기준 무결성 잠금 도구([`tools/check_lock.py`](./tools/check_lock.py))를 관리하는 단일 진실 공급원(SSOT)입니다.
 
 | 연관 저장소 | 설명 |
 | :--- | :--- |
-| [**ON-Dongne/artifact**](https://github.com/ON-Dongne/artifact) | 프로젝트 헌법, Spec-Kit 기능 명세(`001`~`005`), API 계약, 아키텍처 및 브랜드 기준 (현재 저장소) |
+| [**ON-Dongne/artifact**](https://github.com/ON-Dongne/artifact) | 프로젝트 헌법, Spec-Kit 기능 명세(`001`~`006`), API 계약, 아키텍처 및 브랜드 기준 (현재 저장소) |
 | [**ON-Dongne/backend**](https://github.com/ON-Dongne/backend) | Spring Boot 4.2 / Java 17 / PostgreSQL 16 / Flyway / WebSocket / Testcontainers 서버 |
 | [**ON-Dongne/frontend**](https://github.com/ON-Dongne/frontend) | Vue 3 / Vite 8 / PWA / Three.js / Kakao Maps 모바일 수색 앱 및 관리자 관제 웹 |
 
@@ -39,6 +39,7 @@
 | **003** | [`specs/003-public-alert-sync`](./specs/003-public-alert-sync) | 장민주 (`@6luv`) | 행안부 긴급재난문자와 경찰청 안전Dream 실종경보 주기 수집, 좌표 변환(`EXACT`/`REGION`/`NONE`), 사건 연결 및 관제 화면 |
 | **004** | [`specs/004-density-report`](./specs/004-density-report) | 추창우 (`@CHOOSLA`) | 역추적 방지(이탈 후 5분 지연 + 최근 3셀 제외) Geohash-8 4단계 발길 밀집도, 실시간 WebSocket, 목격 제보 및 112 안전 안내 |
 | **005** | [`specs/005-release-purge`](./specs/005-release-purge) | 장민주 (`@6luv`) | 경보 공식 해제 시 조회/쓰기 즉시 차단, 4개 도메인(경보/수색/밀집도/제보) 독립 파기, 실패 재시도와 확인 파기 및 비식별 감사 이력 |
+| **006** | [`specs/006-glb-mannequin`](./specs/006-glb-mannequin) | 장민주 (`@6luv`) | 상세 3D 착의 모델을 연령별(유아/어린이/청소년/성인/고령자) 마네킹과 의상 파츠 조립, 제자리걸음으로 개선, 모형을 받지 못하면 도형 인형으로 대체 |
 
 ---
 
@@ -65,7 +66,8 @@ artifact/
 │   ├── 002-search-tracking/
 │   ├── 003-public-alert-sync/
 │   ├── 004-density-report/
-│   └── 005-release-purge/
+│   ├── 005-release-purge/
+│   └── 006-glb-mannequin/
 ├── 01_plan/                   # 기능 분담(feature-split.md), 공공 API 검증 기록 등
 ├── 02_design/                 # 브랜드 및 마스코트 기준(brand-mascot.md), 초기 설계 문서
 ├── 03_schedule/               # 일정 및 사후 재현 점검표
@@ -76,4 +78,4 @@ artifact/
 └── SDD.md                     # 2인 3저장소 Spec-Kit 협업 절차
 ```
 
-> 참고: `01_plan/requirements.md`, `01_plan/usecase.md`, `02_design/api.md`, `02_design/erd.md`, `03_schedule/wbs.md`에는 초기 기획 단계의 격자 배정 초안이 일부 포함되어 있으며, 실제 구현과 검증의 최종 기준은 항상 **`specs/001` ~ `specs/005`의 명세 및 `contracts/`** 입니다.
+> 참고: `01_plan/requirements.md`, `01_plan/usecase.md`, `02_design/api.md`, `02_design/erd.md`, `03_schedule/wbs.md`에는 초기 기획 단계의 격자 배정 초안이 일부 포함되어 있으며, 실제 구현과 검증의 최종 기준은 항상 **`specs/001` ~ `specs/006`의 명세 및 `contracts/`** 입니다.
