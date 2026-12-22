@@ -192,10 +192,10 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 
 **Independent Test**: 찾을 수 있는 장소와 찾을 수 없는 장소의 고정 응답을 수집하면 앞은 `EXACT`, 뒤는 `REGION`과 "대략 위치"로 나온다.
 
-- [ ] T049 [P] [US5] `../backend/src/main/java/com/ondongne/alert/sync/infra/KakaoGeocoder.java`: 주소 검색(연결 3초·응답 5초), 장소 → 실패 시 발송 지역 → 둘 다 없으면 `NONE`. 호출 실패는 `NONE`으로 두고 다음 수집에서 다시 검색한다. 검색어와 좌표를 로그에 남기지 않는다 ([contracts/public-sources.md](./contracts/public-sources.md) 3절, research 2-2)
-- [ ] T050 [US5] `../backend/src/main/java/com/ondongne/alert/sync/CollectedAlertUpserter.java`에서 새 경보와 `NONE`인 기존 경보에 T049를 불러 data-model.md `alerts.last_seen_lat`, `alerts.last_seen_lng`, `alerts.coord_precision`을 채운다 (FR-013~015)
-- [ ] T051 [P] [US5] `../backend/src/test/java/com/ondongne/alert/sync/GeocodeFallbackTest.java`: 고정 카카오 응답으로 `EXACT`·`REGION`·`NONE` 세 경우와 `NONE` 경보가 반경 조회에서 빠지는지 확인한다
-- [ ] T052 [P] [US5] `../frontend/src/components/alert/AlertCard.vue`, `../frontend/src/views/AlertDetailView.vue`에 `REGION`은 "대략 위치", `NONE`은 "위치 정보 없음"을 보이고, 상세 지도는 `REGION`이면 점선 원, `NONE`이면 지도 대신 안내를 보인다
+- [X] T049 [P] [US5] `../backend/src/main/java/com/ondongne/alert/sync/infra/KakaoGeocoder.java`: 주소 검색(연결 3초·응답 5초), 장소 → 실패 시 발송 지역 → 둘 다 없으면 `NONE`. 호출 실패는 `NONE`으로 두고 다음 수집에서 다시 검색한다. 검색어와 좌표를 로그에 남기지 않는다 ([contracts/public-sources.md](./contracts/public-sources.md) 3절, research 2-2)
+- [X] T050 [US5] `../backend/src/main/java/com/ondongne/alert/sync/CollectedAlertUpserter.java`에서 새 경보와 `NONE`인 기존 경보에 T049를 불러 data-model.md `alerts.last_seen_lat`, `alerts.last_seen_lng`, `alerts.coord_precision`을 채운다 (FR-013~015)
+- [X] T051 [P] [US5] `../backend/src/test/java/com/ondongne/alert/sync/GeocodeFallbackTest.java`: 고정 카카오 응답으로 `EXACT`·`REGION`·`NONE` 세 경우와 `NONE` 경보가 반경 조회에서 빠지는지 확인한다
+- [X] T052 [P] [US5] `../frontend/src/components/alert/AlertCard.vue`, `../frontend/src/views/AlertDetailView.vue`에 `REGION`은 "대략 위치", `NONE`은 "위치 정보 없음"을 보이고, 상세 지도는 `REGION`이면 점선 원, `NONE`이면 지도 대신 안내를 보인다
 
 **Checkpoint**: 좌표 테스트가 통과하고 quickstart R3이 통과한다.
 
