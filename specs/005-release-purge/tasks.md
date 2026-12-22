@@ -162,7 +162,7 @@ description: "005 경보 공식 해제와 원자료 파기 작업 목록"
 
 **Independent Test**: quickstart 재현 5를 3회 연속 반복한다(SC-009)
 
-- [ ] T043 [US5] quickstart 재현 5를 3회 반복해 매번 "해제 완료" 뒤 시드 다시 만들기가 새 경보 번호를 만들고, 이전 경보의 수색, 밀집도, 제보가 새 경보에 0건 보이는지 확인하고 결과(경보 번호, 건수만)를 MR에 적는다([quickstart.md](./quickstart.md))
+- [X] T043 [US5] quickstart 재현 5를 3회 반복해 매번 "해제 완료" 뒤 시드 다시 만들기가 새 경보 번호를 만들고, 이전 경보의 수색, 밀집도, 제보가 새 경보에 0건 보이는지 확인하고 결과(경보 번호, 건수만)를 MR에 적는다([quickstart.md](./quickstart.md))
 
 **Checkpoint**: 리허설을 반복할 수 있다
 
