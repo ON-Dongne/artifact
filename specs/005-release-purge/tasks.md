@@ -69,19 +69,19 @@ description: "005 경보 공식 해제와 원자료 파기 작업 목록"
 
 > **NOTE: 먼저 작성하고 실패하는 것을 확인한 뒤 구현한다**
 
-- [ ] T012 [P] [US1] `{test}/alert/release/AdminReleaseApiTest.java`: T-7 해제 API에 비로그인 401, 시민 403, 잘못된 `reason` 400, 없는 경보 404([contracts/admin-release.md](./contracts/admin-release.md) 1장)
-- [ ] T013 [P] [US1] `{test}/alert/release/ReleaseBlocksReadsTest.java`: T-1 해제 응답 직후 공개 목록에서 빠지고 상세, 사진, 공개 밀집도가 404, 관리자 제보 피드가 비어 있다(domain-calls.md 2장)
-- [ ] T014 [P] [US1] `{test}/alert/release/IncidentReleaseTest.java`: T-5 같은 사건으로 묶인 두 경보 중 하나를 해제하면 둘 다 `RELEASED`, 해제 기록 두 건이 같은 `release_group_id`(data-model.md `alert_releases.release_group_id`)를 갖고, 묶이지 않은 경보는 하나만 해제된다
+- [X] T012 [P] [US1] `{test}/alert/release/AdminReleaseApiTest.java`: T-7 해제 API에 비로그인 401, 시민 403, 잘못된 `reason` 400, 없는 경보 404([contracts/admin-release.md](./contracts/admin-release.md) 1장)
+- [X] T013 [P] [US1] `{test}/alert/release/ReleaseBlocksReadsTest.java`: T-1 해제 응답 직후 공개 목록에서 빠지고 상세, 사진, 공개 밀집도가 404, 관리자 제보 피드가 비어 있다(domain-calls.md 2장)
+- [X] T014 [P] [US1] `{test}/alert/release/IncidentReleaseTest.java`: T-5 같은 사건으로 묶인 두 경보 중 하나를 해제하면 둘 다 `RELEASED`, 해제 기록 두 건이 같은 `release_group_id`(data-model.md `alert_releases.release_group_id`)를 갖고, 묶이지 않은 경보는 하나만 해제된다
 
 ### Implementation for User Story 1
 
-- [ ] T015 [US1] `{main}/alert/release/AlertReleaseService.java`: 대상 경보와 같은 `incident_id`의 `ACTIVE` 경보를 잠그고 모두 `release(now)`, 경보마다 해제 기록과 단계 4개(`PENDING`)를 한 트랜잭션에서 만든다. 이미 `RELEASED`면 아무것도 만들지 않고 기존 묶음을 돌려준다(research 1, FR-006). 기록 값은 data-model.md `alert_releases.alert_id`, `alert_releases.release_group_id`, `alert_releases.released_by`, `alert_releases.reason`, `alert_releases.source`, `alert_releases.is_test`, `alert_releases.released_at`, `alert_releases.verify_after`, `alert_releases.purge_status`(`IN_PROGRESS`)를 따른다
-- [ ] T016 [US1] `{main}/alert/release/ReleasePurgeRunner.java`의 첫 시도 흐름을 만든다. 해제 커밋 뒤 등록된 단계 실행기를 차례로 부르고, 끝나면 성공 여부와 상관없이 경보마다 `AlertRealtimePublisher.publishAlertReleased`를 한 번 부른다. 통지 예외는 잡아 `alertId`와 예외 이름만 로그에 남긴다(research 3, FR-014)
-- [ ] T017 [US1] `{main}/alert/api/AdminReleaseController.java`와 `{main}/alert/api/dto/`의 `ReleaseRequest`, `ReleaseGroupResponse`, `ReleaseItemResponse`, `PurgeStepResponse`로 `POST /api/admin/alerts/{alertId}/release`를 만든다. 서비스 해제 → Runner 첫 시도 → 응답 순서([contracts/admin-release.md](./contracts/admin-release.md) 1장)
-- [ ] T018 [P] [US1] `../frontend/src/api/admin.js`의 기존 `releaseAlert(alertId)`(001 화면 때 만든 목, `PATCH`, 호출처 없음)를 `releaseAlert(alertId, reason)`로 바꿔 `POST /api/admin/alerts/{alertId}/release`를 부르게 하고, 목 `mockRelease`도 응답 모양([contracts/admin-release.md](./contracts/admin-release.md) 1장)에 맞춘다
-- [ ] T019 [P] [US1] `../frontend/src/components/admin/ReleaseConfirmDialog.vue`: 대상 요약(가린 이름, 지역, 발령 시각), 003 `GET /api/admin/alerts`의 `incidentId`로 센 "묶인 경보 N건도 함께 해제", 되돌릴 수 없음 안내, 근거 세 값 선택, 취소. 360px에서 가로 스크롤 없이, 누르는 영역 44px 이상(FR-001, FR-023)
-- [ ] T020 [US1] `../frontend/src/components/admin/ReleaseButton.vue`: 003 `ReleaseButtonSlot` 자리를 채워 확인 단계를 열고, 확정 뒤 결과(파기 상태 문구, data-model.md 4장)를 보여 준다. 실패 응답은 토스트로 알린다(T019 이후)
-- [ ] T021 [US1] `../frontend/src/views/admin/AdminDashboardView.vue`에서 `ReleaseButtonSlot`을 `ReleaseButton`으로 바꾸고, 해제 성공 뒤 관제 경보 목록을 다시 불러온다. 003 관제 화면 병합 뒤 그 파일 위에서 고친다(domain-calls.md 4장)
+- [X] T015 [US1] `{main}/alert/release/AlertReleaseService.java`: 대상 경보와 같은 `incident_id`의 `ACTIVE` 경보를 잠그고 모두 `release(now)`, 경보마다 해제 기록과 단계 4개(`PENDING`)를 한 트랜잭션에서 만든다. 이미 `RELEASED`면 아무것도 만들지 않고 기존 묶음을 돌려준다(research 1, FR-006). 기록 값은 data-model.md `alert_releases.alert_id`, `alert_releases.release_group_id`, `alert_releases.released_by`, `alert_releases.reason`, `alert_releases.source`, `alert_releases.is_test`, `alert_releases.released_at`, `alert_releases.verify_after`, `alert_releases.purge_status`(`IN_PROGRESS`)를 따른다
+- [X] T016 [US1] `{main}/alert/release/ReleasePurgeRunner.java`의 첫 시도 흐름을 만든다. 해제 커밋 뒤 등록된 단계 실행기를 차례로 부르고, 끝나면 성공 여부와 상관없이 경보마다 `AlertRealtimePublisher.publishAlertReleased`를 한 번 부른다. 통지 예외는 잡아 `alertId`와 예외 이름만 로그에 남긴다(research 3, FR-014)
+- [X] T017 [US1] `{main}/alert/api/AdminReleaseController.java`와 `{main}/alert/api/dto/`의 `ReleaseRequest`, `ReleaseGroupResponse`, `ReleaseItemResponse`, `PurgeStepResponse`로 `POST /api/admin/alerts/{alertId}/release`를 만든다. 서비스 해제 → Runner 첫 시도 → 응답 순서([contracts/admin-release.md](./contracts/admin-release.md) 1장)
+- [X] T018 [P] [US1] `../frontend/src/api/admin.js`의 기존 `releaseAlert(alertId)`(001 화면 때 만든 목, `PATCH`, 호출처 없음)를 `releaseAlert(alertId, reason)`로 바꿔 `POST /api/admin/alerts/{alertId}/release`를 부르게 하고, 목 `mockRelease`도 응답 모양([contracts/admin-release.md](./contracts/admin-release.md) 1장)에 맞춘다
+- [X] T019 [P] [US1] `../frontend/src/components/admin/ReleaseConfirmDialog.vue`: 대상 요약(가린 이름, 지역, 발령 시각), 003 `GET /api/admin/alerts`의 `incidentId`로 센 "묶인 경보 N건도 함께 해제", 되돌릴 수 없음 안내, 근거 세 값 선택, 취소. 360px에서 가로 스크롤 없이, 누르는 영역 44px 이상(FR-001, FR-023)
+- [X] T020 [US1] `../frontend/src/components/admin/ReleaseButton.vue`: 003 `ReleaseButtonSlot` 자리를 채워 확인 단계를 열고, 확정 뒤 결과(파기 상태 문구, data-model.md 4장)를 보여 준다. 실패 응답은 토스트로 알린다(T019 이후)
+- [X] T021 [US1] `../frontend/src/views/admin/AdminDashboardView.vue`에서 `ReleaseButtonSlot`을 `ReleaseButton`으로 바꾸고, 해제 성공 뒤 관제 경보 목록을 다시 불러온다. 003 관제 화면 병합 뒤 그 파일 위에서 고친다(domain-calls.md 4장)
 
 **Checkpoint**: 해제하면 시민 화면에서 사라지고 단말이 멈춘다. 파기는 아직 단계 실행기가 없어 진행되지 않는다
 
