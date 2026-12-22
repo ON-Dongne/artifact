@@ -13,6 +13,7 @@
 | 409 | `ALREADY_SEARCHING` | 사용자가 이미 **다른 진행 중 경보**에서 `ACTIVE` 세션을 진행 중인 경우 (FR-011, T-2) |
 | 409 | `SESSION_ENDED` | 이미 `COMPLETED`로 종료된 세션에 위치 추가·세션 복구 조회를 요청한 경우 (FR-019, T-2) |
 | 409 | `ALERT_RELEASED` | 대상 경보가 이미 해제되었거나 세션이 `PURGED` 상태인 경우 (FR-012, FR-021, T-4) |
+| 409 | `ALERT_NOT_JOINABLE` | 숨긴 003 수집 경보(`HIDDEN_MISSING`, `HIDDEN_EXPIRED`)에 새 수색을 시작하려는 경우. 해제가 아니다 (003 contracts/alerts-delta.md 3절) |
 | 403 | `FORBIDDEN` | 다른 사용자의 수색 세션을 조회·기록·종료하려는 경우 (FR-011, T-1) |
 
 - **잠금 순서와 지연 자가 정리 규칙 (데드락 방지 및 헌법 V 정합)**:
@@ -31,6 +32,8 @@
 | 조건 | 응답 |
 | --- | --- |
 | 대상 경보가 없거나 이미 해제됨 | `404 ALERT_NOT_FOUND` |
+| 003 수집 경보가 검증 전(`PENDING_REVIEW`) | `404 ALERT_NOT_FOUND` (없는 경보와 같은 본문) |
+| 003 수집 경보가 숨김(`HIDDEN_MISSING`, `HIDDEN_EXPIRED`)이고 이 경보의 본인 `ACTIVE` 세션이 없음 | `409 ALERT_NOT_JOINABLE` (새 세션 미생성). 본인 세션이 있으면 아래 복구 규칙대로 `200` |
 | 다른 진행 중 경보에 `ACTIVE` 세션이 있음 | `409 ALREADY_SEARCHING` (새 세션 미생성, `fieldErrors` 없음) |
 | 같은 경보에 본인 `ACTIVE` 세션이 이미 있음 | `200 OK` (`resumed: true`, 기존 유효 구간·`lastClientSeq` 포함) |
 | 기존 `ACTIVE` 세션 없음 | `201 Created` (`resumed: false`, 새 세션 생성) |
