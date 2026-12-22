@@ -117,14 +117,14 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 
 ### 테스트 (T-5)
 
-- [ ] T027 [P] [US2] `../backend/src/test/java/com/ondongne/alert/sync/SyncCallRecordTest.java`(T-5): 정상 0건은 `OK_EMPTY` 한 행, 키 없음은 `SKIPPED_NO_KEY`, 오류는 `HTTP_ERROR`·`TIMEOUT`·`PARSE_ERROR`와 연속 실패 증가, 기록 행에 실명·좌표·원문이 없음을 확인한다. 먼저 실패를 확인한다
+- [X] T027 [P] [US2] `../backend/src/test/java/com/ondongne/alert/sync/SyncCallRecordTest.java`(T-5): 정상 0건은 `OK_EMPTY` 한 행, 키 없음은 `SKIPPED_NO_KEY`, 오류는 `HTTP_ERROR`·`TIMEOUT`·`PARSE_ERROR`와 연속 실패 증가, 기록 행에 실명·좌표·원문이 없음을 확인한다. 먼저 실패를 확인한다
 
 ### 서버
 
-- [ ] T028 [US2] `../backend/src/main/java/com/ondongne/alert/sync/SourceStateService.java`에 미검증 사유 갱신(data-model.md `source_states.unverified_reason`: 키 없음 `KEY_PENDING`, 401·403 `KEY_INVALID`, 연속 실패 3회 `SOURCE_DOWN`, 실종경보 없음 `NO_DATA_YET`)과 `verify(source, alertId, result, adminId)`를 더한다. `CORRECT`면 `source_states.verified`, `source_states.verified_at`, `source_states.verified_by`를 채우고 그 출처의 `PENDING_REVIEW` 경보를 `PUBLIC`으로(data-model.md `alerts.expires_at`이 이미 지난 건은 `HIDDEN_EXPIRED`로), `WRONG`이면 `MAPPING_WRONG` (research 4절, FR-010·011)
-- [ ] T029 [US2] `../backend/src/main/java/com/ondongne/admin/api/AdminSyncController.java`에 `POST /api/admin/sync/sources/{source}/verify`를 만든다. 응답·오류는 [contracts/admin-sync.md](./contracts/admin-sync.md) 3절, `no-store`
-- [ ] T030 [P] [US2] `../backend/src/main/java/com/ondongne/alert/sync/SyncCallCleanup.java`: 30일 지난 `sync_calls` 행을 하루 한 번 지운다 (research 5절)
-- [ ] T031 [P] [US2] 수집 코드의 로그를 점검한다: `../backend/src/main/java/com/ondongne/alert/sync/` 아래 모든 로그가 출처·결과·건수·경보 번호만 찍고 실명·좌표·원문·사진 주소·키를 찍지 않는다 (FR-009, SC-005)
+- [X] T028 [US2] `../backend/src/main/java/com/ondongne/alert/sync/SourceStateService.java`에 미검증 사유 갱신(data-model.md `source_states.unverified_reason`: 키 없음 `KEY_PENDING`, 401·403 `KEY_INVALID`, 연속 실패 3회 `SOURCE_DOWN`, 실종경보 없음 `NO_DATA_YET`)과 `verify(source, alertId, result, adminId)`를 더한다. `CORRECT`면 `source_states.verified`, `source_states.verified_at`, `source_states.verified_by`를 채우고 그 출처의 `PENDING_REVIEW` 경보를 `PUBLIC`으로(data-model.md `alerts.expires_at`이 이미 지난 건은 `HIDDEN_EXPIRED`로), `WRONG`이면 `MAPPING_WRONG` (research 4절, FR-010·011)
+- [X] T029 [US2] `../backend/src/main/java/com/ondongne/admin/api/AdminSyncController.java`에 `POST /api/admin/sync/sources/{source}/verify`를 만든다. 응답·오류는 [contracts/admin-sync.md](./contracts/admin-sync.md) 3절, `no-store`
+- [X] T030 [P] [US2] `../backend/src/main/java/com/ondongne/alert/sync/SyncCallCleanup.java`: 30일 지난 `sync_calls` 행을 하루 한 번 지운다 (research 5절)
+- [X] T031 [P] [US2] 수집 코드의 로그를 점검한다: `../backend/src/main/java/com/ondongne/alert/sync/` 아래 모든 로그가 출처·결과·건수·경보 번호만 찍고 실명·좌표·원문·사진 주소·키를 찍지 않는다 (FR-009, SC-005)
 
 **Checkpoint**: T-5가 통과한다. 관리자 API로 변환을 확인하면 출처가 검증됨이 되고 대기 경보가 시민 화면에 나온다.
 
