@@ -20,7 +20,7 @@
 | `coord_precision` | 새 열 `VARCHAR(10) NOT NULL DEFAULT 'EXACT'` | `EXACT`, `REGION`, `NONE`. `NONE`이면 좌표가 비어 있다(CHECK) |
 | `miss_count` | 새 열 `SMALLINT NOT NULL DEFAULT 0` | 안전Dream 정상 조회에서 연속으로 빠진 횟수. `DISASTER_SMS`·`TEST`는 늘 0 |
 | `last_seen_in_source_at` | 새 열 `TIMESTAMPTZ` | 출처 응답에서 마지막으로 확인한 시각 |
-| `expires_at` | 새 열 `TIMESTAMPTZ` | 출처가 준 표시 기한. 없으면 비운다 |
+| `expires_at` | 새 열 `TIMESTAMPTZ` | 표시 기한. 두 출처 모두 기한 필드가 없어 안전Dream은 발생일 00:00 KST+7일, 긴급재난문자는 발송 시각+7일(research 3-4). TEST는 비운다 |
 | `incident_id` | 새 열 `BIGINT` | `incidents` 외래 키. 없으면 단독 경보 |
 
 - 기존 001 행은 마이그레이션에서 `visibility = 'PUBLIC'`, `coord_precision = 'EXACT'`가 된다.
@@ -83,10 +83,11 @@
 
 ```text
 수집 경보 visibility
-  (등록) 출처 미검증 ─▶ PENDING_REVIEW ──관리자 "변환 맞음"──▶ PUBLIC
+  (등록) 출처 미검증 ─▶ PENDING_REVIEW ──관리자 "변환 맞음"──▶ PUBLIC (expires_at 전)
+                                        └──관리자 "변환 맞음"──▶ HIDDEN_EXPIRED (expires_at 지남)
   (등록) 출처 검증됨 ─▶ PUBLIC
-  PUBLIC ──안전Dream 정상 조회에서 2회 연속 누락──▶ HIDDEN_MISSING ──다시 나옴──▶ PUBLIC (SAFE182만)
-  PUBLIC ──expires_at 지남──▶ HIDDEN_EXPIRED
+  PUBLIC ──안전Dream 정상 조회에서 2회 연속 누락──▶ HIDDEN_MISSING ──다시 나옴(expires_at 전)──▶ PUBLIC (SAFE182만)
+  PUBLIC, HIDDEN_MISSING ──expires_at 지남──▶ HIDDEN_EXPIRED (목록에 다시 나와도, 출처를 검증해도 PUBLIC으로 돌아가지 않음)
   (모든 visibility) ──005 공식 해제──▶ status = RELEASED (003은 이후 건드리지 않음)
 
 조회 실패: visibility·status·miss_count 변화 없음. source_states.consecutive_failures만 오른다.
