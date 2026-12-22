@@ -35,7 +35,8 @@ public record StepResult(int deletedCount, String detail) {}
 | 경로 | 차단 | 출처 |
 | --- | --- | --- |
 | 시민 목록, 상세, 사진 | 해제 경보 제외, 상세와 사진 404 | 001 `AlertQueryService.isActive` |
-| 수색 시작, 위치 전송, 수색 종료 | `409 ALERT_RELEASED`, 자가 파기 | 002 `SearchSessionService` |
+| 수색 시작 | `404 ALERT_NOT_FOUND` | 002 `SearchSessionService`(002 contracts/searches.md) |
+| 위치 전송, 수색 종료 | `409 ALERT_RELEASED`, 자가 파기 | 002 `SearchSessionService` |
 | 공개 밀집도, 합성 경로 | `404 ALERT_NOT_FOUND`, 자가 파기 | 004 `density.md` 1장, 3장 |
 | 제보 등록과 관리자 제보 피드 | `409 ALERT_RELEASED` 또는 빈 목록, 자가 파기 | 004 `reports.md` 1장, 2장 |
 | 공개 실시간 연결 | 연결 즉시 `ALERT_RELEASED` 후 닫음 | 004 `realtime.md` 1장 |

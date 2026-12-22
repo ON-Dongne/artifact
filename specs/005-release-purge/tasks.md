@@ -123,11 +123,11 @@ description: "005 경보 공식 해제와 원자료 파기 작업 목록"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T034 [P] [US3] `{test}/alert/release/ReleaseRaceTest.java`: T-2 해제 뒤 수색 시작, 위치 전송, 수색 종료가 `409 ALERT_RELEASED`, 제보 등록이 `409 ALERT_RELEASED`다. T-6 (1) 해제 뒤 도착한 착의 추출 결과는 저장되지 않고, 목격 장소와 좌표도 다시 채워지지 않는다(003 T061). (2) 같은 출처 레코드 번호로 다시 수집해도 경보가 `ACTIVE`로 되살아나지 않는다(003 upsert). (3) 첫 파기 뒤 커밋된 위치 기록은 확인 파기가 지우고, 그 주기에는 `COMPLETED`가 되지 않는다. (4) 해제 뒤 공개 실시간 연결은 즉시 `ALERT_RELEASED`를 받는다. (5) 동기화 실패, 안전Dream 2회 연속 누락, 표시 기한 만료, "발견 시 112 신고" 문구가 든 긴급재난문자를 수집해도 경보는 `ACTIVE`이고 해제 기록이 0건이다(FR-004, FR-005, SC-004)
+- [X] T034 [P] [US3] `{test}/alert/release/ReleaseRaceTest.java`: T-2 해제 뒤 수색 시작이 `404 ALERT_NOT_FOUND`(002 contracts/searches.md), 위치 전송, 수색 종료, 제보 등록이 `409 ALERT_RELEASED`다. T-6 (1) 해제 뒤 도착한 착의 추출 결과는 저장되지 않고, 목격 장소와 좌표도 다시 채워지지 않는다(003 T061). (2) 같은 출처 레코드 번호로 다시 수집해도 경보가 `ACTIVE`로 되살아나지 않는다(003 upsert). (3) 첫 파기 뒤 커밋된 위치 기록은 확인 파기가 지우고, 그 주기에는 `COMPLETED`가 되지 않는다. (4) 해제 뒤 공개 실시간 연결은 즉시 `ALERT_RELEASED`를 받는다. (5) 동기화 실패, 안전Dream 2회 연속 누락, 표시 기한 만료, "발견 시 112 신고" 문구가 든 긴급재난문자를 수집해도 경보는 `ACTIVE`이고 해제 기록이 0건이다(FR-004, FR-005, SC-004)
 
 ### Implementation for User Story 3
 
-- [ ] T035 [US3] `{main}/alert/application/AppearanceExtractionService.java`: 결과 저장 트랜잭션에서 `alerts` 행을 `FOR UPDATE`로 다시 읽어 `RELEASED`면 저장하지 않고 `skipped_released`로 로그를 남긴다(research 5). 착의와 함께 실종자 항목·목격 장소 채우기(`fillPerson`)도 하지 않고, 003 T061의 `LastSeenPlaceFilledEvent`(목격 장소로 좌표 다시 찾기)도 보내지 않는다
+- [X] T035 [US3] `{main}/alert/application/AppearanceExtractionService.java`: 결과 저장 트랜잭션에서 `alerts` 행을 `FOR UPDATE`로 다시 읽어 `RELEASED`면 저장하지 않고 `skipped_released`로 로그를 남긴다(research 5). 착의와 함께 실종자 항목·목격 장소 채우기(`fillPerson`)도 하지 않고, 003 T061의 `LastSeenPlaceFilledEvent`(목격 장소로 좌표 다시 찾기)도 보내지 않는다
 
 **Checkpoint**: 늦은 요청과 재접속 경합이 모두 막힌다
 
