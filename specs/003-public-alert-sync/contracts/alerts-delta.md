@@ -24,7 +24,7 @@
 | --- | --- | --- |
 | `sourceLabel` | 값 추가 | `긴급재난문자`, `안전Dream`, 연결되면 `안전Dream · 긴급재난문자` |
 | `sources`, `coordPrecision` | 새 필드 | 목록과 같다 |
-| `joinable` | 새 필드 | `visibility == PUBLIC`이면 `true`. 화면은 `false`일 때 수색 참여 버튼을 끄고 "현재 새 참여를 받지 않는 경보" 안내 |
+| `joinable` | 새 필드 | `visibility == PUBLIC`이면 `true`. 사건에 묶인 긴급재난문자 경보는 같은 사건의 진행 중 안전Dream 경보(대표)도 `PUBLIC`이어야 `true`(3절). 화면은 `false`일 때 수색 참여 버튼을 끄고 "현재 새 참여를 받지 않는 경보" 안내 |
 | `missingPerson.missingAt` | `null` 가능 | 화면은 "미상" |
 
 - 사진 `GET /api/alerts/{alertId}/photo`는 상세와 같은 조건으로 `200`/`404`.
@@ -46,6 +46,8 @@ visibility별 결과(FR-005a, FR-018a):
 | `HIDDEN_MISSING`, `HIDDEN_EXPIRED` | `true` | `true` | `false` |
 | `PENDING_REVIEW` | `true` | `false` | `false` |
 | (`RELEASED`, 없음) | `false` | `false` | `false` |
+
+사건에 묶인 경보(FR-018, research 3-5): 긴급재난문자 경보가 같은 사건의 진행 중 안전Dream 경보와 묶여 있으면 `isJoinable`과 상세 `joinable`은 자기 결과에 대표의 `isJoinable`을 함께 건다. 대표가 `HIDDEN_MISSING`·`HIDDEN_EXPIRED`면 묶인 문자 경보도 새 참여가 `409 ALERT_NOT_JOINABLE`이고 진행 중 수색은 계속된다. 대표가 해제됐거나 관리자가 연결을 풀면 자기 `visibility`만 본다. `isCitizenVisible`은 연결과 상관없이 자기 `visibility`만 본다(검증 전 경보를 연결로 열지 않는다, FR-005a).
 
 시민 쪽 입구에서 쓰는 판정과 거부 응답:
 

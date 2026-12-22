@@ -29,7 +29,7 @@
 
 ## 2. `GET /api/admin/alerts` — 관제용 경보 목록
 
-- 진행 중(`ACTIVE`) 경보 전부. `visibility`, `source`, `incidentId`, `coordPrecision`, 좌표, 가린 실종자 정보, `missCount`, `lastSeenInSourceAt`, `expiresAt`, `extractStatus`를 준다.
+- 진행 중(`ACTIVE`) 경보 전부. `visibility`, `source`, `incidentId`, `coordPrecision`, 좌표, 가린 실종자 정보, `missCount`, `lastSeenInSourceAt`, `expiresAt`, `extractStatus`를 준다. `statusLabel`은 관제 표시 문구다: `검증 대기`, `목록에서 사라짐 · 확인 필요`, `기한 만료 · 확인 필요`(FR-018b), 공개면 `null`.
 - 쿼리 `visibility`로 거를 수 있다(`PENDING_REVIEW`, `HIDDEN_MISSING`, `HIDDEN_EXPIRED`).
 - `PENDING_REVIEW` 경보는 변환 확인용으로 `rawMessage`와 `appearance` 전체를 함께 준다.
 
@@ -54,7 +54,7 @@
 
 ## 5. `DELETE /api/admin/incidents/{incidentId}` — 연결 풀기
 
-- `204`. 경보와 수색 기록은 그대로, `incident_id`만 비운다(FR-019a).
+- `204`. 경보와 수색 기록은 그대로, `incident_id`만 비운다(FR-019a). 사건이 없으면 `404 NOT_FOUND`.
 
 ## 수집 켜기
 

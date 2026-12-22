@@ -165,21 +165,22 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 
 ### 테스트 (T-8)
 
-- [ ] T040 [P] [US4] `../backend/src/test/java/com/ondongne/admin/AdminSyncAuthorizationTest.java`(T-8): 관제 API 5개에 비로그인 `401`, 일반 사용자 `403`, 관리자 `200`/`201`/`204`. 먼저 실패를 확인한다
+- [X] T040 [P] [US4] `../backend/src/test/java/com/ondongne/admin/AdminSyncAuthorizationTest.java`(T-8): 관제 API 5개에 비로그인 `401`, 일반 사용자 `403`, 관리자 `200`/`201`/`204`. 먼저 실패를 확인한다
 
 ### 서버
 
-- [ ] T041 [US4] `../backend/src/main/java/com/ondongne/admin/application/AdminDashboardService.java`와 `../backend/src/main/java/com/ondongne/admin/api/AdminDashboardController.java`: `GET /api/admin/dashboard`(KPI 경보 수, 출처 상태, `health` 계산), `GET /api/admin/alerts`(`visibility` 거르기, `PENDING_REVIEW`는 원문·착의 전체) ([contracts/admin-sync.md](./contracts/admin-sync.md) 1·2절, FR-021·022)
-- [ ] T042 [US4] `../backend/src/main/java/com/ondongne/admin/api/AdminSyncController.java`에 `POST /api/admin/incidents`, `DELETE /api/admin/incidents/{incidentId}`를 더한다. T037의 메서드를 부른다 (contracts/admin-sync.md 4·5절)
+- [X] T041 [US4] `../backend/src/main/java/com/ondongne/admin/application/AdminDashboardService.java`와 `../backend/src/main/java/com/ondongne/admin/api/AdminDashboardController.java`: `GET /api/admin/dashboard`(KPI 경보 수, 출처 상태, `health` 계산), `GET /api/admin/alerts`(`visibility` 거르기, `PENDING_REVIEW`는 원문·착의 전체) ([contracts/admin-sync.md](./contracts/admin-sync.md) 1·2절, FR-021·022)
+- [X] T060 [US4] T042보다 먼저, `../backend/src/main/java/com/ondongne/alert/application/AlertQueryService.java`의 `isJoinable`과 상세 `joinable`이, 같은 사건에 진행 중 안전Dream 경보가 있으면 그 경보(대표)의 `visibility`를 따르게 한다. 대표가 `HIDDEN_MISSING`·`HIDDEN_EXPIRED`이면 묶인 긴급재난문자 경보도 새 수색 참여가 `409 ALERT_NOT_JOINABLE`이고 기존 수색은 계속된다. 대표가 해제됐거나 연결을 풀면 자기 `visibility`로 돌아간다. `isCitizenVisible`은 자기 `visibility`만 본다(검증 전 경보를 연결로 열지 않는다, FR-005a). 002 수색 시작은 이미 `isJoinable`을 부르므로 B 코드는 고치지 않는다. 자동 테스트 `../backend/src/test/java/com/ondongne/alert/sync/IncidentLinkTest.java`에 대표 숨김·해제·연결 풀기 세 경우를 더하고 먼저 실패를 확인한다. [contracts/alerts-delta.md](./contracts/alerts-delta.md) 2절 `joinable`과 3절 판정에 연결된 경보 규칙을 적는다 (FR-018, research 3-5. US3 MR backend!19 "남은 것")
+- [X] T042 [US4] `../backend/src/main/java/com/ondongne/admin/api/AdminSyncController.java`에 `POST /api/admin/incidents`, `DELETE /api/admin/incidents/{incidentId}`를 더한다. T037의 메서드를 부른다 (contracts/admin-sync.md 4·5절)
 
 ### 화면
 
-- [ ] T043 [P] [US4] `../frontend/src/api/admin.js`에 관제 API 5개 함수와 004 `GET /api/admin/metrics` 함수를 더한다. 004 API가 없으면(404) 목 값과 "목 데이터" 표시를 돌려준다 (FR-025)
-- [ ] T044 [P] [US4] `../frontend/src/components/admin/KpiRow.vue`(진행 중 경보, 수색 중 인원, 새 제보, 동기화 상태 4개)와 `SyncStatusPanel.vue`(출처별 마지막 호출·결과·마지막 성공·검증 여부·미검증 사유·연속 실패)
-- [ ] T045 [P] [US4] `../frontend/src/components/admin/AdminAlertMap.vue`: 001 카카오 지도로 진행 중 경보 핀, TEST는 다른 색, `REGION`은 점선 원, `NONE`은 핀 없음. 004 밀집도 레이어를 끼울 슬롯을 둔다 (FR-023)
-- [ ] T046 [P] [US4] `../frontend/src/components/admin/PendingAlertReview.vue`(원문·좌표·실종자 정보·착의와 "변환 맞음/틀림"), `HiddenAlertList.vue`("목록에서 사라짐 · 확인 필요", "기한 만료 · 확인 필요"), `IncidentLinkPanel.vue`(두 경보 연결·풀기) (FR-010·018b·019a)
-- [ ] T047 [P] [US4] `../frontend/src/components/admin/ReleaseButtonSlot.vue`: 누르면 "준비 중" 안내만 보인다(005가 바꿈) (FR-024)
-- [ ] T048 [US4] 004 frontend MR(`feature/004-density-report`)이 병합된 뒤, 그 버전의 `../frontend/src/views/admin/AdminDashboardView.vue` 위에서 S-08을 고친다: KPI·동기화 상태, 지도, 탭(검증 대기, 확인 필요, 사건 연결, 제보 피드), 30초마다 다시 불러오기. T044~T047 부품을 끼우고, 004 부품(`../frontend/src/components/admin/AdminReportFeed.vue`, `../frontend/src/components/search/DensityLayer.vue`)은 고치지 않고 끼우기만 한다. 004 병합 전에는 이 파일을 고치지 않고 T044~T047 부품만 만든다 (research 6-1·7절)
+- [X] T043 [P] [US4] `../frontend/src/api/admin.js`에 관제 API 5개 함수와 004 `GET /api/admin/metrics` 함수를 더한다. 004 API가 없으면(404) 목 값과 "목 데이터" 표시를 돌려준다 (FR-025)
+- [X] T044 [P] [US4] `../frontend/src/components/admin/KpiRow.vue`(진행 중 경보, 수색 중 인원, 새 제보, 동기화 상태 4개)와 `SyncStatusPanel.vue`(출처별 마지막 호출·결과·마지막 성공·검증 여부·미검증 사유·연속 실패)
+- [X] T045 [P] [US4] `../frontend/src/components/admin/AdminAlertMap.vue`: 001 카카오 지도로 진행 중 경보 핀, TEST는 다른 색, `REGION`은 점선 원, `NONE`은 핀 없음. 004 밀집도 레이어를 끼울 슬롯을 둔다 (FR-023)
+- [X] T046 [P] [US4] `../frontend/src/components/admin/PendingAlertReview.vue`(원문·좌표·실종자 정보·착의와 "변환 맞음/틀림"), `HiddenAlertList.vue`("목록에서 사라짐 · 확인 필요", "기한 만료 · 확인 필요"), `IncidentLinkPanel.vue`(두 경보 연결·풀기) (FR-010·018b·019a)
+- [X] T047 [P] [US4] `../frontend/src/components/admin/ReleaseButtonSlot.vue`: 누르면 "준비 중" 안내만 보인다(005가 바꿈) (FR-024)
+- [X] T048 [US4] 004 frontend MR(`feature/004-density-report`)이 병합된 뒤, 그 버전의 `../frontend/src/views/admin/AdminDashboardView.vue` 위에서 S-08을 고친다: KPI·동기화 상태, 지도, 탭(검증 대기, 확인 필요, 사건 연결, 제보 피드), 30초마다 다시 불러오기. T044~T047 부품을 끼우고, 004 부품(`../frontend/src/components/admin/AdminReportFeed.vue`, `../frontend/src/components/search/DensityLayer.vue`)은 고치지 않고 끼우기만 한다. 004 병합 전에는 이 파일을 고치지 않고 T044~T047 부품만 만든다 (research 6-1·7절)
 
 **Checkpoint**: T-8이 통과하고 quickstart R1·R2·R4·R5·R6이 통과한다(실데이터가 없는 부분은 MR에 사유). 004 frontend MR이 병합되기 전에는 T048을 시작하지 않는다.
 
@@ -219,7 +220,7 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 - **US1 (Phase 3)**: Phase 2 다음. T017·T018은 T003의 필드 확정이 필요하다. FR-005a 완료는 B의 004 반영 MR(T059)이 필요하다
 - **US2 (Phase 4)**: Phase 2 다음. 검증 흐름 확인에는 US1 수집이 있어야 한다
 - **US3 (Phase 5)**: US1의 T022 다음(같은 upsert 파일을 고친다)
-- **US4 (Phase 6)**: 서버는 US2·US3 서비스 다음, 화면 부품(T043~T047)은 Phase 2 다음 목 데이터로 시작할 수 있다. T048은 004 frontend MR 병합 뒤
+- **US4 (Phase 6)**: 서버는 US2·US3 서비스 다음(T060은 관리자 연결 API T042보다 먼저), 화면 부품(T043~T047)은 Phase 2 다음 목 데이터로 시작할 수 있다. T048은 004 frontend MR 병합 뒤
 - **US5 (Phase 7)**: US1의 T022 다음
 - **Polish (Phase 8)**: 원하는 스토리가 끝난 뒤
 
@@ -246,7 +247,7 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 | `feature/003-us1` | backend + frontend | T016~T026, T059(MR 본문) |
 | `feature/003-us2` | backend | T027~T031 |
 | `feature/003-us3` | backend | T032~T039 |
-| `feature/003-us4` | backend + frontend | T040~T047. T048은 004 frontend 병합 뒤 같은 MR에 더하거나 따로 올린다 |
+| `feature/003-us4` | backend + frontend | T040~T047, T060. T048은 004 frontend 병합 뒤 같은 MR에 더하거나 따로 올린다 |
 | `feature/003-us5` | backend + frontend | T049~T052 |
 | 마무리 | backend MR 본문 | T053~T055, T057 |
 
