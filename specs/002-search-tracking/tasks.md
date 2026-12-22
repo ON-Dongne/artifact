@@ -207,7 +207,7 @@ description: "002 시민 수색 참여와 이동 경로 기록 작업 목록"
 - [X] T048 [P] 360px 폭 및 최소 `44px` 터치 영역을 `../frontend/src/components/common/{ModalSheet.vue,LoginSheet.vue,GlobalToast.vue,ActiveSearchToast.vue}`, `../frontend/src/components/search/SearchJoinAction.vue`, `../frontend/src/views/{StatusView.vue,SearchingView.vue,MyView.vue,ForbiddenView.vue}`, `../frontend/src/layouts/MobileLayout.vue`에서 점검 및 보완한다 (FR-025)
 - [X] T049 [P] `../artifact/02_design/api.md`와 `../artifact/02_design/erd.md`의 `auth`/`search` 행과 테이블을 [contracts/](./contracts/) 및 [data-model.md](./data-model.md) 확정 내용으로 갱신한다
 - [X] T050 `../frontend`에서 `npm run build`와 `npm run lint`, `../backend`에서 `./gradlew test` (`T-1`~`T-5`)를 모두 통과시키고 [quickstart.md](./quickstart.md) 로그 비식별 명령으로 좌표, 닉네임, 토큰, 비밀키 미노출을 확인한다 (FR-025, SC-007)
-- [ ] T051 상대(A)가 다른 휴대폰·세션으로 HTTPS 배포 주소 및 로컬 환경에서 [quickstart.md](./quickstart.md) R1~R7 재현 절차를 수행하고 MR에 결과를 기록한다(통과 전에는 완료로 기록하지 않는다, 헌법 IV, SC-006)
+- [X] T051 상대(A)가 다른 휴대폰·세션으로 HTTPS 배포 주소 및 로컬 환경에서 [quickstart.md](./quickstart.md) R1~R7 재현 절차를 수행하고 MR에 결과를 기록한다(통과 전에는 완료로 기록하지 않는다, 헌법 IV, SC-006)
 
 ---
 
