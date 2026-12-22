@@ -7,9 +7,11 @@
 | 항목 | 값 |
 | --- | --- |
 | 저장소 | artifact, frontend, backend를 같은 부모 폴더에 둔다. 001 준비가 끝난 상태 |
-| 서버 비밀 값 | `../backend/.env`에 `SAFETYDATA_SERVICE_KEY`, `SAFE182_ESNTL_ID`, `SAFE182_AUTH_KEY`, `KAKAO_REST_API_KEY`를 채운다. 키 값은 MR·대화·로그에 적지 않는다 |
-| 키가 아직 없을 때 | 비워 둔다. 수집기는 `SKIPPED_NO_KEY`를 남기고 서버는 정상 시작한다. 시연은 001 모의 발령으로 한다 |
-| 관리자 계정 | 002 시험용 로그인(관리자) |
+| 서버 비밀 값 | `../backend/.env`에 `SAFETYDATA_SERVICE_KEY`, `SAFE182_ESNTL_ID`, `SAFE182_AUTH_KEY`, `KAKAO_REST_API_KEY`를 채운다. 키 값은 MR·대화·로그에 적지 않는다. 2026-12-22 T003에서 네 키 모두 실제 호출로 확인했다([contracts/public-sources.md](./contracts/public-sources.md)). 카카오 REST 키는 로그인용 `KAKAO_CLIENT_ID`, 화면 지도용 JavaScript 키와 다르다 |
+| 키가 아직 없을 때 | 비워 둔다. 수집기는 `SKIPPED_NO_KEY`를 남기고 서버는 정상 시작한다(관제 동기화 상태는 "장애 · 키 발급 대기"). 시연은 001 모의 발령으로 한다 |
+| 키가 틀렸을 때 | HTTP 401·403이면 미검증 사유 `KEY_INVALID`("키 오류"), 그 밖의 장애는 연속 3회째부터 `SOURCE_DOWN` |
+| 수집 주기 | 수집은 기본으로 켜져 있다(`ONDONGNE_SYNC_ENABLED`, 기본 `true`). 긴급재난문자 2분, 안전Dream 10분(발생일 최근 8일, 하루 한도 넘으면 결과 코드 `80`). 긴급재난문자 하루 한도는 활용 신청 화면에서만 확인된다 |
+| 관리자 계정 | 002 시험용 로그인(관리자). 서버 `.env`에 `ONDONGNE_AUTH_DEMO_ENABLED=true`가 있어야 보인다(배포 설정 기본 `false`). 카카오 로그인은 늘 일반 사용자(`USER`)로 만들어지므로, 시험용 로그인을 끈 채 확인하려면 그 계정의 `users.role`을 DB에서 `ADMIN`으로 바꾼다(다시 로그인해도 유지된다) |
 | 기기 | PC 1대(관리자), 휴대폰 1대(시민). 작성자와 다른 기기에서 재현한다 |
 
 ## 자동 테스트
