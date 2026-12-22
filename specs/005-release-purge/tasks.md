@@ -172,10 +172,10 @@ description: "005 경보 공식 해제와 원자료 파기 작업 목록"
 
 **Purpose**: 전체 확인과 상대 검증
 
-- [ ] T044 `../backend`에서 `./gradlew test` 전체, `../frontend`에서 `npm run lint`와 `npm run build`를 돌려 모두 통과하는지 확인한다
+- [X] T044 `../backend`에서 `./gradlew test` 전체, `../frontend`에서 `npm run lint`와 `npm run build`를 돌려 모두 통과하는지 확인한다
 - [ ] T045 [P] 360px 모바일에서 해제 버튼, 확인 단계, 결과 표시, 이력 패널이 가로 스크롤과 겹침 없이 쓰이는지 확인하고 화면 캡처를 MR에 남긴다(FR-023, SC-008)
 - [ ] T046 B가 다른 기기에서 quickstart 재현 1~6을 진행하고 결과를 MR 댓글로 남긴다(헌법 IV). 검토 전에는 이 작업을 체크하지 않는다
-- [ ] T047 artifact에서 `python tools/check_lock.py`를 돌리고, 끝난 작업만 이 파일에 체크한다
+- [X] T047 artifact에서 `python tools/check_lock.py`를 돌리고, 끝난 작업만 이 파일에 체크한다
 
 ---
 
@@ -250,3 +250,9 @@ US1만으로는 화면에서 사라지기만 하고 원자료가 남는다. 헌�
 - [P] 작업은 다른 파일이고 끝나지 않은 작업에 의존하지 않는다
 - 사용자 요청 없이 커밋, 병합, 푸시하지 않는다(AGENTS.md)
 - B의 검토 전에는 승인이나 완료를 기록하지 않는다(T046)
+
+---
+
+## Phase 9: Convergence
+
+- [X] T048 재시도를 거쳐 완료된 해제도 해제 이력 API와 `ReleaseHistoryPanel.vue`에서 실패했던 도메인을 이름으로 보이게 한다. 지금은 단계가 성공하면 `ReleasePurgeStep`이 `last_error`를 비우고, 패널은 도메인별 "시도 n회"만 보여 준다. 확인 파기도 시도 1회로 세므로 횟수만으로는 어느 도메인이 실패했는지 알 수 없다. 도메인별 실패 횟수(또는 실패 여부)를 남겨 `contracts/admin-release.md` 3장과 `data-model.md`에 더하고, 금지 정보 없이 보여 준다. per US4/AC2, FR-018 (partial)

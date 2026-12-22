@@ -84,7 +84,7 @@
 ```
 
 - `releasedBy`는 관리자 사용자 번호만 준다.
-- `lastError`는 예외의 짧은 클래스 이름만 준다(예: `PhotoDeleteFailedException`).
+- `lastError`는 예외의 짧은 클래스 이름만 준다(예: `PhotoDeleteFailedException`). 재시도로 성공한 뒤에도 남는다. `status`가 `DONE`인데 `lastError`가 있으면 실패한 뒤 재시도로 끝난 도메인이고, 관제 이력에는 "실패 뒤 재시도로 파기: 경보"처럼 보인다(US4/AC2).
 
 ## 4. 오류 코드 (`ErrorCode.java` 추가분)
 
