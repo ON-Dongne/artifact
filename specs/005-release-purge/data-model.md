@@ -60,7 +60,7 @@
 | `detail` | `VARCHAR(200)` | 건수 내역(예: `trackPoints=12,sessions=2`). 숫자와 고정 이름만 |
 | `attempts` | `SMALLINT NOT NULL DEFAULT 0` | |
 | `last_attempt_at` | `TIMESTAMPTZ` | |
-| `last_error` | `VARCHAR(80)` | 실패한 예외의 짧은 클래스 이름만. 메시지는 넣지 않는다 |
+| `last_error` | `VARCHAR(80)` | 실패한 예외의 짧은 클래스 이름만. 메시지는 넣지 않는다. 재시도로 성공해도 비우지 않아 실패했던 도메인을 알 수 있다(T048) |
 
 - PK `(release_id, domain)`. 해제마다 4행을 해제 확정 트랜잭션에서 만든다.
 
