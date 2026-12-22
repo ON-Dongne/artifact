@@ -7,8 +7,8 @@
 - **Cross-domain FK 금지**: `alerts`(`alert` 도메인)와 `users`(`auth` 도메인)에 대한 DB 외래 키(FK)를 두지 않는다. 경보 상태 및 출처 확인은 `AlertQueryService`로만 수행한다.
 - **시각 타입**: 모든 시각 컬럼은 `TIMESTAMPTZ`로 저장하고 응답 시 KST(`+09:00`)로 직렬화한다.
 - **Flyway 위치**:
-  - `../backend/src/main/resources/db/migration/search/V202612211900__create_density_and_synthetic_tables.sql`
-  - `../backend/src/main/resources/db/migration/report/V202612211910__create_reports_table.sql`
+  - `../backend/src/main/resources/db/migration/search/V202612221100__create_density_and_synthetic_tables.sql`
+  - `../backend/src/main/resources/db/migration/report/V202612221110__create_reports_table.sql`
 - **비식별 원칙**: `density_cells`와 공개 API에는 `participant_key`, `session_key`, 시각, 순서, 원경로를 두지 않는다.
 
 ---

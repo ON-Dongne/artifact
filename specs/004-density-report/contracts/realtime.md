@@ -10,7 +10,7 @@
 
 | 채널 | URL | 인증 방식 | 허용 이벤트 |
 | --- | --- | --- | --- |
-| 공개 경보 채널 | `ws(s)://<host>/ws/alerts/{alertId}` | 비인증 (단, 연결 시 `isActive(alertId)` 확인; 비활성이면 즉시 `ALERT_RELEASED` 전송 후 close `1000` 또는 close `4404`) | `DENSITY_UPDATED`, `ALERT_RELEASED` |
+| 공개 경보 채널 | `ws(s)://<host>/ws/alerts/{alertId}` | 비인증 (단, 연결 시 `isCitizenVisible(alertId)` 확인; `RELEASED`이면 즉시 `ALERT_RELEASED` 전송 후 close `1000`, `PENDING_REVIEW` 또는 없음이면 close `4404`, `HIDDEN_*`는 연결 허용) | `DENSITY_UPDATED`, `ALERT_RELEASED` |
 | 관리자 관제 채널 | `ws(s)://<host>/ws/admin` | 연결 후 `5초` 이내 첫 프레임 `AUTH` (`ROLE_ADMIN` 필수) | `AUTH_OK`, `REPORT_UPDATED`, `KPI_UPDATED`, `DENSITY_UPDATED`, `ALERT_RELEASED` |
 
 ## 2. 관리자 첫 프레임 인증 핸드셰이크

@@ -7,9 +7,9 @@
 ### `GET /api/alerts/{alertId}/density`
 
 - **인증**: 불필요 (`SecurityConfig` 기존 `permitAll()` 유지)
-- **전제 검사**: `AlertQueryService.isActive(alertId)`가 `false`이면:
+- **전제 검사 (003 `contracts/alerts-delta.md` 3절 연동)**: `AlertQueryService.isCitizenVisible(alertId)`가 `false`이면:
   - `AlertQueryService.isReleased(alertId)`가 `true`일 때만 `SearchDensityPurgeService.purgeByAlertId(alertId)`를 멱등 실행한다 (헌법 V).
-  - `404 ALERT_NOT_FOUND` 반환 (없음/해제/만료/미검출 구분 없음).
+  - `404 ALERT_NOT_FOUND` 반환 (`PENDING_REVIEW` 검증 전 경보는 파기 없이 없는 경보와 동일한 응답, `HIDDEN_MISSING` 및 `HIDDEN_EXPIRED`는 `200` 허용).
 - **응답 `200 OK` (비식별 보장, T-3)**:
 
 ```json

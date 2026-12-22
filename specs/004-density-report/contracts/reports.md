@@ -7,10 +7,10 @@
 ### `POST /api/alerts/{alertId}/reports`
 
 - **인증**: 로그인 필수 (`ROLE_USER` 또는 `ROLE_ADMIN`). 비로그인 요청은 `401 UNAUTHORIZED` (`T-4`).
-- **경보 상태 검증 (`T-4`, `T-7`)**:
-  - `AlertQueryService.isActive(alertId)`가 `false`이면:
+- **경보 상태 검증 (`T-4`, `T-7`, 003 `contracts/alerts-delta.md` 3절 연동)**:
+  - `AlertQueryService.isCitizenVisible(alertId)`가 `false`이면:
     - `isReleased(alertId)`가 `true`일 때만 `ReportPurgeService.purgeByAlertId(alertId)` 멱등 실행.
-    - `409 ALERT_RELEASED` 반환 (제보 DB 저장 및 사진 저장 `0건`).
+    - `409 ALERT_RELEASED` 반환 (`PENDING_REVIEW` 검증 전 경보는 파기 없이 없는 경보 번호와 동일한 응답, `HIDDEN_MISSING` 및 `HIDDEN_EXPIRED`는 등록 허용, DB 저장 및 사진 저장 `0건`).
 - **지원 콘텐츠 타입**: 단일 경로에서 **두 가지 모두** 지원한다.
   1. `application/json` (사진 없음 또는 사진 실패 시 선전송 폴백)
   2. `multipart/form-data` (`memo`, `lat`, `lng`, `seenAt`, 선택 `photo` 파트)
