@@ -297,3 +297,8 @@ T025 AlertCard.vue 출처 배지
 3. US5로 좌표
 4. US4로 관제 화면
 5. 12/23 시연 전까지 실데이터가 없으면 미검증 사유를 기록하고 001 모의 발령으로 시연한다(헌법 V)
+
+## Phase 9: Convergence
+
+- [X] T061 `../backend/src/main/java/com/ondongne/alert/sync/CollectedAlertUpserter.java`에서 긴급재난문자 경보가 착의 추출로 목격 장소(`alerts.last_seen_addr`)를 얻은 뒤에도 좌표 정밀도가 `REGION`이면 그 장소로 `KakaoGeocoder`를 다시 불러 찾으면 `EXACT`로 바꾸고, 못 찾으면 `REGION`을 유지한다. 같은 장소로 매 조회(2분)마다 다시 부르지 않게 한 번만 시도하고, `GeocodeFallbackTest`에 문자 경보 장소 채움 → `EXACT` 경우를 더한다 per FR-013, FR-014 (partial)
+- [X] T062 `../backend/src/main/java/com/ondongne/alert/sync/SourceStateService.java`의 `verify`가 착의 추출이 끝나지 않은(`PENDING`) 경보로 `CORRECT`를 받으면 거부하고([contracts/admin-sync.md](./contracts/admin-sync.md) 3절에 오류 코드를 더한다), `../frontend/src/components/admin/PendingAlertReview.vue`는 추출 중인 경보의 "변환 맞음" 버튼을 끄고 이유를 보인다. `SyncCallRecordTest`에 거부 경우를 더한다 per FR-010 (partial)

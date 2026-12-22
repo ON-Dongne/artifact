@@ -42,7 +42,7 @@
 ```
 
 - `result`: `CORRECT`이면 출처를 검증됨으로 바꾸고 `verifiedBy`·`verifiedAt`을 남기며, 그 출처의 `PENDING_REVIEW` 경보를 모두 `PUBLIC`으로 바꾼다. `WRONG`이면 출처를 미검증(`MAPPING_WRONG`)으로 두고 경보는 그대로 둔다.
-- `200`: 바뀐 출처 상태. `404 ALERT_NOT_FOUND`: 경보 없음 또는 다른 출처. `409 SOURCE_ALREADY_VERIFIED`.
+- `200`: 바뀐 출처 상태. `404 ALERT_NOT_FOUND`: 경보 없음 또는 다른 출처. `409 SOURCE_ALREADY_VERIFIED`. `409 EXTRACTION_PENDING`: 착의 추출이 끝나지 않은 경보로 `CORRECT`를 보냄(FR-010, 변환을 마친 결과만 확인한다. 추출 실패는 착의 미상으로 끝난 변환이라 받는다).
 
 ## 4. `POST /api/admin/incidents` — 같은 사건으로 연결
 
