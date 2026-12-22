@@ -92,12 +92,14 @@
 조회 실패: visibility·status·miss_count 변화 없음. source_states.consecutive_failures만 오른다.
 ```
 
-| visibility | 시민 목록 | 시민 상세 | 새 수색 참여 | 기존 수색 | 관제 화면 |
-| --- | --- | --- | --- | --- | --- |
-| `PUBLIC` | 보임 | 보임 | 가능 | 계속 | 보임 |
-| `PENDING_REVIEW` | 안 보임 | 404 | 불가 | 없음(공개 전) | "검증 대기" |
-| `HIDDEN_MISSING` | 안 보임 | 보임(`joinable: false`) | 불가 | 계속 | "목록에서 사라짐 · 확인 필요" |
-| `HIDDEN_EXPIRED` | 안 보임 | 보임(`joinable: false`) | 불가 | 계속 | "기한 만료 · 확인 필요" |
+| visibility | 시민 목록 | 시민 상세 | 새 수색 참여 | 기존 수색 | 제보·공개 밀집도·공개 실시간 | 관제 화면 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `PUBLIC` | 보임 | 보임 | 가능 | 계속 | 받음 | 보임 |
+| `PENDING_REVIEW` | 안 보임 | 404 | 불가 | 없음(공개 전) | 없는 경보로 거부(FR-005a) | "검증 대기" |
+| `HIDDEN_MISSING` | 안 보임 | 보임(`joinable: false`) | 불가 | 계속 | 받음(FR-018a) | "목록에서 사라짐 · 확인 필요" |
+| `HIDDEN_EXPIRED` | 안 보임 | 보임(`joinable: false`) | 불가 | 계속 | 받음(FR-018a) | "기한 만료 · 확인 필요" |
+
+판정 메서드(`isJoinable`, `isCitizenVisible`)는 [contracts/alerts-delta.md](./contracts/alerts-delta.md) 3절을 따른다.
 
 ## 4. 확인 규칙
 

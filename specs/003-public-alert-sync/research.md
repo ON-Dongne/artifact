@@ -108,11 +108,18 @@
 | 대상 | 결정 | 주인 |
 | --- | --- | --- |
 | 002 수색 시작 | `isActive` 대신 `isJoinable`을 쓴다(한 곳) | B가 002 코드에 반영, 003 MR에 확인 |
+| 004 시민 쪽 입구(제보 등록, 공개 밀집도, 공개 실시간 연결) | `isActive` 대신 `isCitizenVisible`을 쓴다. 검증 전 경보는 없는 경보와 같은 응답, 숨긴 경보는 받는다([contracts/alerts-delta.md](./contracts/alerts-delta.md) 3절, FR-005a·018a) | B가 004 코드와 테스트에 반영, 003 MR에 확인 |
 | 004 관제 지표 | 화면이 `GET /api/admin/metrics`(004)를 따로 부른다. 004 병합 전에는 목 데이터 | B |
 | 004 제보 피드·밀집도 | S-08에 끼울 자리만 둔다. 부품은 004 | B |
-| 004의 `AdminDashboardView.vue` 수정 | 004 frontend 브랜치가 이 파일을 크게 고쳤다. S-08 화면은 A 소유라, 004 부품은 `components/admin/`로 옮기고 화면에는 끼우기만 하도록 B와 맞춘다 | A·B 협의 |
+| 004의 `AdminDashboardView.vue` 수정 | 아래 6-1 | A(화면), B(부품) |
 | 005 해제 | 해제 버튼 자리("준비 중")만. `RELEASED` 행은 003이 건드리지 않는다 | A(005) |
 | 인증·권한 | `/api/admin/**`는 B의 보안 설정 그대로 | B |
+
+### 6-1. S-08 화면을 고치는 순서
+
+- **결정**: S-08(`../frontend/src/views/admin/AdminDashboardView.vue`)은 004 frontend MR이 병합된 뒤 그 파일 위에서 고친다. 004 부품(`components/admin/AdminReportFeed.vue`, `components/search/DensityLayer.vue`)은 003이 고치지 않고 끼우기만 한다. 004 병합 전에 003 화면 작업을 시작하면 KPI, 동기화 상태, 지도, 탭을 `components/admin/` 아래 새 부품 파일로 먼저 만들고, 화면 파일은 004 병합 뒤 한 번에 고친다.
+- **근거**: 004 frontend 브랜치가 이 파일을 크게 고쳤다(2026-12-22 확인, 600줄 넘게 바뀜). 화면 파일은 A 소유지만(기능 분담 7장), 같은 파일을 둘이 동시에 다시 만들면 충돌이 크고 004 부품 연결이 끊긴다.
+- **검토한 대안**: 003이 먼저 화면을 다시 만들고 004가 다시 맞춘다. 004가 먼저 끝나 있어 B의 작업을 되돌리게 되므로 버렸다.
 
 ## 7. 화면
 

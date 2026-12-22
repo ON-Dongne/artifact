@@ -9,7 +9,7 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 
 **Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
 
-**Tests**: spec "확인 방법"이 요청한 서버 자동 테스트 T-4~T-8만 만든다([quickstart.md](./quickstart.md) 자동 테스트 표). 화면 동작은 quickstart 재현 절차로 상대(B)가 확인한다.
+**Tests**: spec "확인 방법"이 요청한 서버 자동 테스트 T-4~T-9만 만든다([quickstart.md](./quickstart.md) 자동 테스트 표). 검증 전 경보의 제보·공개 밀집도·공개 실시간 거부와 숨긴 경보의 새 수색 거부는 차단을 반영하는 B의 002·004 짝 MR에 테스트를 둔다(T039, T059). 화면 동작은 quickstart 재현 절차로 상대(B)가 확인한다.
 
 **Organization**: 사용자 스토리별로 묶는다. 각 스토리는 따로 구현하고 따로 확인할 수 있다.
 
@@ -25,7 +25,7 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 - 서버: `../backend/` · Java 패키지 경로 `../backend/src/main/java/com/ondongne/`. 003 수집 코드는 `alert/sync/`, 관제는 `admin/`
 - 화면: `../frontend/src/`
 - 브랜치와 MR: Phase 1·2는 `feature/003-base`, 스토리마다 `feature/003-us1`… 서버와 화면이 같이 바뀌면 두 MR이 서로를 적는다.
-- `../frontend/src/api/client.js`, 레이아웃, 라우터 가드, 002 수색 코드, 004 부품은 B 소유라 고치지 않는다(research 6절). B가 고칠 것은 MR에 짝 작업으로 적는다.
+- `../frontend/src/api/client.js`, 레이아웃, 라우터 가드, 002 수색 코드, 004 코드와 부품은 B 소유라 고치지 않는다(research 6절). B가 고칠 것은 MR에 짝 작업으로 적는다.
 - 키 값은 코드·MR·대화·로그에 적지 않는다.
 
 ---
@@ -56,7 +56,7 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 
 ### 001 조회 수정 (C3 변경 계약)
 
-- [ ] T009 `../backend/src/main/java/com/ondongne/alert/application/AlertQueryService.java`의 목록을 `ACTIVE`·`PUBLIC`만, 반경 조회는 `coord_precision <> NONE`만, 상세·사진은 `ACTIVE`이고 `PENDING_REVIEW`가 아닌 것만으로 바꾸고, `isJoinable(long alertId)`를 더한다. `isActive`는 그대로 둔다 ([contracts/alerts-delta.md](./contracts/alerts-delta.md) 1~3절, research 3-1·3-2)
+- [ ] T009 `../backend/src/main/java/com/ondongne/alert/application/AlertQueryService.java`의 목록을 `ACTIVE`·`PUBLIC`만, 반경 조회는 `coord_precision <> NONE`만, 상세·사진은 `ACTIVE`이고 `PENDING_REVIEW`가 아닌 것만으로 바꾸고, `isJoinable(long alertId)`와 `isCitizenVisible(long alertId)`를 더한다. 두 메서드의 조건은 contracts/alerts-delta.md 3절 표를 따르고(data-model.md `alerts.visibility`), 상세·사진 필터는 `isCitizenVisible`과 같은 조건으로 맞춘다. `isActive`, `isReleased`는 그대로 둔다 ([contracts/alerts-delta.md](./contracts/alerts-delta.md) 1~3절, research 3-1·3-2, FR-005a)
 - [ ] T010 `../backend/src/main/java/com/ondongne/alert/api/dto/AlertSummaryResponse.java`, `AlertDetailResponse.java`에 `sources`, `coordPrecision`, `joinable`(상세)를 더하고, 좌표·장소·거리·`missingAt`의 `null`을 허용하며, `sourceLabel`에 두 출처 이름을 더한다 (contracts/alerts-delta.md)
 - [ ] T011 [P] `../frontend/src/api/alerts.js`의 목 데이터(`VITE_USE_MOCK=true`)에 `sources`, `coordPrecision`, `joinable` 필드와 수집 경보 예시 1건을 더한다
 
@@ -69,8 +69,9 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 ### 테스트 기반
 
 - [ ] T015 [P] `../backend/src/test/java/com/ondongne/alert/sync/SyncTestSupport.java`에 Testcontainers PostgreSQL, `MockRestServiceServer`로 고정 파일(T004)을 돌려주는 도우미, 수색 기록을 직접 넣는 도우미(002 테이블에 행 추가)를 만든다
+- [ ] T058 [P] `../backend/src/test/java/com/ondongne/alert/application/CitizenVisibilityRuleTest.java`(T-9): `PUBLIC`, `PENDING_REVIEW`, `HIDDEN_MISSING`, `HIDDEN_EXPIRED`, `RELEASED`, 없는 번호마다 `isActive`, `isCitizenVisible`, `isJoinable`이 contracts/alerts-delta.md 3절 표대로 나오고, `PENDING_REVIEW` 경보의 상세·사진 응답이 없는 번호와 같은 `404 ALERT_NOT_FOUND`인지 확인한다. T009보다 먼저 쓰고 실패를 확인한다 (FR-005a, FR-018a)
 
-**Checkpoint**: `./gradlew test`가 기존 61개를 포함해 통과하고, 마이그레이션 후 001 시드·모의 경보가 그대로 목록에 나온다. `feature/003-base`로 병합하고 B에게 `isJoinable` 계약을 알린다.
+**Checkpoint**: `./gradlew test`에서 기존 테스트가 전부 통과하고 T-9가 통과하며, 마이그레이션 후 001 시드·모의 경보가 그대로 목록에 나온다. `feature/003-base`로 병합하고 B에게 `isJoinable`·`isCitizenVisible` 계약을 알린다.
 
 ---
 
@@ -98,9 +99,13 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 ### 화면
 
 - [ ] T025 [P] [US1] `../frontend/src/components/alert/AlertCard.vue`에 출처 배지(긴급재난문자, 안전Dream, 둘 다)를 더한다. TEST 배지와 겹치지 않게 하고 360px에서 넘치지 않게 한다
-- [ ] T026 [US1] `../frontend/src/views/AlertDetailView.vue`에 `sourceLabel`과 `missingAt` 미상 표시를 더하고, `joinable`이 `false`면 수색 참여 버튼 자리에 "현재 새 참여를 받지 않는 경보" 안내를 보여 준다(버튼 컴포넌트는 B 것, 끄는 값만 넘긴다)
+- [ ] T026 [US1] `../frontend/src/views/AlertDetailView.vue`에 `sourceLabel`과 `missingAt` 미상 표시를 더하고, `joinable`이 `false`면 수색 참여 버튼 자리에 "현재 새 참여를 받지 않는 경보" 안내를 보여 준다(버튼 컴포넌트는 B 것, 끄는 값만 넘긴다). 숨긴 경보에서도 제보·112 버튼은 그대로 둔다 (FR-018a)
 
-**Checkpoint**: T-6이 통과한다. 검증된 출처로 고정 응답을 돌리면 휴대폰 홈과 상세에 출처 배지가 보인다.
+### B 짝 작업
+
+- [ ] T059 [US1] 004 시민 쪽 입구 세 곳(`ReportService` 제보 등록, `DensityQueryService` 공개 밀집도, `PublicAlertWebSocketHandler` 공개 실시간 연결)이 `isActive` 대신 `isCitizenVisible`을 쓰고, 검증 전 경보에 없는 경보 번호와 같은 응답을 주도록 B에게 요청하는 내용을 003 서버 MR 본문에 적는다. 같은 MR에 거부를 확인하는 서버 자동 테스트를 두도록 요청하고, B의 반영 MR 번호와 테스트 결과를 받아 적는다(코드와 테스트는 B가 고친다). `isReleased` 자가 파기 경로는 그대로 둔다. 파일: 003 backend MR 본문 (contracts/alerts-delta.md 3절, FR-005a, FR-018a)
+
+**Checkpoint**: T-6이 통과한다. 검증된 출처로 고정 응답을 돌리면 휴대폰 홈과 상세에 출처 배지가 보인다. B의 `isCitizenVisible` 반영 MR(T059)이 병합되기 전에는 FR-005a를 완료로 적지 않는다. 반영 후 검증 전 경보 번호로 제보, 공개 밀집도, 공개 실시간 연결을 시도하면 없는 경보와 같은 응답을 받는다.
 
 ---
 
@@ -146,9 +151,9 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 
 ### B 짝 작업
 
-- [ ] T039 [US3] 002 수색 시작이 `isActive` 대신 `isJoinable`을 쓰도록 B에게 요청하는 내용을 003 서버 MR 본문에 적고, B의 반영 MR 번호를 받아 적는다(코드는 B가 고친다). 파일: 003 backend MR 본문 (contracts/alerts-delta.md 3절, FR-018a)
+- [ ] T039 [US3] 002 수색 시작이 `isActive` 대신 `isJoinable`을 쓰고, 검증 전 경보는 `404 ALERT_NOT_FOUND`, 숨긴 경보는 `409 ALERT_NOT_JOINABLE`로 거부하도록 B에게 요청하는 내용을 003 서버 MR 본문에 적는다. 화면(`SearchJoinAction.vue`)이 `ALERT_NOT_JOINABLE`을 해제로 처리하지 않고 안내만 보이도록, 그리고 숨긴 경보의 새 수색 거부와 기존 수색 유지를 확인하는 서버 자동 테스트를 같은 MR에 두도록 함께 요청한다. B의 반영 MR 번호와 테스트 결과를 받아 적는다(코드와 테스트는 B가 고친다). 파일: 003 backend MR 본문 (contracts/alerts-delta.md 3절, FR-018a)
 
-**Checkpoint**: T-4·T-7이 통과한다. B의 `isJoinable` 반영 MR이 병합되기 전에는 US3를 완료로 적지 않는다. 반영 후 숨긴 경보로 새 수색 시작이 거부되고 기존 수색은 계속된다.
+**Checkpoint**: T-4·T-7이 통과한다. B의 `isJoinable` 반영 MR과 그 테스트가 병합되기 전에는 US3를 완료로 적지 않는다. 반영 후 숨긴 경보로 새 수색 시작이 거부되고 기존 수색은 계속된다.
 
 ---
 
@@ -174,9 +179,9 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 - [ ] T045 [P] [US4] `../frontend/src/components/admin/AdminAlertMap.vue`: 001 카카오 지도로 진행 중 경보 핀, TEST는 다른 색, `REGION`은 점선 원, `NONE`은 핀 없음. 004 밀집도 레이어를 끼울 슬롯을 둔다 (FR-023)
 - [ ] T046 [P] [US4] `../frontend/src/components/admin/PendingAlertReview.vue`(원문·좌표·실종자 정보·착의와 "변환 맞음/틀림"), `HiddenAlertList.vue`("목록에서 사라짐 · 확인 필요", "기한 만료 · 확인 필요"), `IncidentLinkPanel.vue`(두 경보 연결·풀기) (FR-010·018b·019a)
 - [ ] T047 [P] [US4] `../frontend/src/components/admin/ReleaseButtonSlot.vue`: 누르면 "준비 중" 안내만 보인다(005가 바꿈) (FR-024)
-- [ ] T048 [US4] `../frontend/src/views/admin/AdminDashboardView.vue`를 다시 만든다: KPI·동기화 상태, 지도, 탭(검증 대기, 확인 필요, 사건 연결, 제보 피드 슬롯), 30초마다 다시 불러오기. 제보 피드는 004 `AdminReportFeed`가 있으면 끼우고 없으면 빈 자리 안내. 시작 전에 004 frontend 브랜치의 이 파일 변경을 B와 맞춰 004 부품이 `components/admin/`로 옮겨졌는지 확인한다 (research 6·7절)
+- [ ] T048 [US4] 004 frontend MR(`feature/004-density-report`)이 병합된 뒤, 그 버전의 `../frontend/src/views/admin/AdminDashboardView.vue` 위에서 S-08을 고친다: KPI·동기화 상태, 지도, 탭(검증 대기, 확인 필요, 사건 연결, 제보 피드), 30초마다 다시 불러오기. T044~T047 부품을 끼우고, 004 부품(`../frontend/src/components/admin/AdminReportFeed.vue`, `../frontend/src/components/search/DensityLayer.vue`)은 고치지 않고 끼우기만 한다. 004 병합 전에는 이 파일을 고치지 않고 T044~T047 부품만 만든다 (research 6-1·7절)
 
-**Checkpoint**: T-8이 통과하고 quickstart R1·R2·R4·R5·R6이 통과한다(실데이터가 없는 부분은 MR에 사유).
+**Checkpoint**: T-8이 통과하고 quickstart R1·R2·R4·R5·R6이 통과한다(실데이터가 없는 부분은 MR에 사유). 004 frontend MR이 병합되기 전에는 T048을 시작하지 않는다.
 
 ---
 
@@ -211,24 +216,24 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 
 - **Setup (Phase 1)**: 바로 시작한다. T003(실제 응답 확인)은 키가 있어야 하고, 없으면 사유만 적고 다음으로 간다
 - **Foundational (Phase 2)**: Setup 다음이고 모든 스토리를 막는다
-- **US1 (Phase 3)**: Phase 2 다음. T017·T018은 T003의 필드 확정이 필요하다
+- **US1 (Phase 3)**: Phase 2 다음. T017·T018은 T003의 필드 확정이 필요하다. FR-005a 완료는 B의 004 반영 MR(T059)이 필요하다
 - **US2 (Phase 4)**: Phase 2 다음. 검증 흐름 확인에는 US1 수집이 있어야 한다
 - **US3 (Phase 5)**: US1의 T022 다음(같은 upsert 파일을 고친다)
-- **US4 (Phase 6)**: 서버는 US2·US3 서비스 다음, 화면은 Phase 2 다음 목 데이터로 시작할 수 있다
+- **US4 (Phase 6)**: 서버는 US2·US3 서비스 다음, 화면 부품(T043~T047)은 Phase 2 다음 목 데이터로 시작할 수 있다. T048은 004 frontend MR 병합 뒤
 - **US5 (Phase 7)**: US1의 T022 다음
 - **Polish (Phase 8)**: 원하는 스토리가 끝난 뒤
 
 ### User Story Dependencies
 
-- **US1 (P1)**: Phase 2만 필요. MVP
+- **US1 (P1)**: Phase 2만 필요. MVP. 004 짝 작업(T059)은 B
 - **US2 (P1)**: 기록은 독립, 검증 확인은 US1 수집 결과를 쓴다
 - **US3 (P1)**: US1의 upsert를 보강한다. 002 짝 작업(T039)은 B
-- **US4 (P2)**: US2·US3의 관리자 메서드를 화면에 연결한다. 004 부품은 B
+- **US4 (P2)**: US2·US3의 관리자 메서드를 화면에 연결한다. 004 부품은 B. 화면 파일(T048)은 004 frontend MR 병합 뒤
 - **US5 (P2)**: US1의 upsert에 좌표를 더한다
 
 ### Within Each User Story
 
-- 요청된 테스트(T-4~T-8)를 먼저 쓰고 실패를 확인한다
+- 요청된 테스트(T-4~T-9)를 먼저 쓰고 실패를 확인한다
 - 클라이언트·도메인 → 서비스 → 컨트롤러 → 화면 API 함수 → 화면 순서다
 
 ### MR 묶음
@@ -236,19 +241,19 @@ description: "003 공공 실종경보 자동 수집과 관제 화면 작업 목�
 | MR | 저장소 | 작업 |
 | --- | --- | --- |
 | `docs/003-public-alert-sync` | artifact | T003, T056의 문서 |
-| `feature/003-base` | backend | T001, T002, T004~T010, T012~T015 |
+| `feature/003-base` | backend | T001, T002, T004~T010, T012~T015, T058 |
 | `feature/003-base` | frontend | T011 |
-| `feature/003-us1` | backend + frontend | T016~T026 |
+| `feature/003-us1` | backend + frontend | T016~T026, T059(MR 본문) |
 | `feature/003-us2` | backend | T027~T031 |
 | `feature/003-us3` | backend | T032~T039 |
-| `feature/003-us4` | backend + frontend | T040~T048 |
+| `feature/003-us4` | backend + frontend | T040~T047. T048은 004 frontend 병합 뒤 같은 MR에 더하거나 따로 올린다 |
 | `feature/003-us5` | backend + frontend | T049~T052 |
 | 마무리 | backend MR 본문 | T053~T055, T057 |
 
 ### Parallel Opportunities
 
 - Phase 1: T002와 T004(T003 다음)
-- Phase 2: T006·T008·T011·T013·T015
+- Phase 2: T006·T008·T011·T013·T015·T058
 - US1: T016~T021 동시, 화면 T025
 - US2: T027·T030·T031
 - US3: T032·T033
