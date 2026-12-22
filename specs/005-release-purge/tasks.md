@@ -34,8 +34,8 @@ description: "005 경보 공식 해제와 원자료 파기 작업 목록"
 
 **Purpose**: 선행 조건 확인과 설정
 
-- [ ] T001 003 base와 004 backend!14가 `../backend` master에 병합됐는지 확인하고, 004의 `SearchDensityPurgeService.purgeByAlertId`, `ReportPurgeService.purgeByAlertId`, `AlertRealtimePublisher.publishAlertReleased` 이름과 결과 모양이 [contracts/domain-calls.md](./contracts/domain-calls.md) 1장과 같은지 대조한다. 다르면 domain-calls.md를 먼저 고친다. `../frontend` master에 003 관제 화면(`AdminDashboardView.vue`의 `ReleaseButtonSlot`)이 병합됐는지도 확인한다. 서버 쪽이 병합 전이면 이 단계에서 멈추고, 화면 쪽만 병합 전이면 서버 작업만 진행하고 T019~T021, T033, T041, T042는 병합 뒤로 미룬다(plan 선행 조건)
-- [ ] T002 [P] `../backend/src/main/resources/application.yml`에 `ondongne.release.retry-interval`(30s), `verify-delay`(30s), `max-backoff`(5m), `scheduler-enabled`(true)를 더하고, `../backend/src/test/resources/application-test.yml`에는 `ondongne.release.scheduler-enabled: false`를 둔다([contracts/admin-release.md](./contracts/admin-release.md) 5장)
+- [X] T001 003 base와 004 backend!14가 `../backend` master에 병합됐는지 확인하고, 004의 `SearchDensityPurgeService.purgeByAlertId`, `ReportPurgeService.purgeByAlertId`, `AlertRealtimePublisher.publishAlertReleased` 이름과 결과 모양이 [contracts/domain-calls.md](./contracts/domain-calls.md) 1장과 같은지 대조한다. 다르면 domain-calls.md를 먼저 고친다. `../frontend` master에 003 관제 화면(`AdminDashboardView.vue`의 `ReleaseButtonSlot`)이 병합됐는지도 확인한다. 서버 쪽이 병합 전이면 이 단계에서 멈추고, 화면 쪽만 병합 전이면 서버 작업만 진행하고 T019~T021, T033, T041, T042는 병합 뒤로 미룬다(plan 선행 조건)
+- [X] T002 [P] `../backend/src/main/resources/application.yml`에 `ondongne.release.retry-interval`(30s), `verify-delay`(30s), `max-backoff`(5m), `scheduler-enabled`(true)를 더하고, `../backend/src/test/resources/application-test.yml`에는 `ondongne.release.scheduler-enabled: false`를 둔다([contracts/admin-release.md](./contracts/admin-release.md) 5장)
 
 ---
 
@@ -45,15 +45,15 @@ description: "005 경보 공식 해제와 원자료 파기 작업 목록"
 
 **⚠️ CRITICAL**: 이 단계가 끝나기 전에는 스토리 작업을 시작하지 않는다
 
-- [ ] T003 `../backend/src/main/resources/db/migration/alert/V202612231000__release_purge.sql`을 만든다. `alerts.raw_message`의 `NOT NULL` 해제와 CHECK 교체([data-model.md](./data-model.md) `alerts.raw_message`), `alert_releases` 생성(`alert_releases.release_id`, `alert_releases.alert_id`, `alert_releases.release_group_id`, `alert_releases.released_by`, `alert_releases.reason`, `alert_releases.source`, `alert_releases.is_test`, `alert_releases.released_at`, `alert_releases.purge_status`, `alert_releases.next_attempt_at`, `alert_releases.verify_after`, `alert_releases.completed_at`와 인덱스, CHECK), `release_purge_steps` 생성(`release_purge_steps.release_id`, `release_purge_steps.domain`, `release_purge_steps.status`, `release_purge_steps.deleted_count`, `release_purge_steps.detail`, `release_purge_steps.attempts`, `release_purge_steps.last_attempt_at`, `release_purge_steps.last_error`, PK). 001, 003 마이그레이션 파일은 고치지 않는다
-- [ ] T004 [P] `{main}/alert/domain/`에 열거형 4개를 만든다: `ReleaseReason`(data-model.md `alert_releases.reason`), `PurgeStatus`(data-model.md `alert_releases.purge_status`), `PurgeDomain`(data-model.md `release_purge_steps.domain`), `StepStatus`(data-model.md `release_purge_steps.status`). `PurgeStatus`에 화면 문구 매핑(data-model.md 4장)을 주석으로 둔다
-- [ ] T005 `{main}/alert/domain/AlertRelease.java`, `{main}/alert/domain/ReleasePurgeStep.java` 엔티티를 만든다(T004 이후). 상태 전이(data-model.md 3장)를 메서드로 두고 허용되지 않는 전이는 예외로 막는다. `ReleasePurgeStep.last_error`(data-model.md `release_purge_steps.last_error`)에는 예외의 짧은 클래스 이름만 넣는다
-- [ ] T006 `{main}/alert/infra/AlertReleaseRepository.java`(경보 번호로 찾기, 묶음 번호로 찾기, `next_attempt_at <= now`인 미완료 해제를 `FOR UPDATE SKIP LOCKED`로 잡기, `released_at DESC, release_id DESC` 쪽 조회), `{main}/alert/infra/ReleasePurgeStepRepository.java`를 만든다(T005 이후)
-- [ ] T007 [P] `{main}/alert/infra/AlertRepository.java`에 경보 한 건을 `FOR UPDATE`로 읽는 조회와, 같은 `incident_id`의 `ACTIVE` 경보를 `FOR UPDATE`로 읽는 조회를 더한다([contracts/domain-calls.md](./contracts/domain-calls.md) 3장)
-- [ ] T008 [P] `{main}/alert/infra/LocalPhotoStorage.java`에 `delete(String relativePath)`를 더한다. 없는 파일은 `false`로 성공, 업로드 폴더 밖 경로는 거부, 삭제 실패는 예외(domain-calls.md 3장)
-- [ ] T009 [P] `{main}/alert/domain/Alert.java`에 원자료를 비우는 메서드를 더한다. `RELEASED`일 때만 허용하고 `raw_message`, `last_seen_addr`, `last_seen_lat`, `last_seen_lng`, `region_name`을 비우며 `coord_precision`을 `NONE`으로 바꾼다(data-model.md `alerts.raw_message`, `alerts.coord_precision`, research 4)
-- [ ] T010 [P] `{main}/common/error/ErrorCode.java`에 `RELEASE_ALREADY_COMPLETED`(409)를 더한다([contracts/admin-release.md](./contracts/admin-release.md) 4장)
-- [ ] T011 [P] `{main}/alert/release/step/PurgeStepExecutor.java`와 `StepResult` 레코드를 만든다(domain-calls.md 1장 "단계 실행기 모양")
+- [X] T003 `../backend/src/main/resources/db/migration/alert/V202612231000__release_purge.sql`을 만든다. `alerts.raw_message`의 `NOT NULL` 해제와 CHECK 교체([data-model.md](./data-model.md) `alerts.raw_message`), `alert_releases` 생성(`alert_releases.release_id`, `alert_releases.alert_id`, `alert_releases.release_group_id`, `alert_releases.released_by`, `alert_releases.reason`, `alert_releases.source`, `alert_releases.is_test`, `alert_releases.released_at`, `alert_releases.purge_status`, `alert_releases.next_attempt_at`, `alert_releases.verify_after`, `alert_releases.completed_at`와 인덱스, CHECK), `release_purge_steps` 생성(`release_purge_steps.release_id`, `release_purge_steps.domain`, `release_purge_steps.status`, `release_purge_steps.deleted_count`, `release_purge_steps.detail`, `release_purge_steps.attempts`, `release_purge_steps.last_attempt_at`, `release_purge_steps.last_error`, PK). 001, 003 마이그레이션 파일은 고치지 않는다
+- [X] T004 [P] `{main}/alert/domain/`에 열거형 4개를 만든다: `ReleaseReason`(data-model.md `alert_releases.reason`), `PurgeStatus`(data-model.md `alert_releases.purge_status`), `PurgeDomain`(data-model.md `release_purge_steps.domain`), `StepStatus`(data-model.md `release_purge_steps.status`). `PurgeStatus`에 화면 문구 매핑(data-model.md 4장)을 주석으로 둔다
+- [X] T005 `{main}/alert/domain/AlertRelease.java`, `{main}/alert/domain/ReleasePurgeStep.java` 엔티티를 만든다(T004 이후). 상태 전이(data-model.md 3장)를 메서드로 두고 허용되지 않는 전이는 예외로 막는다. `ReleasePurgeStep.last_error`(data-model.md `release_purge_steps.last_error`)에는 예외의 짧은 클래스 이름만 넣는다
+- [X] T006 `{main}/alert/infra/AlertReleaseRepository.java`(경보 번호로 찾기, 묶음 번호로 찾기, `next_attempt_at <= now`인 미완료 해제를 `FOR UPDATE SKIP LOCKED`로 잡기, `released_at DESC, release_id DESC` 쪽 조회), `{main}/alert/infra/ReleasePurgeStepRepository.java`를 만든다(T005 이후)
+- [X] T007 [P] `{main}/alert/infra/AlertRepository.java`에 경보 한 건을 `FOR UPDATE`로 읽는 조회와, 같은 `incident_id`의 `ACTIVE` 경보를 `FOR UPDATE`로 읽는 조회를 더한다([contracts/domain-calls.md](./contracts/domain-calls.md) 3장)
+- [X] T008 [P] `{main}/alert/infra/LocalPhotoStorage.java`에 `delete(String relativePath)`를 더한다. 없는 파일은 `false`로 성공, 업로드 폴더 밖 경로는 거부, 삭제 실패는 예외(domain-calls.md 3장)
+- [X] T009 [P] `{main}/alert/domain/Alert.java`에 원자료를 비우는 메서드를 더한다. `RELEASED`일 때만 허용하고 `raw_message`, `last_seen_addr`, `last_seen_lat`, `last_seen_lng`, `region_name`을 비우며 `coord_precision`을 `NONE`으로 바꾼다(data-model.md `alerts.raw_message`, `alerts.coord_precision`, research 4)
+- [X] T010 [P] `{main}/common/error/ErrorCode.java`에 `RELEASE_ALREADY_COMPLETED`(409)를 더한다([contracts/admin-release.md](./contracts/admin-release.md) 4장)
+- [X] T011 [P] `{main}/alert/release/step/PurgeStepExecutor.java`와 `StepResult` 레코드를 만든다(domain-calls.md 1장 "단계 실행기 모양")
 
 **Checkpoint**: 테이블, 도메인 값, 저장소가 준비됐다. 스토리 작업을 시작할 수 있다
 
@@ -78,7 +78,7 @@ description: "005 경보 공식 해제와 원자료 파기 작업 목록"
 - [ ] T015 [US1] `{main}/alert/release/AlertReleaseService.java`: 대상 경보와 같은 `incident_id`의 `ACTIVE` 경보를 잠그고 모두 `release(now)`, 경보마다 해제 기록과 단계 4개(`PENDING`)를 한 트랜잭션에서 만든다. 이미 `RELEASED`면 아무것도 만들지 않고 기존 묶음을 돌려준다(research 1, FR-006). 기록 값은 data-model.md `alert_releases.alert_id`, `alert_releases.release_group_id`, `alert_releases.released_by`, `alert_releases.reason`, `alert_releases.source`, `alert_releases.is_test`, `alert_releases.released_at`, `alert_releases.verify_after`, `alert_releases.purge_status`(`IN_PROGRESS`)를 따른다
 - [ ] T016 [US1] `{main}/alert/release/ReleasePurgeRunner.java`의 첫 시도 흐름을 만든다. 해제 커밋 뒤 등록된 단계 실행기를 차례로 부르고, 끝나면 성공 여부와 상관없이 경보마다 `AlertRealtimePublisher.publishAlertReleased`를 한 번 부른다. 통지 예외는 잡아 `alertId`와 예외 이름만 로그에 남긴다(research 3, FR-014)
 - [ ] T017 [US1] `{main}/alert/api/AdminReleaseController.java`와 `{main}/alert/api/dto/`의 `ReleaseRequest`, `ReleaseGroupResponse`, `ReleaseItemResponse`, `PurgeStepResponse`로 `POST /api/admin/alerts/{alertId}/release`를 만든다. 서비스 해제 → Runner 첫 시도 → 응답 순서([contracts/admin-release.md](./contracts/admin-release.md) 1장)
-- [ ] T018 [P] [US1] `../frontend/src/api/admin.js`에 `releaseAlert(alertId, reason)`를 더한다
+- [ ] T018 [P] [US1] `../frontend/src/api/admin.js`의 기존 `releaseAlert(alertId)`(001 화면 때 만든 목, `PATCH`, 호출처 없음)를 `releaseAlert(alertId, reason)`로 바꿔 `POST /api/admin/alerts/{alertId}/release`를 부르게 하고, 목 `mockRelease`도 응답 모양([contracts/admin-release.md](./contracts/admin-release.md) 1장)에 맞춘다
 - [ ] T019 [P] [US1] `../frontend/src/components/admin/ReleaseConfirmDialog.vue`: 대상 요약(가린 이름, 지역, 발령 시각), 003 `GET /api/admin/alerts`의 `incidentId`로 센 "묶인 경보 N건도 함께 해제", 되돌릴 수 없음 안내, 근거 세 값 선택, 취소. 360px에서 가로 스크롤 없이, 누르는 영역 44px 이상(FR-001, FR-023)
 - [ ] T020 [US1] `../frontend/src/components/admin/ReleaseButton.vue`: 003 `ReleaseButtonSlot` 자리를 채워 확인 단계를 열고, 확정 뒤 결과(파기 상태 문구, data-model.md 4장)를 보여 준다. 실패 응답은 토스트로 알린다(T019 이후)
 - [ ] T021 [US1] `../frontend/src/views/admin/AdminDashboardView.vue`에서 `ReleaseButtonSlot`을 `ReleaseButton`으로 바꾸고, 해제 성공 뒤 관제 경보 목록을 다시 불러온다. 003 관제 화면 병합 뒤 그 파일 위에서 고친다(domain-calls.md 4장)
@@ -123,11 +123,11 @@ description: "005 경보 공식 해제와 원자료 파기 작업 목록"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T034 [P] [US3] `{test}/alert/release/ReleaseRaceTest.java`: T-2 해제 뒤 수색 시작, 위치 전송, 수색 종료가 `409 ALERT_RELEASED`, 제보 등록이 `409 ALERT_RELEASED`다. T-6 (1) 해제 뒤 도착한 착의 추출 결과는 저장되지 않는다. (2) 같은 출처 레코드 번호로 다시 수집해도 경보가 `ACTIVE`로 되살아나지 않는다(003 upsert). (3) 첫 파기 뒤 커밋된 위치 기록은 확인 파기가 지우고, 그 주기에는 `COMPLETED`가 되지 않는다. (4) 해제 뒤 공개 실시간 연결은 즉시 `ALERT_RELEASED`를 받는다. (5) 동기화 실패, 안전Dream 2회 연속 누락, 표시 기한 만료, "발견 시 112 신고" 문구가 든 긴급재난문자를 수집해도 경보는 `ACTIVE`이고 해제 기록이 0건이다(FR-004, FR-005, SC-004)
+- [ ] T034 [P] [US3] `{test}/alert/release/ReleaseRaceTest.java`: T-2 해제 뒤 수색 시작, 위치 전송, 수색 종료가 `409 ALERT_RELEASED`, 제보 등록이 `409 ALERT_RELEASED`다. T-6 (1) 해제 뒤 도착한 착의 추출 결과는 저장되지 않고, 목격 장소와 좌표도 다시 채워지지 않는다(003 T061). (2) 같은 출처 레코드 번호로 다시 수집해도 경보가 `ACTIVE`로 되살아나지 않는다(003 upsert). (3) 첫 파기 뒤 커밋된 위치 기록은 확인 파기가 지우고, 그 주기에는 `COMPLETED`가 되지 않는다. (4) 해제 뒤 공개 실시간 연결은 즉시 `ALERT_RELEASED`를 받는다. (5) 동기화 실패, 안전Dream 2회 연속 누락, 표시 기한 만료, "발견 시 112 신고" 문구가 든 긴급재난문자를 수집해도 경보는 `ACTIVE`이고 해제 기록이 0건이다(FR-004, FR-005, SC-004)
 
 ### Implementation for User Story 3
 
-- [ ] T035 [US3] `{main}/alert/application/AppearanceExtractionService.java`: 결과 저장 트랜잭션에서 `alerts` 행을 `FOR UPDATE`로 다시 읽어 `RELEASED`면 저장하지 않고 `skipped_released`로 로그를 남긴다(research 5)
+- [ ] T035 [US3] `{main}/alert/application/AppearanceExtractionService.java`: 결과 저장 트랜잭션에서 `alerts` 행을 `FOR UPDATE`로 다시 읽어 `RELEASED`면 저장하지 않고 `skipped_released`로 로그를 남긴다(research 5). 착의와 함께 실종자 항목·목격 장소 채우기(`fillPerson`)도 하지 않고, 003 T061의 `LastSeenPlaceFilledEvent`(목격 장소로 좌표 다시 찾기)도 보내지 않는다
 
 **Checkpoint**: 늦은 요청과 재접속 경합이 모두 막힌다
 
