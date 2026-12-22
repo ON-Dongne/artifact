@@ -95,21 +95,21 @@ description: "005 경보 공식 해제와 원자료 파기 작업 목록"
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T022 [P] [US2] `{test}/alert/release/AlertPurgeServiceTest.java`: 해제된 경보의 사진 파일, `missing_persons`, `appearances`가 지워지고 `alerts` 원자료 열이 비며 `coord_precision`이 `NONE`이다. 사진이 이미 없으면 성공, 삭제 실패면 예외이고 DB는 그대로다
-- [ ] T023 [P] [US2] `{test}/alert/release/ReleasePurgeFlowTest.java`: T-4 실패하는 단계 실행기를 끼우면 `RETRY_NEEDED`이고 완료로 표시되지 않는다. 실패 원인을 없애고 다시 돌리면 `VERIFYING`, `verify_after`가 지난 뒤 확인 파기에서 0건이면 `COMPLETED`. 새 Runner 인스턴스(재시작 흉내)가 미완료 해제를 이어서 끝낸다. 통지 발행이 예외를 던져도 단계 결과 저장과 완료 판정이 그대로 진행된다(FR-014)
-- [ ] T024 [P] [US2] `{test}/alert/release/ReleaseIdempotencyTest.java`: T-3 같은 경보를 두 번 해제하면 두 번째 응답이 `alreadyReleased: true`이고 해제 기록은 한 건, 단계 건수는 늘지 않는다. 두 요청을 동시에 보내도 기록은 한 건이다
+- [X] T022 [P] [US2] `{test}/alert/release/AlertPurgeServiceTest.java`: 해제된 경보의 사진 파일, `missing_persons`, `appearances`가 지워지고 `alerts` 원자료 열이 비며 `coord_precision`이 `NONE`이다. 사진이 이미 없으면 성공, 삭제 실패면 예외이고 DB는 그대로다
+- [X] T023 [P] [US2] `{test}/alert/release/ReleasePurgeFlowTest.java`: T-4 실패하는 단계 실행기를 끼우면 `RETRY_NEEDED`이고 완료로 표시되지 않는다. 실패 원인을 없애고 다시 돌리면 `VERIFYING`, `verify_after`가 지난 뒤 확인 파기에서 0건이면 `COMPLETED`. 새 Runner 인스턴스(재시작 흉내)가 미완료 해제를 이어서 끝낸다. 통지 발행이 예외를 던져도 단계 결과 저장과 완료 판정이 그대로 진행된다(FR-014)
+- [X] T024 [P] [US2] `{test}/alert/release/ReleaseIdempotencyTest.java`: T-3 같은 경보를 두 번 해제하면 두 번째 응답이 `alreadyReleased: true`이고 해제 기록은 한 건, 단계 건수는 늘지 않는다. 두 요청을 동시에 보내도 기록은 한 건이다
 
 ### Implementation for User Story 2
 
-- [ ] T025 [US2] `{main}/alert/release/AlertPurgeService.java`: 사진 파일 삭제 → 같은 트랜잭션에서 `missing_persons` 삭제(`appearances`는 CASCADE) → T009 메서드로 `alerts` 원자료 비우기(research 4). 지운 건수를 `StepResult`로 돌려준다
-- [ ] T026 [P] [US2] `{main}/alert/release/step/AlertPurgeStepExecutor.java`: `AlertPurgeService`를 부른다. `detail`은 `photos=,persons=,appearances=` 꼴(data-model.md `release_purge_steps.detail`)
-- [ ] T027 [P] [US2] `{main}/alert/release/step/SearchPurgeStepExecutor.java`: 002 `SearchPurgeService.purgeByAlertId`를 부르고 결과를 합친다(domain-calls.md 1장)
-- [ ] T028 [P] [US2] `{main}/alert/release/step/DensityPurgeStepExecutor.java`: 004 `SearchDensityPurgeService.purgeByAlertId`를 부르고 결과를 합친다(domain-calls.md 1장)
-- [ ] T029 [P] [US2] `{main}/alert/release/step/ReportPurgeStepExecutor.java`: 004 `ReportPurgeService.purgeByAlertId`를 부르고 결과를 합친다(domain-calls.md 1장)
-- [ ] T030 [US2] `{main}/alert/release/ReleasePurgeRunner.java`를 완성한다. 해제 행을 `FOR UPDATE SKIP LOCKED`로 잡고, `PENDING`/`FAILED` 단계를 ALERT, SEARCH, DENSITY, REPORT 순으로 부르며 단계마다 따로 커밋한다(data-model.md `release_purge_steps.status`, `release_purge_steps.deleted_count`, `release_purge_steps.attempts`, `release_purge_steps.last_attempt_at`, `release_purge_steps.last_error`). 해제 상태 전이, 재시도 간격(30초, 1분, 2분, 5분 상한), 확인 파기와 완료 판정은 research 2, data-model.md 3장과 `alert_releases.purge_status`, `alert_releases.next_attempt_at`, `alert_releases.verify_after`, `alert_releases.completed_at`을 따른다(T026~T029 이후)
-- [ ] T031 [US2] `{main}/alert/release/ReleasePurgeScheduler.java`: `ondongne.release.scheduler-enabled`일 때 `retry-interval`마다 미완료 해제를 골라 Runner를 부른다
-- [ ] T032 [US2] `{main}/alert/api/AdminReleaseController.java`에 `POST /api/admin/releases/{releaseId}/retry`를 더한다. 완료면 `409 RELEASE_ALREADY_COMPLETED`, 없으면 404([contracts/admin-release.md](./contracts/admin-release.md) 2장)
-- [ ] T033 [P] [US2] `../frontend/src/api/admin.js`에 `retryRelease(releaseId)`를 더하고, `../frontend/src/components/admin/ReleaseButton.vue` 결과 표시에 "파기 재시도 필요"와 남은 도메인, 다시 시도 버튼을 더한다
+- [X] T025 [US2] `{main}/alert/release/AlertPurgeService.java`: 사진 파일 삭제 → 같은 트랜잭션에서 `missing_persons` 삭제(`appearances`는 CASCADE) → T009 메서드로 `alerts` 원자료 비우기(research 4). 지운 건수를 `StepResult`로 돌려준다
+- [X] T026 [P] [US2] `{main}/alert/release/step/AlertPurgeStepExecutor.java`: `AlertPurgeService`를 부른다. `detail`은 `photos=,persons=,appearances=` 꼴(data-model.md `release_purge_steps.detail`)
+- [X] T027 [P] [US2] `{main}/alert/release/step/SearchPurgeStepExecutor.java`: 002 `SearchPurgeService.purgeByAlertId`를 부르고 결과를 합친다(domain-calls.md 1장)
+- [X] T028 [P] [US2] `{main}/alert/release/step/DensityPurgeStepExecutor.java`: 004 `SearchDensityPurgeService.purgeByAlertId`를 부르고 결과를 합친다(domain-calls.md 1장)
+- [X] T029 [P] [US2] `{main}/alert/release/step/ReportPurgeStepExecutor.java`: 004 `ReportPurgeService.purgeByAlertId`를 부르고 결과를 합친다(domain-calls.md 1장)
+- [X] T030 [US2] `{main}/alert/release/ReleasePurgeRunner.java`를 완성한다. 해제 행을 `FOR UPDATE SKIP LOCKED`로 잡고, `PENDING`/`FAILED` 단계를 ALERT, SEARCH, DENSITY, REPORT 순으로 부르며 단계마다 따로 커밋한다(data-model.md `release_purge_steps.status`, `release_purge_steps.deleted_count`, `release_purge_steps.attempts`, `release_purge_steps.last_attempt_at`, `release_purge_steps.last_error`). 해제 상태 전이, 재시도 간격(30초, 1분, 2분, 5분 상한), 확인 파기와 완료 판정은 research 2, data-model.md 3장과 `alert_releases.purge_status`, `alert_releases.next_attempt_at`, `alert_releases.verify_after`, `alert_releases.completed_at`을 따른다(T026~T029 이후)
+- [X] T031 [US2] `{main}/alert/release/ReleasePurgeScheduler.java`: `ondongne.release.scheduler-enabled`일 때 `retry-interval`마다 미완료 해제를 골라 Runner를 부른다
+- [X] T032 [US2] `{main}/alert/api/AdminReleaseController.java`에 `POST /api/admin/releases/{releaseId}/retry`를 더한다. 완료면 `409 RELEASE_ALREADY_COMPLETED`, 없으면 404([contracts/admin-release.md](./contracts/admin-release.md) 2장)
+- [X] T033 [P] [US2] `../frontend/src/api/admin.js`에 `retryRelease(releaseId)`를 더하고, `../frontend/src/components/admin/ReleaseButton.vue` 결과 표시에 "파기 재시도 필요"와 남은 도메인, 다시 시도 버튼을 더한다
 
 **Checkpoint**: 해제하면 네 도메인이 파기되고, 실패해도 재시도로 끝까지 가며, 확인 뒤에만 "해제 완료"가 된다
 
