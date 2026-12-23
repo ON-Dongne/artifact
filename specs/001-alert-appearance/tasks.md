@@ -346,3 +346,8 @@ Task: "T062 [US4] createMockAlert, recreateSeed in ../frontend/src/api/admin.js"
 - [X] T083 `../frontend/src/views/admin/MockAlertView.vue`가 모의 경보를 보낸 뒤 그 경보가 해제되면 "시민에게는 이렇게 보여요"의 원문, 사진, 3D 인물을 지우고 해제 안내로 바꾸게 한다. 지금은 추출이 끝나면 다시 확인하지 않아, 이 화면을 열어 둔 채 다른 창에서 해제하면 원문과 사진이 그대로 남는다 per FR-020, FR-011a (partial)
 - [X] T084 `quickstart.md`의 R3, R4, R5에 사진 크게 보기와 "글이 옷차림으로 바뀐 것" 확인 절차를 더하고, 지금 화면에 없는 문구를 고친다 per FR-011a, FR-015a, Constitution IV (partial)
 - [ ] T085 상대가 휴대폰에서 R3의 4번과 R4의 3번을 따라 해, 두 손가락 확대, 뒤로 가기로 닫기, 해제할 때 닫히기를 확인한다. 작성자가 대신 체크하지 않는다 per FR-015a, Constitution IV (partial)
+
+## Phase 10: 옷 정보가 없는 경보 (2026-12-24, FR-016a)
+
+- [X] T086 [US2] `../frontend/src/components/alert/Figure3D.vue`를 고친다. 상의·하의·신발이 모두 미상이면 3D를 접고 그 자리에 사진을 자르지 않고 크게 보여 주며, 안내 글과 "모형 보기" 버튼, 키·체형·특징을 둔다. 접혀 있는 동안에는 모형 파일을 받지 않고, 펼치거나 옷 정보가 들어오면 그때 시작한다. 배치는 Penpot v3 "갈림_상세_옷 정보 없음 가안"을 따른다 (FR-016a, FR-011a)
+- [ ] T087 [US2] 상대가 휴대폰에서 quickstart R3의 5번을 따라 한다. 작성자가 대신 체크하지 않는다 (FR-016a, 헌법 IV, T086 다음)

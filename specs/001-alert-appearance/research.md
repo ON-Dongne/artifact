@@ -204,7 +204,7 @@ OpenAI 공식 가격·모델·폐기 페이지를 2026-12-20에 확인했다.
 - **결정**: frontend 저장소의 기존 구성(Vue 3 JS, Vite, Pinia, Vue Router, vite-plugin-pwa, three, `KakaoMap`·`Figure3D`)을 그대로 쓴다. 001 화면과 경로는 홈 `/`, 상세 `/alerts/:id`, 모의 발령 `/admin/mock`이다.
 - **근거**: 스토리보드 v2 화면 목록 S-01(`/`), S-02(`/alerts/:id`), S-09(`/admin/mock`). 지금 frontend의 `/admin/alerts/new`(TestAlertView)는 v2 경로로 옮긴다.
 - **3D**: 기존 `Figure3D`와 `utils/appearance3d.js`를 고쳐 쓴다. 미상 회색은 스토리보드 v2의 `#9CA3AF`이다. 체형 모형은 마름·보통·통통 세 가지 폭 배율로 둔다. 얼굴 형상은 만들지 않는다. "참고용 착의 모델 (얼굴 비재현)" 배지를 뷰어 위에 고정한다(스토리보드 v2 전역 규칙 4).
-- **추출 실패 화면**: 전신 회색 기본 모형과 경보 원문 영역을 펼쳐 보여 준다(스토리보드 v2 5-2절).
+- **옷 정보가 없거나 추출이 실패한 화면**: 3D를 접고 사진을 크게, 경보 원문은 펼쳐 보여 준다. 스토리보드 v2 5-2절의 전신 회색 기본 모형은 "모형 보기"를 눌렀을 때만 나온다(spec Clarifications 2026-12-24, FR-016a). 접혀 있는 동안에는 모형 파일(`.glb`)을 받지 않는다. three는 `mannequin/assemble.mjs`가 처음부터 불러와 그대로 받는다.
 - **360px**: frontend 기존 규칙(최소 360px, 터치 44px)을 따른다.
 
 ---
