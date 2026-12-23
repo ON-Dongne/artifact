@@ -313,5 +313,5 @@ T025 AlertCard.vue 출처 배지
 
 ## Phase 12: Convergence
 
-- [ ] T065 `../frontend/src/views/admin/AdminDashboardView.vue`의 `loadAlerts`가 경보 목록을 불러오지 못했을 때 보던 경보와 지도를 그대로 두고 불러오지 못했다고 알리게 한다. 지금은 목록을 비워, 30초마다 하는 조회가 한 번만 실패해도 "진행 중인 경보가 없어요"가 나온다. `AdminToolsView.vue`는 이미 보던 목록을 유지한다 per FR-021a, US4 (contradicts)
+- [X] T065 `../frontend/src/views/admin/AdminDashboardView.vue`의 `loadAlerts`가 경보 목록을 불러오지 못했을 때 보던 경보와 지도를 그대로 두고 불러오지 못했다고 알리게 한다. 지금은 목록을 비워, 30초마다 하는 조회가 한 번만 실패해도 "진행 중인 경보가 없어요"가 나온다. `AdminToolsView.vue`는 이미 보던 목록을 유지한다 per FR-021a, US4 (contradicts)
 - [X] T066 `quickstart.md`의 R1, R2, R4, R5, R6을 관제 현황과 운영 도구로 나뉜 지금 화면에 맞춘다. "검증 대기" 탭, "확인 필요" 탭, "준비 중" 해제 버튼은 이제 없다 per FR-021a, Constitution IV (contradicts)
