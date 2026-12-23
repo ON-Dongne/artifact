@@ -16,6 +16,7 @@ erDiagram
     SOURCE_STATES ||--o{ SYNC_CALLS : "호출 기록"
     ALERTS ||--o{ DENSITY_CELL_VISITS : "구간 방문"
     ALERTS ||--o{ DENSITY_CELLS : "밀집도"
+    ALERTS ||--o{ ROAD_FOOTPRINT_VISITS : "골목길 방문"
     ALERTS ||--o{ SYNTHETIC_SESSIONS : "합성 (TEST)"
     SYNTHETIC_SESSIONS ||--o{ SYNTHETIC_TRACK_POINTS : "합성 경로"
     ALERTS ||--o{ NOTIFICATIONS : "발송 (추가)"
@@ -151,6 +152,16 @@ erDiagram
         SMALLINT level "1 (1~2명), 2 (3~4명), 3 (5명 이상)"
         TIMESTAMPTZ updated_at
     }
+    ROAD_FOOTPRINT_VISITS {
+        BIGINT alert_id PK "FK 없음"
+        VARCHAR unit_type PK "ROAD (길 조각), CELL (길 밖 칸)"
+        VARCHAR unit_key PK "ROAD면 길 조각 ID, CELL이면 Geohash 8자리"
+        VARCHAR session_key PK
+        VARCHAR participant_key
+        VARCHAR source_type "REAL, SYNTHETIC"
+        VARCHAR road_version "맞출 때 쓴 길 자료"
+        TIMESTAMPTZ updated_at
+    }
     SYNTHETIC_SESSIONS {
         BIGINT synthetic_session_id PK
         BIGINT alert_id "TEST 경보, FK 없음"
@@ -232,6 +243,8 @@ erDiagram
 
 > 003~005 확정 - 수집·사건은 [003 data-model](../specs/003-public-alert-sync/data-model.md), 제보·밀집도는 [004 data-model](../specs/004-density-report/data-model.md), 해제·파기 기록은 [005 data-model](../specs/005-release-purge/data-model.md) 참고
 
+> 008 반영 - 골목길 발길(ROAD_FOOTPRINT_VISITS)은 [008 data-model](../specs/008-road-footprints/data-model.md) 참고. 길 자료 자체는 DB에 넣지 않고 서버가 파일로 읽는다
+
 ---
 
 ## 테이블 설명
@@ -250,6 +263,7 @@ erDiagram
 | REPORTS            | 목격 제보                                | RPT-01, ADM-02      |
 | DENSITY_CELL_VISITS | 수색별로 지나간 구간 (집계용)            | SRC-07              |
 | DENSITY_CELLS      | 구간별 서로 다른 참여자 수와 단계        | SRC-07              |
+| ROAD_FOOTPRINT_VISITS | 수색별로 지나간 길 조각과 길 밖 칸 (집계용, 좌표와 지나간 시각은 담지 않음) | SRC-07 |
 | SYNTHETIC_SESSIONS | TEST 경보용 합성 참여자                  | SRC-07              |
 | SYNTHETIC_TRACK_POINTS | 합성 참여자의 경로 지점                  | SRC-07              |
 | INCIDENTS          | 두 출처의 경보를 묶은 같은 사건          | ADM-03              |
@@ -262,7 +276,7 @@ erDiagram
 
 1. **경보는 중복 저장하지 않는다.** `(source, msg_sn)`과 `(source, safe182_id)`를 각각 유일하게 두어, 긴급재난문자를 2분마다, 안전Dream을 10분마다 조회해도 같은 경보는 한 번만 저장되고 기존 행을 갱신한다. 해제된 경보는 다시 수집돼도 고치지 않는다.
 
-2. **해제되면 원자료와 집계를 파기한다.** `status`가 RELEASED가 되면 먼저 조회와 신규 쓰기를 막고, 식별 정보와 사진 파일, 인상착의(MISSING_PERSONS, APPEARANCES), 동선(TRACK_POINTS), 제보 원문과 첨부, 해당 경보의 밀집도 집계를 파기한다. 파기 성공을 확인한 뒤에만 완료로 표시한다(헌법 III). 파기는 ALERT, SEARCH, DENSITY, REPORT 순서로 하고, 30초 뒤 확인 파기에서 지운 건수가 0이면 완료다. 실패하면 간격을 늘려(최대 5분) 자동으로 다시 시도한다. ALERTS 행은 남기되 `raw_message`, `region_name`, `last_seen_addr`, 목격 좌표를 비우고 `coord_precision`을 `NONE`으로 바꾼다. 출처 번호(`msg_sn`, `safe182_id`)와 상태·시각은 되살아남을 막기 위해 남긴다.
+2. **해제되면 원자료와 집계를 파기한다.** `status`가 RELEASED가 되면 먼저 조회와 신규 쓰기를 막고, 식별 정보와 사진 파일, 인상착의(MISSING_PERSONS, APPEARANCES), 동선(TRACK_POINTS), 제보 원문과 첨부, 해당 경보의 밀집도 집계와 골목길 방문 기록(ROAD_FOOTPRINT_VISITS)을 파기한다. 파기 성공을 확인한 뒤에만 완료로 표시한다(헌법 III). 파기는 ALERT, SEARCH, DENSITY, REPORT 순서로 하고, 30초 뒤 확인 파기에서 지운 건수가 0이면 완료다. 실패하면 간격을 늘려(최대 5분) 자동으로 다시 시도한다. ALERTS 행은 남기되 `raw_message`, `region_name`, `last_seen_addr`, 목격 좌표를 비우고 `coord_precision`을 `NONE`으로 바꾼다. 출처 번호(`msg_sn`, `safe182_id`)와 상태·시각은 되살아남을 막기 위해 남긴다.
 
 3. **사진은 서버 로컬 폴더에 저장한다.** 모의 발령은 업로드한 파일을, 안전Dream은 응답 본문의 base64 이미지를 풀어 저장한다(건당 5MB 이하). `photo_path`에 업로드 폴더 기준 상대 경로만 기록하고, 응답에는 `/api/alerts/{alertId}/photo` 경로만 준다.
 
