@@ -250,3 +250,7 @@ US1, US2, US3은 브랜치를 나누려 했으나 같은 화면 파일을 이어
 ## Phase 7: Convergence
 
 - [X] T059 `quickstart.md` 5장 4번에 수색을 마친 뒤 안 간 길을 한 줄씩 짚는 확인 절차를 더한다 per FR-021, Constitution IV (partial)
+
+## Phase 8: Convergence
+
+- [X] T060 관제 지도에서 경보를 고르면 폭 1000px 이상에서는 3단계로 여는 것을 `contracts/frontend-components.md` 4장과 `research.md` 7장에 적는다 per plan: 관제 지도 확대 단계 (contradicts)

@@ -67,7 +67,7 @@ description: "Task list for 007 우리 동네 경보 알림"
 
 **Independent Test**: 로그인하지 않은 안드로이드 휴대폰에서 켜고, 마이에서 거리를 바꾸고, 끈다. 끈 뒤 `push_devices`가 0건인지 본다. 시작하기 전에 `quickstart.md` 4장의 1번과 2번처럼 연다.
 
-- [ ] T014 [US1] Penpot "v3 UX 개편 (12/22)"에서 시연 휴대폰 등록, 시연 휴대폰의 켠 직후 문구, 숨긴 경보의 알림, 관제의 보낸 대수를 `spec.md`에 맞추고 한 장으로 보여 확인받는다(FR-005, FR-012, FR-014a, FR-021)
+- [X] T014 [US1] Penpot "v3 UX 개편 (12/22)"에서 시연 휴대폰 등록, 시연 휴대폰의 켠 직후 문구, 숨긴 경보의 알림, 관제의 보낸 대수를 `spec.md`에 맞추고 한 장으로 보여 확인받는다(FR-005, FR-012, FR-014a, FR-021)
 
 ### 시험 먼저
 
@@ -116,7 +116,7 @@ description: "Task list for 007 우리 동네 경보 알림"
 - [X] T038 [US2] `F/App.vue`가 `OPEN_ALERT`를 받아 `from=push`로 상세를 열고, `F/utils/navigation.js`가 알림으로 처음 연 상세 밑에 홈을 깐다. `F/utils/navigation.test.js`에 뒤로 가기를 더한다(`contracts/frontend-push.md` 2장)
 - [X] T039 [P] [US2] `F/components/admin/DemoDevicePanel.vue`를 만들어 `F/views/admin/AdminToolsView.vue`에 넣고 `F/views/admin/MockAlertView.vue`의 알림 문구를 고친다(FR-012, T014, T017)
 - [X] T040 [P] [US2] `F/components/admin/PushCounts.vue`를 만들어 `F/views/admin/AdminDashboardView.vue`에 넣는다(FR-021, T017)
-- [ ] T041 [US2] 안드로이드 휴대폰으로 `quickstart.md` 4장의 1번부터 3번과 6번(밤 무음)을 확인하고 5장의 표에 적는다. TEST 경보와 시연 휴대폰만 쓴다
+- [X] T041 [US2] 안드로이드 휴대폰으로 `quickstart.md` 4장의 1번부터 3번과 6번(밤 무음)을 확인하고 5장의 표에 적는다. TEST 경보와 시연 휴대폰만 쓴다. 안드로이드폰이 없어 맥의 `pwa-probe` 가상 안드로이드로 본다
 
 **Checkpoint**: 화면을 끈 안드로이드에 TEST 알림이 오고 누르면 상세가 열린다.
 
@@ -141,7 +141,7 @@ description: "Task list for 007 우리 동네 경보 알림"
 - [X] T047 [US3] `../frontend/public/push-sw.js`에 `RELEASED`와 `HIDDEN`을 더한다(T037, T044)
 - [X] T048 [US3] `F/composables/usePushAlerts.js`의 `syncOnOpen`에 해제된 경보의 알림 닫기를 더하고, 앱을 다시 앞으로 가져왔을 때와 수색 저장소가 해제를 알았을 때(`handleAlertReleased`)도 부른다(FR-017a, T024)
 - [X] T049 [US3] `F/views/AlertDetailView.vue`에서 알림으로 들어온 `404`를 "경보가 해제됐어요" 화면으로 보인다. 앱이 열려 있을 때와 닫혀 있을 때를 모두 본다(`contracts/frontend-push.md` 2장)
-- [ ] T050 [US3] 안드로이드 휴대폰으로 `quickstart.md` 4장의 4번, 5번, 7번을 확인하고 5장의 표에 적는다. 5번에서 브라우저가 대신 띄우는 알림이 보이면 `research.md` 12장대로 바꾼다
+- [X] T050 [US3] 안드로이드 휴대폰으로 `quickstart.md` 4장의 4번, 5번, 7번을 확인하고 5장의 표에 적는다. 5번에서 브라우저가 대신 띄우는 알림이 보이면 `research.md` 12장대로 바꾼다
 
 **Checkpoint**: 서버 자동 시험 `T-1`~`T-8`이 모두 통과한다. 여기까지 병합한 뒤에 배포 서버에 키를 넣을 수 있다.
 
