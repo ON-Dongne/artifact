@@ -48,7 +48,8 @@
   "distanceM": 0,
   "validPointCount": 0,
   "lastClientSeq": 0,
-  "segments": []
+  "segments": [],
+  "myRoad": null
 }
 ```
 
@@ -129,9 +130,12 @@
     [
       { "lat": 37.500612, "lng": 127.036411, "recordedAt": "2026-12-21T14:20:05+09:00" }
     ]
-  ]
+  ],
+  "myRoad": null
 }
 ```
+
+- `myRoad`는 008이 더한 본인 길이다. 이 문서에서 `segments`를 주는 응답(수색 시작, 진행 중 수색 조회, 수색 하나 조회, 위치 전송)에 함께 들어가고 세션 주인만 받는다. 모양은 [008 roads-api.md](../../008-road-footprints/contracts/roads-api.md) 3장을 따른다. 길에 맞추지 못하면 `null`이고 위치 저장은 그대로 된다.
 
 - `batch.*Count`는 이번 요청에서 새로 저장·판정된 점들의 재평가 후 상태 집계이며, `lastClientSeq`는 `REJECTED_*`를 포함한 해당 세션 `track_points` 전체의 `MAX(client_seq)`다.
 - 서버는 `(recorded_at ASC, client_seq ASC)` 정렬 뒤 `TrackEvaluator`로 전체 세션을 재판정하므로, 지연 도착 배치 직후에도 정확한 누적 `distanceM`과 구간별 `segments`를 즉시 돌려준다(FR-016).
