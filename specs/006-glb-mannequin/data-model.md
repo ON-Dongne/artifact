@@ -12,7 +12,7 @@
 | `morph` | `{ THIN: 0\|1, HEAVY: 0\|1 }` | `bodyType.level`: THIN → 1/0, HEAVY → 0/1, AVERAGE·없음 → 0/0 |
 | `width` | 0.85 / 1 / 1.2 | 기존. **도형 인형에만** 쓴다 |
 | `height` | 0.6 ~ 1.15 | 기존. 마네킹과 도형 모두 그룹 배율 |
-| `body` | 마네킹 색 `#d8d4cc` 또는 미상 `#9CA3AF` | 기존. 옷 정보가 전부 없으면 전신 회색 |
+| `body` | 마네킹 색 `#d8d4cc` 또는 미상 `#9CA3AF` | 기존. 옷 정보가 전부 없으면 전신 회색이고, 이때 3D는 "모형 보기"를 눌러야 보인다(001 FR-016a) |
 | `top.color`·`bottom.color`·`shoes` | 색 키 → 색, 없으면 `#9CA3AF` | 기존 |
 | `top.shortSleeve`·`top.outer`·`bottom.shorts`·`bottom.skirt`·`hat` | 불리언 / 색 | 기존 단어 판정 |
 | `shoesKind` | `'sneakers'` \| `'other'` \| `null` | 신발 원문에 운동화 외 단어가 있으면 `other`, "운동화"·"스니커즈"면 `sneakers`, 없으면 `null` |
