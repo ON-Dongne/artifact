@@ -4,7 +4,7 @@
 
 ## Summary
 
-발길을 네모 칸 대신 골목길을 따라 그린 선으로 보여 주고, 마지막 목격 지점 500m 안의 아직 안 간 길을 파란 점선으로 보여 준다. 길 자료는 OpenStreetMap 추출본을 미리 잘라 우리 서버에 두므로 경보나 참여자의 위치가 밖으로 나가지 않는다. 서버가 걸은 기록을 길에 맞추고, 확실한 부분만 간 길로 센다. 004의 공개 지연을 그대로 지키고 수색 시작과 끝 약 50m를 더 가린다. 길 자료가 없으면 004의 네모 칸을 보여 준다.
+발길을 네모 칸 대신 골목길을 따라 그린 선으로 보여 주고, 마지막 목격 지점 500m 안의 아직 안 간 길을 파란 점선으로 보여 준다. 길 자료는 OpenStreetMap 추출본을 미리 잘라 우리 서버에 두므로 경보나 참여자의 위치가 밖으로 나가지 않는다. 서버가 걸은 기록을 길에 맞추고, 확실한 부분만 간 길로 센다. 004의 공개 지연을 그대로 지키고 수색 시작과 끝 약 50m를 더 가린다. 길 자료가 없으면 004의 네모 칸을 보여 준다. 공원처럼 길이 아닌 곳의 기록은 같은 색의 연한 띠로 골목 선에 이어 그린다.
 
 가장 불확실한 부분은 어느 골목을 걸었는지 맞히는 일이다. 실제 역삼동 길에 지어낸 걸음 600번으로 재 보니 오차 8m까지 걸은 길의 약 83%가 나왔고, 잘못 칠한 조각은 0.2% 아래였다. 0건은 아니었고 실제 휴대폰 기록도 아니다. 그래서 휴대폰으로 걷는 시험을 완료 조건에 넣었다([research.md](./research.md) 3장, [quickstart.md](./quickstart.md) 4장).
 
@@ -69,7 +69,7 @@ specs/008-road-footprints/
 │   ├── road-matching.md         # 맞추기, 다시 계산, 파기, 합성 경로
 │   ├── roads-api.md             # 새 조회와 기존 응답에 더하는 필드
 │   └── frontend-components.md   # 화면 파일, 선 모양, 문구
-└── tasks.md                     # 다음 단계에서 만든다
+└── tasks.md                     # 작업 60개와 순서
 ```
 
 ### Source Code (sibling repositories)
@@ -83,11 +83,14 @@ specs/008-road-footprints/
     ├── main/java/com/ondongne/
     │   ├── auth/infra/SecurityConfig.java                 # /roads 공개 조회
     │   ├── alert/release/step/DensityPurgeStepExecutor.java # 내역에 roadVisits
+    │   ├── realtime/infra/DefaultAlertRealtimePublisher.java # DENSITY_UPDATED에 roads
     │   └── search/
     │       ├── domain/RoadPiece.java                      # (새)
-    │       ├── domain/RoadMatcher.java                    # (새) 길 맞추기
+    │       ├── domain/RoadStore.java, RoadMatcher.java    # (새) 길 자료와 맞추기 인터페이스
+    │       ├── domain/HmmRoadMatcher.java                 # (새) 길 맞추기
     │       ├── domain/PublicTrackFilter.java              # (새) 공개 지연과 시작, 끝 가림
     │       ├── domain/TrackEvaluator.java                 # 정확도 값을 함께 넘김
+    │       ├── config/RoadProperties.java                 # (새) 설정
     │       ├── infra/FileRoadStore.java                   # (새) 칸 파일 읽기
     │       ├── infra/RoadFootprintVisitRepository.java    # (새)
     │       ├── application/DensityRefreshService.java     # 네모 칸과 길을 함께 바꿔 넣음
@@ -97,17 +100,19 @@ specs/008-road-footprints/
     │       ├── application/SearchDensityPurgeService.java # 새 테이블 파기
     │       ├── application/SearchSessionService.java      # myRoad
     │       ├── application/SyntheticTrackService.java     # 골목을 따라 걷는 경로
-    │       └── api/RoadController.java                    # (새)
+    │       ├── api/RoadController.java                    # (새)
+    │       └── api/dto/RoadsResponse.java, MyRoadResponse.java # (새) DensityResponse 등 기존 응답에도 필드 추가
     ├── main/resources/roads/sample/                       # (새) 역삼동 표본과 NOTICE.md
     ├── main/resources/db/migration/search/                # (새) road_footprint_visits
     └── test/java/com/ondongne/search/                     # T-1~T-5, 길 자료, 합성 경로
 
 ../frontend/src/
-├── api/roads.js                                           # (새)
+├── api/roads.js, density.js                               # (새) 길 조회, 목 자료에 roads
 ├── composables/useRoadFootprints.js                       # (새)
 ├── utils/roadLines.js, roadLines.test.js                  # (새)
 ├── components/search/RoadFootprintLayer.vue               # (새)
 ├── components/search/MapAttribution.vue                   # (새)
+├── components/search/DensityLayer.vue                     # 대신 표시의 색과 테두리 토큰
 ├── components/search/DensityLegend.vue                    # 실제 선 모양 범례와 안내
 ├── components/admin/AdminAlertMap.vue                     # 경보를 고르면 확대
 ├── stores/search.js                                       # myRoad 보관과 비우기
@@ -119,14 +124,16 @@ specs/008-road-footprints/
 
 ## 구현 순서
 
-1. `feature/008-base`: 변환 도구와 표본, `FileRoadStore`, `RoadMatcher`, `PublicTrackFilter`, 새 테이블과 파기, 색 토큰, `roadLines.js`. 004 문서의 바뀐 부분도 여기서 함께 고친다. **이 단계에서 길 맞추기가 자동 시험을 통과한 뒤 화면으로 넘어간다.**
-2. `feature/008-us1`: `/roads`, `/density`의 `roads`, 합성 경로, 새 레이어와 범례, 수색 현황, 상세, 관제
+1. `feature/008-base`(서버만): 변환 도구와 표본, `FileRoadStore`, `RoadMatcher`, `PublicTrackFilter`, 새 테이블과 파기. 화면에서 달라지는 것은 없다. **이 단계에서 길 맞추기가 자동 시험을 통과한 뒤 화면으로 넘어간다.**
+2. `feature/008-us1`: 공개 집계와 시작, 끝 가림, 진행 중 경보 다시 계산, `/roads`, `/density`의 `roads`, 합성 경로, 색 토큰, 새 레이어와 범례, 수색 현황, 상세, 관제. 004 문서의 바뀐 부분도 함께 고친다. 다시 계산을 빼면 배포 전에 걸은 길이 안 간 길로 보이므로 이 단계에 둔다
 3. `feature/008-us2`: `myRoad`, 수색 중 화면, 내 위치 기준 진한 점선. 끝나면 휴대폰으로 실제 걷는다
-4. `feature/008-us3`: 자료가 없거나 못 받을 때의 네모 칸과 안내, 길 밖 기록, 다시 계산
+4. `feature/008-us3`: 자료가 없거나 못 받을 때의 네모 칸과 안내, 길 밖 기록의 연한 띠
 
 US1이 병합된 시점에 길 자료를 못 받으면 최소한 지금의 네모 칸은 보여야 한다. 안내 문구와 부분 실패는 US3에서 마무리한다.
 
 ## 함께 확인할 것
+
+위의 네 가지는 2026-12-23에 A가 괜찮다고 했다. 연한 띠는 그 뒤에 정해 A가 아직 보지 않았다. 길 자료는 내려받을 때 다시 확인한다.
 
 | 내용 | 누구와 |
 | --- | --- |
@@ -134,6 +141,7 @@ US1이 병합된 시점에 길 자료를 못 받으면 최소한 지금의 네�
 | 큰길은 양쪽 인도를 선 하나로 합친다. 한쪽 인도만 걸어도 그 큰길은 간 길로 보인다 | A 장민주 |
 | 관제 지도는 경보를 고르면 4단계로 확대한다. 003 화면 파일을 고친다 | A 장민주 |
 | 005 `DENSITY` 단계의 건수와 내역에 `roadVisits`가 더해진다. 단계 수는 그대로다 | A 장민주 |
+| 공원처럼 길이 아닌 곳의 기록을 네모 칸 대신 연한 띠로 그린다(FR-013) | A 장민주 |
 | 한국 길 자료 약 281MB를 개발 PC에 내려받는다. 표본만으로 시연하면 받지 않아도 된다 | B 추창우 |
 
 ## Complexity Tracking

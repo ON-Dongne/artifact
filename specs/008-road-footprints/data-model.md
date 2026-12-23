@@ -14,12 +14,12 @@
 
 | Field | Type | 설명 |
 | --- | --- | --- |
-| `id` | String(40 이하) | `{OSM way id}-{순번}`. 같은 `roadVersion` 안에서만 뜻이 있다 |
-| `kind` | `ALLEY`, `OTHER`, `LINK` | `LINK`는 화면과 집계에 나오지 않는다 |
-| `nodeA`, `nodeB` | String | 양 끝. 같은 값이면 이어진 길이다 |
-| `streetId` | long | 같은 길인지 볼 때 쓰는 OSM way id |
-| `representativeId` | String 또는 null | 겹친 길이면 대신 세는 조각의 `id`. `LINK`에만 있다 |
-| `path` | `[[lat, lng], ...]` | 소수 5자리, 두 점 이상 |
+| `RoadPiece.id` | String(40 이하) | `{OSM way id}-{순번}`. 같은 `roadVersion` 안에서만 뜻이 있다 |
+| `RoadPiece.kind` | `ALLEY`, `OTHER`, `LINK` | `LINK`는 화면과 집계에 나오지 않는다 |
+| `RoadPiece.nodeA`, `RoadPiece.nodeB` | String | 양 끝. 같은 값이면 이어진 길이다 |
+| `RoadPiece.streetId` | long | 같은 길인지 볼 때 쓰는 OSM way id |
+| `RoadPiece.representativeId` | String 또는 null | 겹친 길이면 대신 세는 조각의 `id`. `LINK`에만 있다 |
+| `RoadPiece.path` | `[[lat, lng], ...]` | 소수 5자리, 두 점 이상 |
 
 - 길이는 `20m` 이하다. 소수 5자리는 약 1m라 화면에 충분하다.
 - `roadVersion`은 `{추출본 날짜}-{변환 규칙 번호}`다. 예: `20261223-1`
@@ -28,16 +28,16 @@
 
 수색 하나가 지나간 길 조각 또는 길 밖 칸. 내부 전용이고 공개 응답에 행 그대로 나가지 않는다. 경보가 해제되면 모두 지운다.
 
-| Column | Type | Nullable | 설명 |
-| --- | --- | --- | --- |
-| `alert_id` | `BIGINT` | NO | 논리 참조 |
-| `unit_type` | `VARCHAR(8)` | NO | `ROAD`(길 조각) 또는 `CELL`(길 밖 네모 칸) |
-| `unit_key` | `VARCHAR(40)` | NO | `ROAD`면 조각 `id`, `CELL`이면 Geohash-8 |
-| `session_key` | `VARCHAR(40)` | NO | `S:{sessionId}` 또는 `SYN:{syntheticSessionId}` |
-| `participant_key` | `VARCHAR(40)` | NO | `REAL:{userId}` 또는 `SYNTH:{n}` |
-| `source_type` | `VARCHAR(16)` | NO | `REAL` 또는 `SYNTHETIC` |
-| `road_version` | `VARCHAR(20)` | NO | 맞출 때 쓴 길 자료 |
-| `updated_at` | `TIMESTAMPTZ` | NO | 마지막으로 바꿔 넣은 시각 |
+| Entity.field | Column | Type | Nullable | 설명 |
+| --- | --- | --- | --- | --- |
+| `RoadFootprintVisit.alertId` | `alert_id` | `BIGINT` | NO | 논리 참조 |
+| `RoadFootprintVisit.unitType` | `unit_type` | `VARCHAR(8)` | NO | `ROAD`(길 조각) 또는 `CELL`(길 밖 칸. 화면에서는 연한 띠로 잇는다) |
+| `RoadFootprintVisit.unitKey` | `unit_key` | `VARCHAR(40)` | NO | `ROAD`면 조각 `id`, `CELL`이면 Geohash-8 |
+| `RoadFootprintVisit.sessionKey` | `session_key` | `VARCHAR(40)` | NO | `S:{sessionId}` 또는 `SYN:{syntheticSessionId}` |
+| `RoadFootprintVisit.participantKey` | `participant_key` | `VARCHAR(40)` | NO | `REAL:{userId}` 또는 `SYNTH:{n}` |
+| `RoadFootprintVisit.sourceType` | `source_type` | `VARCHAR(16)` | NO | `REAL` 또는 `SYNTHETIC` |
+| `RoadFootprintVisit.roadVersion` | `road_version` | `VARCHAR(20)` | NO | 맞출 때 쓴 길 자료 |
+| `RoadFootprintVisit.updatedAt` | `updated_at` | `TIMESTAMPTZ` | NO | 마지막으로 바꿔 넣은 시각 |
 
 - **PK**: `(alert_id, unit_type, unit_key, session_key)`
 - **Check**: `unit_type`과 `source_type`의 값, `CELL`이면 `unit_key`가 Geohash-8 모양, `source_type`과 키 접두가 맞는지(`density_cell_visits`와 같은 규칙)

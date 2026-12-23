@@ -31,7 +31,8 @@
   "attribution": "© OpenStreetMap contributors",
   "extractedAt": "2026-12-23",
   "zoom": 14,
-  "tileCount": 4
+  "bbox": [127.0305, 37.4959, 127.0423, 37.5053],
+  "tileCount": 1
 }
 ```
 
@@ -48,15 +49,17 @@
 
 - `k`: `A`는 `ALLEY`, `O`는 `OTHER`, `L`은 `LINK`
 - 조각은 가운데 점이 있는 칸에 한 번만 들어간다. 양 끝 이름이 칸을 넘어도 같아서 옆 칸의 길과 이어진다.
-- 칸 파일이 없으면 "이 지역은 자료 없음"이다. 바다나 산처럼 길이 없는 칸은 빈 `pieces`로 둔다.
+- `bbox`는 길이 빠짐없이 들어 있는 범위(서, 남, 동, 북)다. 이 밖이거나 칸 파일이 없으면 "이 지역은 자료 없음"이다. 표본처럼 칸의 일부만 담은 자료에서 빈 곳을 길 없는 곳으로 잘못 보지 않게 한다. 바다나 산처럼 길이 없는 칸은 빈 `pieces`로 둔다. `bbox` 밖의 조각은 넣지 않는다.
+- 위 예시의 `bbox`가 표본의 범위다. 역삼동 기본 목격 지점(`37.5006, 127.0364`) 둘레 500m가 모두 들어간다. 다른 곳의 경보까지 점선으로 보려면 넓은 지역 자료가 있어야 한다.
 - 어떤 길을 넣고 빼는지는 [research.md](../research.md) 2장을 따른다.
 
 ## 3. 변환 도구
 
 ```text
-python tools/roads/build_roads.py <입력.osm.pbf> <출력 디렉터리> --bbox <서,남,동,북> --version 20261223-1
+python tools/roads/build_roads.py <입력> <출력 디렉터리> --bbox <서,남,동,북> --version 20261223-1
 ```
 
+- 입력은 `.osm.pbf`나 Overpass 결과 `.json`이다. 표본은 2026-12-23에 받아 둔 역삼동 JSON으로 만들어 큰 파일을 받지 않아도 된다. 두 입력 모두 OSM 자료라 이용 조건이 같다.
 - 출력 디렉터리가 비어 있지 않으면 멈춘다. 새 디렉터리에 만든 뒤 바꿔 끼운다.
 - 끝나면 조각 수, 종류별 길이, 칸 수, 전체 크기를 출력한다.
 - `osmium`(PyPI, BSD-2-Clause)을 쓴다. 개발 PC에서만 쓰고 서버에는 설치하지 않는다.
@@ -67,7 +70,7 @@ python tools/roads/build_roads.py <입력.osm.pbf> <출력 디렉터리> --bbox 
 ```java
 public interface RoadStore {
     Optional<String> version();                                  // 자료가 없으면 비어 있음
-    boolean covers(double lat, double lng);                      // 그 자리의 칸 파일이 있는지
+    boolean covers(double lat, double lng);                      // bbox 안이고 칸 파일이 있는지
     List<RoadPiece> findNear(double lat, double lng, double radiusM);   // LINK 포함
 }
 ```
