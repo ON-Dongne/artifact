@@ -73,9 +73,11 @@ public interface RoadStore {
     Optional<String> version();                                  // 자료가 없으면 비어 있음
     boolean covers(double lat, double lng);                      // bbox 안이고 칸 파일이 있는지
     List<RoadPiece> findNear(double lat, double lng, double radiusM);   // LINK 포함
+    Map<String, RoadPiece> findByIds(Collection<String> ids, Collection<Point> around);  // 저장한 id로 조각의 모양 찾기
 }
 ```
 
+- `findByIds`의 `around`는 찾는 조각에서 `100m` 안에 있는 자리들이다. 파일이 지역별로 나뉘어 있어 어디를 읽을지 정하는 데 쓴다. 길 자료가 바뀌어 없어진 id는 결과에서 빠진다.
 - 필요한 칸만 읽고 최근에 쓴 칸을 메모리에 둔다. 기본 `64`칸이다.
 - 깨진 칸 파일은 그 칸만 "자료 없음"으로 보고 경고를 남긴다.
 - 로그에는 칸 번호를 남기지 않는다. 경보와 함께 보면 목격 지점을 짐작할 수 있다.

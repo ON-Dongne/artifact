@@ -49,9 +49,12 @@
   "updatedAt": "2026-12-21T21:40:12+09:00",
   "cells": [
     { "cellHash": "wydm61x2", "participantCount": 2, "level": 1 }
-  ]
+  ],
+  "roads": null
 }
 ```
+
+- `roads`는 008이 더한 골목길 발길이다. `GET /density`의 `roads`와 같은 모양이고 길 자료가 없으면 `null`이다([008 roads-api.md](../../008-road-footprints/contracts/roads-api.md)).
 
 - **진행 중 수색 보호 장치**: `ACTIVE` 세션은 `5분` 이탈 지연(`ondongne.density.active-delay: PT5M`)과 최근 방문 고유 `3개` 셀 제외(`ondongne.density.active-tail-exclude-cells: 3`)를 통과한 공개 적격 셀만 `cells`에 포함된다. `COMPLETED`와 `SYNTHETIC` 세션은 모든 유효 셀을 즉시 반영한다.
 - **무변경 발행 생략**: `ACTIVE` 세션의 적격 셀 집합이 이전 `density_cell_visits` 집합과 동일하면(`oldCells.equals(newCells)`) `DENSITY_UPDATED`를 발행하지 않아 `10초` 배치 업로드 주기가 드러나지 않게 한다. `30초` 성숙 스윕(`ondongne.density.maturation-sweep-ms: 30000`) 역시 실제 적격 셀 변화가 생긴 경보에만 발행한다.

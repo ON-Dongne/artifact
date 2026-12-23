@@ -2,19 +2,21 @@
 
 **Feature**: `004-density-report` | **Date**: 2026-12-21 | **Spec**: [spec.md](../spec.md)
 
+> 색과 선 모양, 범례, 안 간 길 표시는 [008](../../008-road-footprints/contracts/frontend-components.md)이 바꾸었다. 이 문서와 다르면 008을 따른다.
+
 ## 1. 디자인 토큰 추가 (`lint:design` 준수)
 
 `.vue` 파일 내 리터럴 색상 금지 규칙(`scripts/lint-design.mjs`)을 지키기 위해 4단계 발길 밀집도 색상을 토큰으로 정의한다.
 
 - `../frontend/src/styles/tokens.css`:
-  - `--density-1: #fde68a;` (1~2명, 연노랑)
+  - `--density-1: #22b45a;` (1~2명, 초록)
   - `--density-2: #f59e0b;` (3~4명, 주황)
-  - `--density-3: #dc2626;` (5명 이상, 진한 빨강)
+  - `--density-3: #e02d2d;` (5명 이상, 빨강)
   - 안 감(`0명`)은 도형을 그리지 않고 색 없음으로 둔다.
 - `../frontend/src/styles/canvasTokens.js`:
-  - `DENSITY_1: '#fde68a'`
+  - `DENSITY_1: '#22b45a'`
   - `DENSITY_2: '#f59e0b'`
-  - `DENSITY_3: '#dc2626'`
+  - `DENSITY_3: '#e02d2d'`
 
 ## 2. Geohash-8 디코더 (`../frontend/src/utils/geohash.js`)
 
@@ -34,12 +36,12 @@ export function decodeGeohashBounds(hash)
   - `map`: Object | null (Kakao Map 원본 객체, `markRaw`)
   - `kakao`: Object | null (Kakao SDK 원본 객체, `markRaw`)
   - `cells`: Array (`[{ cellHash, participantCount, level }]`)
-  - `showLegend`: Boolean (default `true`)
+  - `autoFit`: Boolean, `fitKey`: 발길 전체에 지도를 한 번 맞춘다
 - **동작**:
   - `KakaoMap`의 `<template #layers>` 슬롯 안에 배치한다.
   - `cells` 각 항목의 `decodeGeohashBounds(cellHash)`로 `kakao.maps.Rectangle`을 그린다 (`zIndex: 1`, `SearchPathLayer`의 본인 파란 경로보다 아래).
   - 색상 매핑: `level === 1` -> `CANVAS_TOKENS.DENSITY_1`, `level === 2` -> `CANVAS_TOKENS.DENSITY_2`, `level === 3` -> `CANVAS_TOKENS.DENSITY_3`.
-  - 범례 문구 고정: `"많이 지나간 길일수록 진하게 보여요"` + `안 감 / 1~2명 / 3~4명 / 5명+`.
+  - 008부터 길 자료를 쓸 수 없는 곳에서만 그린다. 범례는 화면마다 지도 아래에 `DensityLegend`로 둔다.
   - 완료율, `%`, `"수색 완료"` 표현을 절대 포함하지 않는다(헌법 II).
   - 지도 미로드(`MapPlaceholder`) 환경에서도 범례와 상태 문구로 깨지지 않고 안내한다.
 
@@ -113,7 +115,7 @@ export function useRealtime({ mode, alertId, onEvent, onResync })
 
 | 화면 | 기존 슬롯/영역 | 조립 내용 |
 | --- | --- | --- |
-| `AlertDetailView.vue` | `[data-slot="search-report-112"]` + (신규) 미니 지도 `<template #layers>` | `KakaoMap` 미니 지도(`DensityLayer`, `showLegend=true`) 추가, 기존 `SearchJoinAction` 옆에 `AlertReport112Actions` 배치, 기존 `[자료 출처: 경찰청]` (`alert.sourceLabel`) 유지 |
+| `AlertDetailView.vue` | `[data-slot="search-report-112"]` + (신규) 미니 지도 `<template #layers>` | `KakaoMap` 미니 지도(`DensityLayer`, `DensityLegend`) 추가, 기존 `SearchJoinAction` 옆에 `AlertReport112Actions` 배치, 기존 `[자료 출처: 경찰청]` (`alert.sourceLabel`) 유지 |
 | `StatusView.vue` | `<KakaoMap><template #layers><div data-slot="density-layer"></div></template></KakaoMap>` | `DensityLayer` 교체 + `useRealtime(mode: 'public')` 연결 + 완료율/백분율 문구 제거 |
 | `SearchingView.vue` | `<template #layers><SearchPathLayer ... /><div data-slot="density-layer"></div></template>` + `[data-slot="report-112-actions"]` | `DensityLayer`를 `SearchPathLayer` 아래에 배치해 파란 내 경로가 위에 보이게 조립, 기존 하드코딩 `tel:112` 링크를 `AlertReport112Actions`로 교체(TEST 차단 보장), `useRealtime(mode: 'public')` 연결 |
 | `AdminDashboardView.vue` | 관제 지도 + KPI + 제보 테이블 | `DensityLayer` + 제보 위치 핀, `GET /api/admin/metrics`(`activeSearchers`, `unhandledReports`), `AdminReportFeed` (`UNHANDLED`/`FORWARDED`/`HIDDEN` 되돌리기), `useRealtime(mode: 'admin')` 연결 |

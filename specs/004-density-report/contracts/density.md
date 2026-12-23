@@ -33,7 +33,8 @@
 
 - **필드 규칙**:
   - `cells`: `participantCount >= 1`인 셀만 포함한다 (`0명` 셀 생략).
-  - `level`: `1`(1~2명, 연노랑), `2`(3~4명, 주황), `3`(5명 이상, 진한 빨강).
+  - `level`: `1`(1~2명, 초록), `2`(3~4명, 주황), `3`(5명 이상, 빨강).
+  - `roads`: 008이 더한 골목길 발길이다. 모양과 규칙은 [008 roads-api.md](../../008-road-footprints/contracts/roads-api.md)를 따른다. 길 자료가 없으면 `null`이고 화면은 `cells`를 그린다.
   - `updatedAt`: 해당 경보 `density_cells.updated_at` 최댓값. 셀이 비어 있으면 응답 시점 KST 시각.
   - **절대 금지 필드**: `userId`, `sessionId`, `sessionKey`, `participantKey`, `sourceType`, `recordedAt`, `seq`, `lat`, `lng`, `segments`, 완료율, 백분율.
 - **행정구역 대표 좌표 폴백 경보**: 대표 좌표 주변 반경으로 필터링하지 않고 `density_cells`의 모든 유효 셀을 반환한다 ([public-api-verification.md](../../../01_plan/public-api-verification.md)).
@@ -103,11 +104,12 @@ public record DensityPurgeResult(
     int deletedVisits,
     int deletedCells,
     int deletedSyntheticPoints,
-    int deletedSyntheticSessions
+    int deletedSyntheticSessions,
+    int deletedRoadVisits          // 008
 ) {}
 ```
 
-- `pg_advisory_xact_lock(alertId)` 획득 후 `density_cell_visits`, `density_cells`, `synthetic_track_points`, `synthetic_sessions`를 전량 삭제한다.
+- `pg_advisory_xact_lock(alertId)` 획득 후 `density_cell_visits`, `density_cells`, `synthetic_track_points`, `synthetic_sessions`, `road_footprint_visits`(008)를 전량 삭제한다.
 - **멱등성 (`T-7`)**: 이미 삭제된 경보에 재호출해도 예외 없이 모든 건수 `0`으로 반환한다.
 - **호출 주체**: `005` 경보 해제 서비스, 그리고 `AlertQueryService.isReleased(alertId)`가 `true`인 경우의 자가 정리 경로.
 
@@ -124,7 +126,7 @@ public record DensityPurgeResult(
 ```json
 {
   "participantCount": 50,
-  "pointsPerParticipant": 20,
+  "pointsPerParticipant": 60,
   "centerLat": 37.5006,
   "centerLng": 127.0364,
   "radiusM": 300,
@@ -133,8 +135,8 @@ public record DensityPurgeResult(
 ```
 
 - `participantCount`: `1 ~ 500` 정수 (`@Min(1) @Max(500)`)
-- `pointsPerParticipant`: `2 ~ 200` 정수 (기본 `20`)
-- `centerLat`/`centerLng`: 선택 (미입력 시 기본 서울 테스트 기준 좌표 사용)
+- `pointsPerParticipant`: `2 ~ 200` 정수 (기본 `60`. 008에서 `20`을 바꾸었다)
+- `centerLat`/`centerLng`: 선택 (미입력 시 경보의 마지막 목격 지점, 그것도 없으면 서울 테스트 기준 좌표)
 - `radiusM`: `50 ~ 2000` (기본 `300`)
 - `seed`: 선택 (재현 가능한 결정적 경로 생성용)
 - **응답 `201 Created` (비식별 수치만 포함)**:
@@ -144,12 +146,13 @@ public record DensityPurgeResult(
   "alertId": 12,
   "batchId": "5d29c7c0-2f85-4cb2-8f64-8c5f0b8f9f10",
   "participantCount": 50,
-  "pointsInserted": 1000,
+  "pointsInserted": 3000,
   "cellsUpdated": 184,
   "elapsedMs": 142
 }
 ```
 
+- 경로는 008 [road-matching.md](../../008-road-footprints/contracts/road-matching.md) 5장대로 골목을 따라 만든다. 길 자료가 없는 곳에서는 직선으로 만든다.
 - 응답과 로그에는 생성된 합성 좌표나 사용자 식별 정보를 절대 남기지 않는다(헌법 III).
 
 ### `DELETE /api/admin/alerts/{alertId}/synthetic-tracks`
@@ -165,7 +168,7 @@ public record DensityPurgeResult(
 {
   "alertId": 12,
   "deletedSyntheticSessions": 50,
-  "deletedSyntheticPoints": 1000,
+  "deletedSyntheticPoints": 3000,
   "recalculatedCells": 184
 }
 ```

@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | `ALERT` | `AlertPurgeService.purge(alertId)` (005 새 코드) | 005 | 지운 사진 파일 수, `missing_persons` 행 수, `appearances` 행 수 | 005에서 만든다 |
 | `SEARCH` | `SearchPurgeService.purgeByAlertId(alertId)` | 002 `contracts/searches.md` C4 | `deletedTrackPoints`, `purgedSessions`(`closedActiveSessions`는 내역에만) | master에 있다 |
-| `DENSITY` | `SearchDensityPurgeService.purgeByAlertId(alertId)` | 004 `contracts/density.md` 3장 | `deletedVisits`, `deletedCells`, `deletedSyntheticPoints`, `deletedSyntheticSessions` | master에 있다(backend!14) |
+| `DENSITY` | `SearchDensityPurgeService.purgeByAlertId(alertId)` | 004 `contracts/density.md` 3장 | `deletedVisits`, `deletedCells`, `deletedSyntheticPoints`, `deletedSyntheticSessions`, `deletedRoadVisits`(008, 내역 이름은 `roadVisits`) | master에 있다(backend!14) |
 | `REPORT` | `ReportPurgeService.purgeByAlertId(alertId)` | 004 `contracts/reports.md` 4장 | `deletedReports`, `deletedPhotoFiles` | master에 있다(backend!14) |
 | 통지 | `AlertRealtimePublisher.publishAlertReleased(alertId, releasedAt)` | 004 `contracts/realtime.md` 4장 | 없음 | master에 있다(backend!14) |
 
