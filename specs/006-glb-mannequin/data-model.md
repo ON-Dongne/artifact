@@ -37,7 +37,7 @@
          │
    spec.mode == shapes ──────────► shapes
          │ mannequin
-   loading (무대 비움, 안내 "모형을 불러오는 중이에요")
+   loading (무대 비움, 스피너. 낭독기용 안내 "모형을 불러오는 중이에요")
      │ 성공(순번 일치·마운트 중)       │ 실패
      ▼                                 ▼
    mannequin                         shapes
