@@ -207,10 +207,11 @@ Phase 1, 2, 3까지 만들면 비로그인 시민이 안 간 골목을 찾는 �
 | 브랜치 | 작업 | 저장소 |
 | --- | --- | --- |
 | `feature/008-base` | T001~T018 | backend |
-| `feature/008-us1` | T019~T042 | backend, frontend, artifact 문서 |
-| `feature/008-us2` | T043~T049 | backend, frontend, artifact 문서 |
-| `feature/008-us3` | T050~T052 | frontend |
-| 마무리 | T053~T058 | 고친 저장소 |
+| `feature/008-us1` | T019~T054(T049 제외) | backend, frontend |
+| `docs/008-us1` | 위 작업의 문서 | artifact |
+| 남은 확인 | T049, T055~T058 | 고친 저장소 |
+
+US1, US2, US3은 브랜치를 나누려 했으나 같은 화면 파일을 이어서 고쳐 한 브랜치로 묶었다(2026-12-23).
 
 서버와 화면이 함께 바뀌면 서버 MR을 먼저 병합한다. 새 필드는 더하기만 하므로 옛 화면도 그대로 돌아간다. 마이그레이션 번호는 병합 직전에 다시 확인한다.
 
