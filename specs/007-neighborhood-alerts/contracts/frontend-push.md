@@ -72,7 +72,7 @@ pushState({ config, supported, ios, standalone, permission, saved })
 3. 켜 두었는데 서버가 그 주소를 모르거나 서명 키가 바뀌었으면 구독을 다시 만들어 등록한다. 실패하면 꺼짐으로 보인다.
 4. 보내지 못한 끄기 요청이 있으면 다시 보낸다.
 
-화면이 해제를 알게 됐을 때도 그 경보의 알림을 닫는다. 어느 화면에서 알든 수색 저장소의 `handleAlertReleased`를 거치므로 `App.vue`가 이 동작을 듣는다. `ondongne:alert-released`는 보내는 곳이 없는 이름이라 쓰지 않는다. 이 과정의 실패는 화면에 알리지 않는다. 경보를 보는 데 지장이 없다(FR-019).
+화면이 해제를 알게 됐을 때도 그 경보의 알림을 닫는다. 어느 화면에서 알든 수색 저장소의 `releasedAlertIds`에 남으므로 `App.vue`가 이 목록을 지켜본다. `$onAction`으로 `handleAlertReleased`를 듣지 않는다. 저장소 안에서 부른 것은 알려 주지 않아, 통신이 돌아와 해제를 알게 됐을 때 알림이 남는다. `ondongne:alert-released`는 보내는 곳이 없는 이름이라 쓰지 않는다. 이 과정의 실패는 화면에 알리지 않는다. 경보를 보는 데 지장이 없다(FR-019).
 
 ## 5. 동네 찾기 (`utils/region.js`)
 

@@ -165,7 +165,7 @@ description: "Task list for 007 우리 동네 경보 알림"
 - [X] T053 [P] `BT/push/PushLogAndDelayTest.java`에서 등록, 보내기, 실패를 모두 돌린 로그에 알림 주소, 동네, 옷, 장소가 없는지 보고, 전달 서비스가 모두 5초씩 답하지 않을 때와 평소의 발령, 해제 시간을 재어 `quickstart.md` 2장의 표에 적는다(FR-020, SC-006)
 - [X] T054 [P] `02_design/erd.md`와 `02_design/api.md`의 옛 알림 설계를 이 기능의 테이블과 API로 바꾼다. `01_plan/usecase.md`의 UC-13과 맞는지도 본다
 - [X] T055 [P] `../frontend`에서 `npm test`, `npm run lint`, `npm run build`를 통과시키고 360px 폭의 시민 화면과 PC 관리자 화면을 확인한다(FR-022)
-- [ ] T056 사용자가 배포 서버 `.env`에 서명 키와 사이트 주소를 넣는다. US3까지 병합한 뒤에 하고, 값은 대화와 MR에 옮기지 않는다(`quickstart.md` 5장 1번)
+- [X] T056 사용자가 배포 서버 `.env`에 서명 키와 사이트 주소를 넣는다. US3까지 병합한 뒤에 하고, 값은 대화와 MR에 옮기지 않는다(`quickstart.md` 5장 1번)
 - [ ] T057 iOS 16.6 이상 아이폰으로 `quickstart.md` 5장의 2번부터 5번을 확인하고 표에 적는다. 처음 알림이 아홉 번 모두 사라질 때만 `ONDONGNE_PUSH_APPLE_DETAILS`를 켠다(FR-013, FR-015)
 - [ ] T058 TEST 경보 10번으로 도착 시간과 남은 정보를 재어 `quickstart.md` 7장의 표에 적는다(SC-002~SC-005)
 - [ ] T059 상대(A)가 다른 기기에서 `quickstart.md` 6장의 7개 항목을 따라 확인한다(헌법 IV). 작성자가 대신 체크하지 않는다
@@ -274,3 +274,7 @@ US1부터 US3까지가 한 묶음이다. US2에서 멈추면 해제해도 잠금
 - 실제 시민에게 시험 알림을 보내지 않는다. 자동 시험은 전달 서비스를 부르지 않는다(헌법)
 - 시험 기록과 로그에 알림 주소, 키, 좌표를 남기지 않는다(헌법 III)
 - 끝난 작업은 이 파일에서 바로 체크한다. 상대가 할 T059는 상대가 체크한다
+
+## Phase 8: Convergence
+
+- [X] T061 `02_design/erd.md`에 남은 `NOTIFICATIONS` 관계 두 줄을 지우고, `02_design/api.md`의 모의 경보 발령에서 "알림을 보내지 않는다"를 시연 휴대폰에만 보낸다고 고친다 per T054, FR-012 (partial)

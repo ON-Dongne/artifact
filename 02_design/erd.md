@@ -5,7 +5,6 @@ erDiagram
     PUSH_DEVICES ||--o{ PUSH_DELIVERIES : "보낼 알림"
     ALERTS ||--o| PUSH_ALERTS : "발송 요약"
     PUSH_ALERTS ||--o{ PUSH_DELIVERIES : "휴대폰별"
-    USERS ||--o{ NOTIFICATIONS : "수신 (추가)"
     USERS ||--o{ SEARCH_SESSIONS : "참여"
     USERS ||--o{ REPORTS : "제보"
     ALERTS ||--o| MISSING_PERSONS : "대상 (해제 시 삭제)"
@@ -21,7 +20,6 @@ erDiagram
     ALERTS ||--o{ ROAD_FOOTPRINT_VISITS : "골목길 방문"
     ALERTS ||--o{ SYNTHETIC_SESSIONS : "합성 (TEST)"
     SYNTHETIC_SESSIONS ||--o{ SYNTHETIC_TRACK_POINTS : "합성 경로"
-    ALERTS ||--o{ NOTIFICATIONS : "발송 (추가)"
     SEARCH_SESSIONS ||--o{ TRACK_POINTS : "경로"
 
     USERS {
