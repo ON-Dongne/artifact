@@ -96,4 +96,4 @@
 
 ## 5. nginx
 
-`location /api/`에 `gzip on`과 `gzip_types application/json`을 더한다. 500m 안의 길이 129KB에서 15KB로 줄어든다(역삼동 표본). 접속 로그 형식은 바꾸지 않는다.
+`/api/alerts/{alertId}/roads`와 `/api/alerts/{alertId}/density`에만 `gzip on`과 `gzip_types application/json`을 더한다. 둘은 로그인 없이 보는 공개 응답이다. 나머지 `/api/` 응답은 로그인 토큰이 섞일 수 있어 압축하지 않는다. 500m 안의 길이 118KB에서 16KB로 줄어든다(역삼동 표본). 접속 로그 형식은 바꾸지 않는다.

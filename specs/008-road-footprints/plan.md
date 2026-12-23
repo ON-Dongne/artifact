@@ -77,7 +77,7 @@ specs/008-road-footprints/
 ```text
 ../backend/
 ├── tools/roads/build_roads.py                             # (새) OSM 추출본을 길 조각 파일로 바꾼다
-├── deploy/nginx.conf                                      # /api/ JSON gzip
+├── deploy/nginx.conf                                      # 주변 길과 발길 응답 gzip
 ├── compose.prod.yaml                                      # 길 자료 디렉터리를 읽기 전용으로 붙임
 └── src/
     ├── main/java/com/ondongne/

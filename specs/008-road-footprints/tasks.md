@@ -26,10 +26,10 @@ description: "Task list for 008 골목길을 따라 보는 발길과 아직 안 
 
 **Purpose**: 길 자료를 만들고 서버가 읽을 자리를 준비한다.
 
-- [ ] T001 [P] 길 자료 변환 도구를 `../backend/tools/roads/build_roads.py`와 `../backend/tools/roads/requirements.txt`에 만든다. 입력, 출력, 멈추는 조건은 `contracts/road-data.md` 2장과 3장, 넣고 빼는 길과 큰길 인도 합치기는 `research.md` 2장을 따른다
-- [ ] T002 T001로 역삼동 표본을 `../backend/src/main/resources/roads/sample/`에 만들고 출처와 ODbL 조건을 `../backend/src/main/resources/roads/sample/NOTICE.md`에 적는다. 입력은 이미 받아 둔 Overpass JSON(`reports/골목길_시험/roads_raw.json`)이고 범위는 `contracts/road-data.md` 2장의 `bbox`다. 새로 내려받지 않는다
-- [ ] T003 [P] 설정 7개를 `../backend/src/main/resources/application.yml`과 `B/search/config/RoadProperties.java`에 두고 `../backend/.env.example`에 `ONDONGNE_ROADS_DIR`를 더한다. 이름과 기본값은 `contracts/road-matching.md` 6장
-- [ ] T004 [P] `../backend/compose.prod.yaml`에 길 자료 디렉터리를 읽기 전용으로 붙이고, `../backend/deploy/nginx.conf`의 `location /api/`에 JSON gzip을 더한다(`contracts/roads-api.md` 5장)
+- [X] T001 [P] 길 자료 변환 도구를 `../backend/tools/roads/build_roads.py`와 `../backend/tools/roads/requirements.txt`에 만든다. 입력, 출력, 멈추는 조건은 `contracts/road-data.md` 2장과 3장, 넣고 빼는 길과 큰길 인도 합치기는 `research.md` 2장을 따른다
+- [X] T002 T001로 역삼동 표본을 `../backend/src/main/resources/roads/sample/`에 만들고 출처와 ODbL 조건을 `../backend/src/main/resources/roads/sample/NOTICE.md`에 적는다. 입력은 이미 받아 둔 Overpass JSON(`reports/골목길_시험/roads_raw.json`)이고 범위는 `contracts/road-data.md` 2장의 `bbox`다. 새로 내려받지 않는다
+- [X] T003 [P] 설정 7개를 `../backend/src/main/resources/application.yml`과 `B/search/config/RoadProperties.java`에 두고 `../backend/.env.example`에 `ONDONGNE_ROADS_DIR`를 더한다. 이름과 기본값은 `contracts/road-matching.md` 6장
+- [X] T004 [P] `../backend/compose.prod.yaml`에 길 자료 디렉터리를 읽기 전용으로 붙이고, `../backend/deploy/nginx.conf`의 `location /api/`에 JSON gzip을 더한다(`contracts/roads-api.md` 5장)
 
 ---
 
@@ -41,26 +41,26 @@ description: "Task list for 008 골목길을 따라 보는 발길과 아직 안 
 
 ### 타입과 저장
 
-- [ ] T005 [P] `../backend/src/main/resources/db/migration/search/V{구현 시각}__create_road_footprint_visits.sql`을 만든다. 컬럼은 `data-model.md`의 `RoadFootprintVisit.alertId`, `RoadFootprintVisit.unitType`, `RoadFootprintVisit.unitKey`, `RoadFootprintVisit.sessionKey`, `RoadFootprintVisit.participantKey`, `RoadFootprintVisit.sourceType`, `RoadFootprintVisit.roadVersion`, `RoadFootprintVisit.updatedAt`을 따르고 PK, Check, Index도 같은 절을 따른다. 번호는 `V202612231100`보다 뒤로 한다
-- [ ] T006 [P] `B/search/domain/RoadPiece.java`(`data-model.md`의 `RoadPiece.id`, `RoadPiece.kind`, `RoadPiece.nodeA`, `RoadPiece.nodeB`, `RoadPiece.streetId`, `RoadPiece.representativeId`, `RoadPiece.path`), `B/search/domain/RoadStore.java`, `B/search/domain/RoadMatcher.java`를 만든다. 뒤의 두 파일은 `contracts/road-data.md` 4장과 `contracts/road-matching.md` 1장의 인터페이스와 record까지만 둔다
-- [ ] T007 [P] `B/search/domain/TrackEvaluator.java`의 `AcceptedSegmentPoint`에 `accuracyM`을 더하고 부르는 곳(`B/search/application/SyntheticTrackService.java`는 `5m`, `BT/realtime/PurgeAndRealtimeIntegrationTest.java`, `BT/search/domain/GeohashPrivacyGuardTest.java`)을 맞춘다
-- [ ] T008 `B/search/infra/RoadFootprintVisitRepository.java`에 수색 하나의 결과 바꿔 넣기, 합성 자료만 지우기, 경보 전체 지우기, 현재 `RoadFootprintVisit.roadVersion`의 단위별 서로 다른 `RoadFootprintVisit.participantKey` 수 세기를 만든다(T005). `data-model.md` 2장의 저장 규칙과 인원 단계를 따른다
+- [X] T005 [P] `../backend/src/main/resources/db/migration/search/V{구현 시각}__create_road_footprint_visits.sql`을 만든다. 컬럼은 `data-model.md`의 `RoadFootprintVisit.alertId`, `RoadFootprintVisit.unitType`, `RoadFootprintVisit.unitKey`, `RoadFootprintVisit.sessionKey`, `RoadFootprintVisit.participantKey`, `RoadFootprintVisit.sourceType`, `RoadFootprintVisit.roadVersion`, `RoadFootprintVisit.updatedAt`을 따르고 PK, Check, Index도 같은 절을 따른다. 번호는 `V202612231100`보다 뒤로 한다
+- [X] T006 [P] `B/search/domain/RoadPiece.java`(`data-model.md`의 `RoadPiece.id`, `RoadPiece.kind`, `RoadPiece.nodeA`, `RoadPiece.nodeB`, `RoadPiece.streetId`, `RoadPiece.representativeId`, `RoadPiece.path`), `B/search/domain/RoadStore.java`, `B/search/domain/RoadMatcher.java`를 만든다. 뒤의 두 파일은 `contracts/road-data.md` 4장과 `contracts/road-matching.md` 1장의 인터페이스와 record까지만 둔다
+- [X] T007 [P] `B/search/domain/TrackEvaluator.java`의 `AcceptedSegmentPoint`에 `accuracyM`을 더하고 부르는 곳(`B/search/application/SyntheticTrackService.java`는 `5m`, `BT/realtime/PurgeAndRealtimeIntegrationTest.java`, `BT/search/domain/GeohashPrivacyGuardTest.java`)을 맞춘다
+- [X] T008 `B/search/infra/RoadFootprintVisitRepository.java`에 수색 하나의 결과 바꿔 넣기, 합성 자료만 지우기, 경보 전체 지우기, 현재 `RoadFootprintVisit.roadVersion`의 단위별 서로 다른 `RoadFootprintVisit.participantKey` 수 세기를 만든다(T005). `data-model.md` 2장의 저장 규칙과 인원 단계를 따른다
 
 ### 시험 먼저
 
-- [ ] T009 `BT/search/domain/RoadTestFixtures.java`에 시험용 작은 길(긴 골목, 갈림길, 12m 떨어진 나란한 두 골목, 가운데가 빈 공원)과 정해진 `seed`로 위치 오차를 섞은 걸음을 만든다(T006, T007)
-- [ ] T010 [P] `BT/search/domain/RoadMatcherTest.java`에 `T-1`(절반만 걷기, 왕복해도 1명, 스친 옆 길), `T-2`(나란한 골목 가운데), `T-4`(60초 넘게 끊김), 공원을 가로지르는 걸음(둘레 골목은 칠하지 않고 `offRoad`에만), 같은 입력에 같은 결과를 시험으로 쓴다(T009)
-- [ ] T011 [P] `BT/search/domain/PublicTrackFilterTest.java`에 `T-3`의 규칙을 시험으로 쓴다. 진행 중, 종료, 50m보다 멀리 안 간 수색, 가만히 서 있던 시작과 끝, 가림이 004의 5분과 최근 3칸 규칙을 느슨하게 하지 않는지를 본다(T009)
-- [ ] T012 [P] `BT/search/infra/FileRoadStoreTest.java`에 표본 읽기, `bbox` 밖, 깨진 칸, 자료가 없을 때 서버가 뜨는지, 자동차 전용 도로와 출입 제한 길이 표본에 없는지를 시험으로 쓴다(T002, T006)
-- [ ] T013 [P] `BT/realtime/PurgeAndRealtimeIntegrationTest.java`에 `T-5`의 파기 부분을 더한다. `road_footprint_visits`가 0건이고 두 번 불러도 0건인지 본다(T007, T008)
+- [X] T009 `BT/search/domain/RoadTestFixtures.java`에 시험용 작은 길(긴 골목, 갈림길, 12m 떨어진 나란한 두 골목, 가운데가 빈 공원)과 정해진 `seed`로 위치 오차를 섞은 걸음을 만든다(T006, T007)
+- [X] T010 [P] `BT/search/domain/RoadMatcherTest.java`에 `T-1`(절반만 걷기, 왕복해도 1명, 스친 옆 길), `T-2`(나란한 골목 가운데), `T-4`(60초 넘게 끊김), 공원을 가로지르는 걸음(둘레 골목은 칠하지 않고 `offRoad`에만), 같은 입력에 같은 결과를 시험으로 쓴다(T009)
+- [X] T011 [P] `BT/search/domain/PublicTrackFilterTest.java`에 `T-3`의 규칙을 시험으로 쓴다. 진행 중, 종료, 50m보다 멀리 안 간 수색, 가만히 서 있던 시작과 끝, 가림이 004의 5분과 최근 3칸 규칙을 느슨하게 하지 않는지를 본다(T009)
+- [X] T012 [P] `BT/search/infra/FileRoadStoreTest.java`에 표본 읽기, `bbox` 밖, 깨진 칸, 자료가 없을 때 서버가 뜨는지, 자동차 전용 도로와 출입 제한 길이 표본에 없는지를 시험으로 쓴다(T002, T006)
+- [X] T013 [P] `BT/realtime/PurgeAndRealtimeIntegrationTest.java`에 `T-5`의 파기 부분을 더한다. `road_footprint_visits`가 0건이고 두 번 불러도 0건인지 본다(T007, T008)
 
 ### 만들기
 
-- [ ] T014 [P] `B/search/infra/FileRoadStore.java`를 만든다. 설정한 디렉터리, 표본, 자료 없음 순서로 읽고 최근 칸 `64`개를 메모리에 둔다. 로그에 칸 번호를 남기지 않는다(T003, T006, T012)
-- [ ] T015 [P] `B/search/domain/HmmRoadMatcher.java`를 만든다. 규칙과 값은 `research.md` 3장, 돌려주는 값은 `contracts/road-matching.md` 1장을 따른다(T003, T010)
-- [ ] T016 [P] `B/search/domain/PublicTrackFilter.java`를 만든다. `contracts/road-matching.md` 2장의 네 단계를 차례대로 지킨다(T011)
-- [ ] T017 `B/search/application/SearchDensityPurgeService.java`에서 새 테이블도 지우고 `DensityPurgeResult.deletedRoadVisits`를 더한 뒤, `B/alert/release/step/DensityPurgeStepExecutor.java`의 건수와 내역에 `roadVisits`를 더한다(T008, T013). 005의 단계 수는 그대로다
-- [ ] T018 `BT/search/domain/RoadMatcherSampleTest.java`에서 표본 길 위의 지어낸 걸음 600번을 정해진 `seed`로 재고, 오차마다 걸은 길이 나온 비율과 잘못 칠한 조각 수를 `research.md` 3장의 표 옆에 적는다(T014, T015). 오차 8m까지 70%를 넘고 잘못 칠한 조각이 0.5%를 넘지 않는지를 시험 기준으로 둔다. SC-002의 0건을 확인했다고 적지 않는다
+- [X] T014 [P] `B/search/infra/FileRoadStore.java`를 만든다. 설정한 디렉터리, 표본, 자료 없음 순서로 읽고 최근 칸 `64`개를 메모리에 둔다. 로그에 칸 번호를 남기지 않는다(T003, T006, T012)
+- [X] T015 [P] `B/search/domain/HmmRoadMatcher.java`를 만든다. 규칙과 값은 `research.md` 3장, 돌려주는 값은 `contracts/road-matching.md` 1장을 따른다(T003, T010)
+- [X] T016 [P] `B/search/domain/PublicTrackFilter.java`를 만든다. `contracts/road-matching.md` 2장의 네 단계를 차례대로 지킨다(T011)
+- [X] T017 `B/search/application/SearchDensityPurgeService.java`에서 새 테이블도 지우고 `DensityPurgeResult.deletedRoadVisits`를 더한 뒤, `B/alert/release/step/DensityPurgeStepExecutor.java`의 건수와 내역에 `roadVisits`를 더한다(T008, T013). 005의 단계 수는 그대로다
+- [X] T018 `BT/search/domain/RoadMatcherSampleTest.java`에서 표본 길 위의 지어낸 걸음 600번을 정해진 `seed`로 재고, 오차마다 걸은 길이 나온 비율과 잘못 칠한 조각 수를 `research.md` 3장의 표 옆에 적는다(T014, T015). 오차 8m까지 70%를 넘고 잘못 칠한 조각이 0.5%를 넘지 않는지를 시험 기준으로 둔다. SC-002의 0건을 확인했다고 적지 않는다
 
 **Checkpoint**: `.\gradlew.bat test`가 통과한다. 통과하지 못하면 화면 작업으로 넘어가지 않는다. 여기까지가 `feature/008-base`다.
 

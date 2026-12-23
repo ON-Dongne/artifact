@@ -16,7 +16,7 @@ public record MatchResult(Set<String> pieceIds, List<MatchPoint> offRoad, List<L
 
 - `pieceIds`: 확실히 지나간 조각. `LINK`는 없고 겹친 길은 대표 조각으로 바뀌어 있다.
 - `offRoad`: 확실히 길 밖이거나 길 자료가 없는 자리의 위치
-- `loose`: `pieceIds`에 들어가지 못한 나머지를 이어진 묶음으로 나눈 것. 본인 화면에서만 쓴다. `offRoad` 위치도 들어간다.
+- `loose`: `pieceIds`에 들어가지 못한 나머지를 이어진 묶음으로 나눈 것. 본인 화면에서만 쓴다. `offRoad` 위치도 들어간다. 선이 끊겨 보이지 않게 앞뒤에 간 길 위의 위치를 하나씩 붙인다.
 - 같은 입력이면 항상 같은 결과를 낸다. 시계와 난수를 쓰지 않는다.
 - 바깥 목록이 다른 묶음은 60초 넘게 끊긴 것이므로 서로 잇지 않는다.
 - 지금 `AcceptedSegmentPoint`에는 정확도 값이 없다. `TrackEvaluator`가 넘겨주도록 `accuracyM`을 더한다. 합성 위치는 `5m`로 둔다.
@@ -36,7 +36,7 @@ public record PublicTrack(List<List<AcceptedSegmentPoint>> segments, Set<String>
 1. 시작 가림: 첫 위치에서 직선 `50m`를 처음 벗어나기 전의 위치를 뺀다.
 2. 끝 가림: 마지막 위치에서 직선 `50m`보다 멀리 있던 마지막 순간 뒤의 위치를 뺀다. `ACTIVE`면 가장 최근 위치가 끝점이다.
 3. `ACTIVE`면 004의 `collectEligibleActiveCells`를 **가리기 전 전체 기록**으로 계산하고 그 칸 안의 위치만 남긴다. 5분 지연과 최근 3칸이 가림 때문에 느슨해지지 않는다.
-4. 빠진 위치의 앞뒤는 잇지 않고 묶음을 나눈다.
+4. 빠진 위치의 앞뒤는 잇지 않고 묶음을 나눈다. `ACTIVE`에서 남은 두 위치 사이의 직선이 아직 공개되지 않은 칸을 지나면 거기서도 나눈다.
 
 `publicCells`는 남은 위치로 만든 칸이고 `density_cell_visits`에 저장한다. 맞춘 뒤에는 이 수색이 지나갔지만 아직 공개되지 않은 칸에 걸친 조각을 `pieceIds`에서 뺀다.
 
