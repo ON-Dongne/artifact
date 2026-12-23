@@ -48,7 +48,7 @@
 
 | 헌법 원칙 | 판정 | 확인 |
 | --- | --- | --- |
-| I | PASS, A 확인 필요 | 로그인 없이 부르는 API는 네 개이고 모두 그 휴대폰의 알림만 다룬다. 시연 휴대폰 등록과 대수 조회는 `/api/admin` 아래에 있다 |
+| I | PASS | 로그인 없이 부르는 API는 네 개이고 모두 그 휴대폰의 알림만 다룬다. 시연 휴대폰 등록과 대수 조회는 `/api/admin` 아래에 있다 |
 | II | PASS | 옷은 `SUCCESS`일 때 원문 표기만 쓴다. 거리는 정확한 위치일 때만 적는다 |
 | III | PASS | 알림 글을 저장하지 않는다. 늦게 도착한 알림은 띄우기 직전에 상태를 확인하고, 확인하지 못하면 정보를 보이지 않는다. 보낸 기록은 해제 알림을 받은 즉시, 늦어도 하루 뒤에 지운다. 005의 단계와 완료 조건은 그대로다 |
 | IV | PASS | 다른 사람이 맡은 부분에 닿는 것은 아래 "함께 확인할 것"에 적었다 |
@@ -66,6 +66,7 @@ specs/007-neighborhood-alerts/
 ├── research.md
 ├── data-model.md
 ├── quickstart.md
+├── tasks.md
 └── contracts/
     ├── push-api.md          # 등록, 끄기, 시연 휴대폰, 대수
     ├── push-delivery.md     # 알림 내용과 문구, 보내기, 설정, 다른 도메인에서 쓰는 것
@@ -102,8 +103,10 @@ specs/007-neighborhood-alerts/
 ../frontend/
 ├── public/push-sw.js, push-badge.png                  # (새) 받기와 누르기
 ├── vite.config.js                                     # importScripts, globIgnores
+├── scripts/check-push-sw.mjs                          # (새) 빌드한 sw.js에 붙었는지 확인
 └── src/
     ├── api/push.js                                    # (새)
+    ├── api/client.js                                  # 로그인 토큰을 붙이지 않는 선택값
     ├── composables/usePushAlerts.js                   # (새)
     ├── utils/pushState.js, region.js 와 시험          # (새)
     ├── utils/navigation.js                            # 알림으로 처음 열었을 때 홈을 바닥에
@@ -119,7 +122,7 @@ specs/007-neighborhood-alerts/
 ## 구현 순서
 
 1. `feature/007-base`(서버만): 설정, 테이블, 암호화와 서명, 보내기, 등록 API, 등록 제한. 가짜 전달 서비스로 시험한다. 키가 없으면 꺼져 있어 달라지는 것이 없다.
-2. `feature/007-us1`: 시안 세 곳 맞추기, 동네 찾기, 켜기와 바꾸기와 끄기, 홈과 마이. 끄면 떠 있던 알림을 닫는 것까지.
+2. `feature/007-us1`: 시안 네 곳 맞추기, 동네 찾기, 켜기와 바꾸기와 끄기, 홈과 마이. 끄면 떠 있던 알림을 닫는 것까지.
 3. `feature/007-us2`: 공개된 경보 찾기, 기다림, 알림 글, `push-sw.js`, 누르면 상세, 시연 휴대폰, 보낸 대수. 끝나면 안드로이드로 본다([quickstart.md](./quickstart.md) 4장).
 4. `feature/007-us3`: 해제와 숨김, 기록 지우기, 앱을 열 때 닫기, 해제 화면.
 5. `feature/007-us4`: 아이폰 순서, 다시 켜는 방법, 받을 수 없는 브라우저.
@@ -130,9 +133,8 @@ specs/007-neighborhood-alerts/
 
 | 내용 | 누구와 |
 | --- | --- |
-| 헌법 I의 "마이 설정은 인증 후"에 휴대폰 알림이 들지 않는다고 본 것. 든다고 보면 헌법 문장을 고치거나 알림을 마이 밖에 둔다 | A 장민주 |
-| 옷차림과 위치를 최대 20초 기다린 뒤 보낸다. 명세의 "알림을 미루지 않고"에 20초를 적을지 | A 장민주 |
-| 위치를 못 찾은 경보는 30분까지 기다렸다가 찾으면 보낸다. 명세에는 "모르는 경보는 보내지 않는다"만 있다 | A 장민주 |
+| 헌법 I에 "계정과 잇지 않는 휴대폰 알림 설정은 예외"라고 한 줄 적을지. 해석은 확인했고, 적으려면 합의와 버전 올림이 필요해 따로 한다 | 두 사람 |
+| 옷차림 20초, 위치 30분 기다리기 | A 장민주, 확인함. 명세에 적음 |
 | `AlertQueryService`에 읽기 메서드 세 개, `KakaoGeocoder`에 한 개를 더한다. 001, 003, 005의 동작은 바꾸지 않는다 | A 장민주 |
 | `ErrorCode`, `application.yml`, `deploy/nginx.conf`를 고친다 | A 장민주 |
 | `AdminToolsView`에 시연 휴대폰 등록, `AdminDashboardView`에 보낸 대수를 끼운다. `MockAlertView`의 "알림은 보내지 않아요."를 고친다. `AlertDetailView`가 알림으로 들어온 `404`를 해제로 보인다 | A 장민주 |
@@ -143,6 +145,6 @@ specs/007-neighborhood-alerts/
 
 ## Complexity Tracking
 
-헌법 위반은 없다. 원칙 I의 문장을 어떻게 읽을지는 A의 확인을 기다린다.
+헌법 위반은 없다. 원칙 I의 "마이 설정은 인증 후"는 계정에 붙는 설정을 말하고, 그 휴대폰에만 붙는 알림 설정은 들지 않는다고 A와 확인했다(2026-12-23).
 
 웹 푸시 암호화를 직접 만드는 것이 가장 큰 복잡도다. 파일 하나이고 RFC의 예시로 맞는지 시험할 수 있어, 쓰지 않는 HTTP 클라이언트 두 개가 딸려 오는 라이브러리보다 작다고 보았다([research.md](./research.md) 1장). 상태를 5초마다 보는 방법은 신호를 받는 방법보다 최대 5초 늦지만, 다른 사람이 맡은 코드 여러 곳에 알림 호출을 넣지 않아도 된다(6장).

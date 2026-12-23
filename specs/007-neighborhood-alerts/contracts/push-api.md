@@ -28,7 +28,7 @@
 }
 ```
 
-성공하면 `200`이다. 같은 `endpoint`면 동네와 거리를 바꾼다.
+성공하면 `200`이다. 같은 `endpoint`면 동네와 거리를 바꾼다. 동네와 거리가 그대로면 `region_set_at`을 바꾸지 않는다([data-model.md](../data-model.md) 1장).
 
 ```json
 { "enabled": true, "regionCode": "1168010100", "regionName": "서울 강남구 역삼동", "radiusKm": 2, "demoDevice": false }

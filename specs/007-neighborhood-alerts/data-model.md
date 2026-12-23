@@ -25,7 +25,7 @@
 | `PushDevice.regionLat`, `regionLng` | `region_lat`, `region_lng` | `NUMERIC(9,6)` | NO | 서버가 찾은 동의 대표 지점 |
 | `PushDevice.radiusKm` | `radius_km` | `SMALLINT` | NO | `1`, `2`, `3`, `5` |
 | `PushDevice.demoDevice` | `demo_device` | `BOOLEAN` | NO | 시연 휴대폰. 기본 `false` |
-| `PushDevice.updatedAt` | `updated_at` | `TIMESTAMPTZ` | NO | 마지막으로 등록하거나 바꾼 시각 |
+| `PushDevice.regionSetAt` | `region_set_at` | `TIMESTAMPTZ` | NO | 지금의 동네와 거리를 정한 시각. 처음 등록하거나 `region_code`, `radius_km`이 실제로 달라질 때만 바뀐다. 같은 값으로 다시 등록하거나 키, `demo_device`만 바뀌면 그대로 둔다 |
 
 - **Index**: `(region_lat, region_lng)`. 5km 상자로 먼저 거르고 `GeoDistance`로 정확히 잰다.
 - 같은 주소로 다시 등록하면 동네와 거리, 두 키만 바꾼다. `demo_device`는 그대로다.

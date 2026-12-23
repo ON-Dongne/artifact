@@ -36,8 +36,8 @@ showNotification(title, {
 
 ## 2. 알림에서 상세로
 
-- `App.vue`가 `OPEN_ALERT`를 받으면 `openScreen`으로 상세를 연다. 수색 화면은 아래에 그대로 있다.
-- 새로 연 창의 첫 화면이 `?from=push`면 홈을 바닥에 깔고 상세를 그 위에 연다. 휴대폰의 뒤로 가기와 화면의 뒤로 가기 모두 홈으로 간다. `utils/navigation.js`에 이 동작을 더한다. 주소의 `from`은 연 뒤에 지운다.
+- `App.vue`가 `OPEN_ALERT`를 받으면 `openScreen`으로 `?from=push`를 붙여 상세를 연다. 수색 화면은 아래에 그대로 있다.
+- 새로 연 창의 첫 화면이 `?from=push`면 홈을 바닥에 깔고 상세를 그 위에 연다. 휴대폰의 뒤로 가기와 화면의 뒤로 가기 모두 홈으로 간다. `utils/navigation.js`에 이 동작을 더한다. 상세 화면은 알림으로 들어왔다는 것을 기억해 두고 주소의 `from`은 지운다.
 - 알림으로 들어온 상세가 `404`면 "경보가 해제됐어요"(C6)를 보인다. 지금은 바로 연 주소의 `404`가 해제인지 없는 번호인지 몰라 "종료되었거나 없는 경보예요"로 나온다. 알림을 보낸 경보는 공개된 적이 있으므로 `404`는 해제다.
 
 ## 3. `composables/usePushAlerts.js`와 `utils/pushState.js`
@@ -90,8 +90,8 @@ findRegions(query)       // [{ code, name, short }]. 법정동과 읍, 면만. �
 | `components/push/PushSetupSheet.vue` (새) | 동네와 거리 고르기, 바꾸기. 거리는 1, 2, 3, 5km 중 2km가 먼저 골라져 있다(FR-004) | P2 |
 | `components/push/PushHelpSheet.vue` (새) | 아이폰 순서, 다시 켜는 방법(FR-018) | 갈림 두 장 |
 | `components/push/PushMyRow.vue` (새) | 마이의 한 줄. 로그인과 관계없이 보인다(FR-006) | C4, 마이 로그인 전 |
-| `components/admin/DemoDevicePanel.vue` (새) | "이 휴대폰으로 TEST 알림 받기" | 시안 필요 |
-| `components/admin/PushCounts.vue` (새) | "알림 12대 보냄, 1대 실패" | 시안 필요 |
+| `components/admin/DemoDevicePanel.vue` (새) | "이 휴대폰으로 TEST 알림 받기" | 갈림, 시연 휴대폰 등록 |
+| `components/admin/PushCounts.vue` (새) | "알림 12대 보냄, 1대 실패" | C1 |
 | `api/push.js` (새) | [push-api.md](./push-api.md)의 여섯 요청과 목 자료 | |
 | `HomeView.vue`, `MyView.vue`, `App.vue` | 위 컴포넌트를 끼우고 `syncOnOpen`을 부른다 | |
 | `AdminToolsView.vue`, `AdminDashboardView.vue` | 관리자 컴포넌트 두 개를 끼운다 | |
