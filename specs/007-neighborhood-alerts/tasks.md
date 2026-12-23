@@ -26,9 +26,9 @@ description: "Task list for 007 우리 동네 경보 알림"
 
 **Purpose**: 서명 키와 설정 자리를 준비한다. 키가 없으면 기능이 꺼져 있다.
 
-- [ ] T001 [P] 서명 키를 만드는 도구를 `../backend/tools/push/VapidKeys.java`에 만든다. `.env`에 바로 쓰고 값은 화면에 찍지 않으며, 이미 키가 있으면 덮어쓰지 않고 멈춘다. 형식은 `contracts/push-delivery.md` 5장
-- [ ] T002 [P] 설정을 `../backend/src/main/resources/application.yml`과 `B/push/config/PushProperties.java`에 두고 `../backend/.env.example`에 키 이름 네 개를 설명과 함께 더한다. 이름과 기본값은 `contracts/push-delivery.md` 5장. 시험 설정에서는 `scheduler-enabled`를 끈다
-- [ ] T003 [P] `../backend/deploy/nginx.conf`의 `/api/`에 `X-Real-IP`를 더하고 `/push-sw.js`에 `no-cache`를 준다(`contracts/push-api.md` 7장)
+- [X] T001 [P] 서명 키를 만드는 도구를 `../backend/tools/push/VapidKeys.java`에 만든다. `.env`에 바로 쓰고 값은 화면에 찍지 않으며, 이미 키가 있으면 덮어쓰지 않고 멈춘다. 형식은 `contracts/push-delivery.md` 5장
+- [X] T002 [P] 설정을 `../backend/src/main/resources/application.yml`과 `B/push/config/PushProperties.java`에 두고 `../backend/.env.example`에 키 이름 네 개를 설명과 함께 더한다. 이름과 기본값은 `contracts/push-delivery.md` 5장. 시험 설정에서는 `scheduler-enabled`를 끈다
+- [X] T003 [P] `../backend/deploy/nginx.conf`의 `/api/`에 `X-Real-IP`를 더하고 `/push-sw.js`에 `no-cache`를 준다(`contracts/push-api.md` 7장)
 
 ---
 
@@ -40,22 +40,22 @@ description: "Task list for 007 우리 동네 경보 알림"
 
 ### 저장
 
-- [ ] T004 `../backend/src/main/resources/db/migration/push/V{구현 시각}__create_push_tables.sql`에 테이블 세 개를 만든다. 컬럼, PK, Check, Index, `ON DELETE CASCADE`는 `data-model.md` 1장부터 3장까지를 따른다. 번호는 `V202612231431`보다 뒤로 한다
-- [ ] T005 `B/push/domain/PushDevice.java`와 `B/push/infra/PushDeviceRepository.java`를 만든다(T004). `data-model.md`의 `PushDevice.id`, `PushDevice.endpointHash`, `PushDevice.endpoint`, `PushDevice.p256dh`, `PushDevice.auth`, `PushDevice.regionCode`, `PushDevice.regionName`, `PushDevice.regionLat`, `PushDevice.regionLng`, `PushDevice.radiusKm`, `PushDevice.demoDevice`, `PushDevice.regionSetAt`을 따른다
+- [X] T004 `../backend/src/main/resources/db/migration/push/V{구현 시각}__create_push_tables.sql`에 테이블 세 개를 만든다. 컬럼, PK, Check, Index, `ON DELETE CASCADE`는 `data-model.md` 1장부터 3장까지를 따른다. 번호는 `V202612231431`보다 뒤로 한다
+- [X] T005 `B/push/domain/PushDevice.java`와 `B/push/infra/PushDeviceRepository.java`를 만든다(T004). `data-model.md`의 `PushDevice.id`, `PushDevice.endpointHash`, `PushDevice.endpoint`, `PushDevice.p256dh`, `PushDevice.auth`, `PushDevice.regionCode`, `PushDevice.regionName`, `PushDevice.regionLat`, `PushDevice.regionLng`, `PushDevice.radiusKm`, `PushDevice.demoDevice`, `PushDevice.regionSetAt`을 따른다
 
 ### 시험 먼저
 
-- [ ] T006 [P] `BT/push/infra/WebPushCryptoTest.java`에 RFC 8291 5장 예시와 같은 결과, 길이를 `2048`바이트로 맞추기, 서명을 만들고 확인하기, `exp`가 24시간을 넘지 않는지를 시험으로 쓴다
-- [ ] T007 [P] `BT/push/infra/WebPushGatewayTest.java`에 요청 헤더, 2xx와 404와 410과 429와 5xx와 시간 초과의 구분, 3xx를 따라가지 않는지를 이 PC에 띄운 가짜 서버로 시험한다. 바깥으로 요청하지 않는다
-- [ ] T008 [P] `BT/push/api/PushControllerTest.java`에 `T-8`과 `T-4`의 끄기 부분, `contracts/push-api.md` 1장부터 4장까지의 응답을 시험으로 쓴다. 목록에 없는 주소, `http`, 다른 포트, 내부망 주소, 31번째 등록, 동 코드가 다름, 카카오 무응답, 키 없음, 로그인 토큰이 붙어 온 요청, 같은 값으로 다시 등록해도 `region_set_at`이 그대로인지를 넣는다(T005)
+- [X] T006 [P] `BT/push/infra/WebPushCryptoTest.java`에 RFC 8291 5장 예시와 같은 결과, 길이를 `2048`바이트로 맞추기, 서명을 만들고 확인하기, `exp`가 24시간을 넘지 않는지를 시험으로 쓴다
+- [X] T007 [P] `BT/push/infra/WebPushGatewayTest.java`에 요청 헤더, 2xx와 404와 410과 429와 5xx와 시간 초과의 구분, 3xx를 따라가지 않는지를 이 PC에 띄운 가짜 서버로 시험한다. 바깥으로 요청하지 않는다
+- [X] T008 [P] `BT/push/api/PushControllerTest.java`에 `T-8`과 `T-4`의 끄기 부분, `contracts/push-api.md` 1장부터 4장까지의 응답을 시험으로 쓴다. 목록에 없는 주소, `http`, 다른 포트, 내부망 주소, 31번째 등록, 동 코드가 다름, 카카오 무응답, 키 없음, 로그인 토큰이 붙어 온 요청, 같은 값으로 다시 등록해도 `region_set_at`이 그대로인지를 넣는다(T005)
 
 ### 만들기
 
-- [ ] T009 [P] `B/push/infra/WebPushCrypto.java`에 암호화와 서명을 만든다. JDK와 이미 있는 Nimbus만 쓴다(`research.md` 1장, `contracts/push-delivery.md` 3장, T006)
-- [ ] T010 `B/push/domain/PushGateway.java` 인터페이스와 `B/push/infra/WebPushGateway.java`를 만든다. 예외는 이름만 남기고 주소를 로그에 쓰지 않는다(T002, T007, T009)
-- [ ] T011 [P] `B/alert/sync/infra/KakaoGeocoder.java`에 `findRegion`을 더하고 `BT/alert/sync/infra/KakaoGeocoderRegionTest.java`로 법정동, 행정동 이름, 읍과 면, 없는 이름, 무응답을 시험한다. 지금 있는 `locate`는 바꾸지 않는다(`contracts/push-delivery.md` 6장, `research.md` 10장)
-- [ ] T012 [P] `B/push/application/RegisterLimiter.java`를 만든다. IP는 메모리에만 두고 `10분`이 지나면 버린다(`research.md` 9장, T002)
-- [ ] T013 `B/common/error/ErrorCode.java`에 오류 다섯 개를 더하고 `B/push/application/PushDeviceService.java`, `B/push/api/PushController.java`를 만든다. 횟수 제한, 주소 확인, 동 확인, 저장 순서를 지키고 `B/auth/infra/SecurityConfig.java`에 공개 경로 네 개를 더한다(`contracts/push-api.md` 1장부터 4장과 7장, T005, T008, T010~T012)
+- [X] T009 [P] `B/push/infra/WebPushCrypto.java`에 암호화와 서명을 만든다. JDK와 이미 있는 Nimbus만 쓴다(`research.md` 1장, `contracts/push-delivery.md` 3장, T006)
+- [X] T010 `B/push/domain/PushGateway.java` 인터페이스와 `B/push/infra/WebPushGateway.java`를 만든다. 예외는 이름만 남기고 주소를 로그에 쓰지 않는다(T002, T007, T009)
+- [X] T011 [P] `B/alert/sync/infra/KakaoGeocoder.java`에 `findRegion`을 더하고 `BT/alert/sync/infra/KakaoGeocoderRegionTest.java`로 법정동, 행정동 이름, 읍과 면, 없는 이름, 무응답을 시험한다. 지금 있는 `locate`는 바꾸지 않는다(`contracts/push-delivery.md` 6장, `research.md` 10장)
+- [X] T012 [P] `B/push/application/RegisterLimiter.java`를 만든다. IP는 메모리에만 두고 `10분`이 지나면 버린다(`research.md` 9장, T002)
+- [X] T013 `B/common/error/ErrorCode.java`에 오류 다섯 개를 더하고 `B/push/application/PushDeviceService.java`, `B/push/api/PushController.java`를 만든다. 횟수 제한, 주소 확인, 동 확인, 저장 순서를 지키고 `B/auth/infra/SecurityConfig.java`에 공개 경로 네 개를 더한다(`contracts/push-api.md` 1장부터 4장과 7장, T005, T008, T010~T012)
 
 **Checkpoint**: `.\gradlew.bat test`가 통과한다. 키가 없으면 `GET /api/push/config`가 `enabled: false`이고 다른 동작은 달라지지 않는다. 여기까지가 `feature/007-base`다.
 
@@ -71,19 +71,19 @@ description: "Task list for 007 우리 동네 경보 알림"
 
 ### 시험 먼저
 
-- [ ] T015 [P] [US1] `F/utils/pushState.test.js`에 상태 여섯 가지와 겹칠 때의 순서를 시험으로 쓴다(`contracts/frontend-push.md` 3장)
-- [ ] T016 [P] [US1] `F/utils/region.test.js`에 좌표를 소수 셋째 자리로 줄이기, 행정동을 법정동으로 바꾸기, 읍과 면 코드, 같은 곳을 하나로 합치기를 시험으로 쓴다(`contracts/frontend-push.md` 5장)
+- [X] T015 [P] [US1] `F/utils/pushState.test.js`에 상태 여섯 가지와 겹칠 때의 순서를 시험으로 쓴다(`contracts/frontend-push.md` 3장)
+- [X] T016 [P] [US1] `F/utils/region.test.js`에 좌표를 소수 셋째 자리로 줄이기, 행정동을 법정동으로 바꾸기, 읍과 면 코드, 같은 곳을 하나로 합치기를 시험으로 쓴다(`contracts/frontend-push.md` 5장)
 
 ### 만들기
 
-- [ ] T017 [P] [US1] `F/api/push.js`에 여섯 요청과 목 자료를 만든다. 로그인 토큰을 붙이지 않게 `F/api/client.js`에 선택값 하나를 더하고, 관리자 요청 두 개에만 토큰을 붙인다(`contracts/push-api.md`)
-- [ ] T018 [P] [US1] `F/utils/region.js`를 만든다(T016)
-- [ ] T019 [US1] `F/utils/pushState.js`와 `F/composables/usePushAlerts.js`의 `turnOn`, `change`, `turnOff`를 만든다. 누른 즉시 권한을 묻고, 끌 때 떠 있는 우리 알림을 닫는다(`contracts/frontend-push.md` 3장, T015, T017)
-- [ ] T020 [US1] `../frontend/public/push-sw.js`를 빈 처리기로 만들어 `../frontend/vite.config.js`의 `importScripts`와 `globIgnores`에 잇고, 빌드한 `sw.js`에 붙었는지와 미리 저장하는 목록에 없는지를 `../frontend/scripts/check-push-sw.mjs`로 확인한다(`research.md` 3장). 새 화면을 적용하는 지금 동작이 그대로인지도 본다
-- [ ] T021 [US1] `F/components/push/PushSetupSheet.vue`에 동네와 거리 고르기를 만든다. 지금 위치는 시민이 누른 때만 쓴다(FR-003, FR-004, T018, T019)
-- [ ] T022 [US1] `F/components/push/PushHomeCard.vue`를 만들어 `F/views/HomeView.vue`에 넣는다. 허용 창이 저절로 뜨지 않고, 켠 휴대폰에는 안내가 보이지 않으며, 켠 직후 안내를 보인다(FR-002, FR-005, T021)
-- [ ] T023 [US1] `F/components/push/PushMyRow.vue`를 만들어 `F/views/MyView.vue`의 로그인 전과 뒤 화면에 넣는다(FR-006, T021)
-- [ ] T024 [US1] `F/composables/usePushAlerts.js`에 `syncOnOpen`의 2번부터 4번까지를 더하고 `F/App.vue`에서 부른다. 막은 휴대폰은 꺼짐으로, 서버가 모르는 휴대폰은 다시 등록, 못 보낸 끄기는 다시 보낸다(`contracts/frontend-push.md` 4장, T019)
+- [X] T017 [P] [US1] `F/api/push.js`에 여섯 요청과 목 자료를 만든다. 로그인 토큰을 붙이지 않게 `F/api/client.js`에 선택값 하나를 더하고, 관리자 요청 두 개에만 토큰을 붙인다(`contracts/push-api.md`)
+- [X] T018 [P] [US1] `F/utils/region.js`를 만든다(T016)
+- [X] T019 [US1] `F/utils/pushState.js`와 `F/composables/usePushAlerts.js`의 `turnOn`, `change`, `turnOff`를 만든다. 누른 즉시 권한을 묻고, 끌 때 떠 있는 우리 알림을 닫는다(`contracts/frontend-push.md` 3장, T015, T017)
+- [X] T020 [US1] `../frontend/public/push-sw.js`를 빈 처리기로 만들어 `../frontend/vite.config.js`의 `importScripts`와 `globIgnores`에 잇고, 빌드한 `sw.js`에 붙었는지와 미리 저장하는 목록에 없는지를 `../frontend/scripts/check-push-sw.mjs`로 확인한다(`research.md` 3장). 새 화면을 적용하는 지금 동작이 그대로인지도 본다
+- [X] T021 [US1] `F/components/push/PushSetupSheet.vue`에 동네와 거리 고르기를 만든다. 지금 위치는 시민이 누른 때만 쓴다(FR-003, FR-004, T018, T019)
+- [X] T022 [US1] `F/components/push/PushHomeCard.vue`를 만들어 `F/views/HomeView.vue`에 넣는다. 허용 창이 저절로 뜨지 않고, 켠 휴대폰에는 안내가 보이지 않으며, 켠 직후 안내를 보인다(FR-002, FR-005, T021)
+- [X] T023 [US1] `F/components/push/PushMyRow.vue`를 만들어 `F/views/MyView.vue`의 로그인 전과 뒤 화면에 넣는다(FR-006, T021)
+- [X] T024 [US1] `F/composables/usePushAlerts.js`에 `syncOnOpen`의 2번부터 4번까지를 더하고 `F/App.vue`에서 부른다. 막은 휴대폰은 꺼짐으로, 서버가 모르는 휴대폰은 다시 등록, 못 보낸 끄기는 다시 보낸다(`contracts/frontend-push.md` 4장, T019)
 
 **Checkpoint**: 안드로이드에서 켜기, 바꾸기, 끄기가 되고 360px 폭에서 깨지지 않는다. 배포 서버에는 아직 키를 넣지 않는다.
 
@@ -97,25 +97,25 @@ description: "Task list for 007 우리 동네 경보 알림"
 
 ### 시험 먼저
 
-- [ ] T025 [P] [US2] `BT/push/application/PushPlannerTest.java`에 `T-1`, `T-2`, `T-5`의 보내는 대상 부분, 켜기 전 경보, 기다림을 시험으로 쓴다. 시각은 고정한 `Clock`으로 옮긴다(`quickstart.md` 2장)
-- [ ] T026 [P] [US2] `BT/push/application/PushMessageComposerTest.java`에 `contracts/push-delivery.md` 2장의 문구, 모르는 항목 빼기, 이름이 들어가지 않는지, 애플에는 정보가 없는지, `T-6`, `1900`바이트 한도를 시험으로 쓴다
-- [ ] T027 [P] [US2] `BT/push/application/PushSenderTest.java`에 다시 보내는 간격, 그만두는 때, 받았을 수도 있는 휴대폰, `T-4`의 404와 410, 보내던 중 끈 휴대폰, 서버를 다시 켠 뒤 이어 보내기를 가짜 `PushGateway`로 시험한다
-- [ ] T028 [P] [US2] `BT/push/api/AdminPushControllerTest.java`에 `T-5`의 권한 부분과 대수 응답을 시험으로 쓴다(`contracts/push-api.md` 5장과 6장)
-- [ ] T029 [P] [US2] `F/utils/pushSw.test.js`에서 `../frontend/public/push-sw.js`를 불러 상태 확인 결과별 글, 3초 넘김, 밤 시각, 눌렀을 때 열린 창이 있을 때와 없을 때를 시험한다(`contracts/frontend-push.md` 1장)
+- [X] T025 [P] [US2] `BT/push/application/PushPlannerTest.java`에 `T-1`, `T-2`, `T-5`의 보내는 대상 부분, 켜기 전 경보, 기다림을 시험으로 쓴다. 시각은 고정한 `Clock`으로 옮긴다(`quickstart.md` 2장)
+- [X] T026 [P] [US2] `BT/push/application/PushMessageComposerTest.java`에 `contracts/push-delivery.md` 2장의 문구, 모르는 항목 빼기, 이름이 들어가지 않는지, 애플에는 정보가 없는지, `T-6`, `1900`바이트 한도를 시험으로 쓴다
+- [X] T027 [P] [US2] `BT/push/application/PushSenderTest.java`에 다시 보내는 간격, 그만두는 때, 받았을 수도 있는 휴대폰, `T-4`의 404와 410, 보내던 중 끈 휴대폰, 서버를 다시 켠 뒤 이어 보내기를 가짜 `PushGateway`로 시험한다
+- [X] T028 [P] [US2] `BT/push/api/AdminPushControllerTest.java`에 `T-5`의 권한 부분과 대수 응답을 시험으로 쓴다(`contracts/push-api.md` 5장과 6장)
+- [X] T029 [P] [US2] `F/utils/pushSw.test.js`에서 `../frontend/public/push-sw.js`를 불러 상태 확인 결과별 글, 3초 넘김, 밤 시각, 눌렀을 때 열린 창이 있을 때와 없을 때를 시험한다(`contracts/frontend-push.md` 1장)
 
 ### 만들기
 
-- [ ] T030 [P] [US2] `B/alert/application/AlertQueryService.java`에 읽기 메서드 세 개를 더한다. 이미 있는 메서드는 바꾸지 않는다(`contracts/push-delivery.md` 6장)
-- [ ] T031 [P] [US2] `B/push/domain/PushAlert.java`, `B/push/domain/PushDelivery.java`와 `B/push/infra/PushAlertRepository.java`, `B/push/infra/PushDeliveryRepository.java`를 만든다. `data-model.md`의 `PushAlert.alertId`, `PushAlert.test`, `PushAlert.firstSeenAt`, `PushAlert.targetedAt`, `PushAlert.sentCount`, `PushAlert.failedCount`, `PushAlert.releasedSentCount`, `PushAlert.releasedFailedCount`, `PushDelivery.deviceId`, `PushDelivery.alertId`, `PushDelivery.topic`, `PushDelivery.withPerson`, `PushDelivery.reached`, `PushDelivery.hiddenDone`, `PushDelivery.pending`, `PushDelivery.attempts`, `PushDelivery.nextAttemptAt`, `PushDelivery.giveUpAt`을 따른다
-- [ ] T032 [US2] `B/push/application/PushMessageComposer.java`를 만든다(T026, T030)
-- [ ] T033 [US2] `B/push/application/PushPlanner.java`에 공개된 경보 찾기, 기다림, 받을 휴대폰 고르기를 만든다(`contracts/push-delivery.md` 4장 3번, `research.md` 7장, T025, T030, T031)
-- [ ] T034 [US2] `B/push/application/PushSender.java`에 보내기와 결과 적기를 만든다. HTTP를 기다리는 동안 DB 연결을 잡지 않는다(`research.md` 8장, T027, T031, T032)
-- [ ] T035 [US2] `B/push/config/PushWorker.java`에 전용 스레드 하나로 5초마다 도는 작업을 만든다. 한 단계가 실패해도 나머지를 하고, 서버를 끌 때 멈춘다(`research.md` 6장, T033, T034)
-- [ ] T036 [P] [US2] `B/push/api/AdminPushController.java`에 시연 휴대폰 등록과 대수 조회를 만든다. 누가 등록했는지 남기지 않는다(T028, T031)
-- [ ] T037 [US2] `../frontend/public/push-sw.js`에 `ALERT` 받기와 누르기를 만들고 `../frontend/public/push-badge.png`를 더한다(T020, T029)
-- [ ] T038 [US2] `F/App.vue`가 `OPEN_ALERT`를 받아 `from=push`로 상세를 열고, `F/utils/navigation.js`가 알림으로 처음 연 상세 밑에 홈을 깐다. `F/utils/navigation.test.js`에 뒤로 가기를 더한다(`contracts/frontend-push.md` 2장)
-- [ ] T039 [P] [US2] `F/components/admin/DemoDevicePanel.vue`를 만들어 `F/views/admin/AdminToolsView.vue`에 넣고 `F/views/admin/MockAlertView.vue`의 알림 문구를 고친다(FR-012, T014, T017)
-- [ ] T040 [P] [US2] `F/components/admin/PushCounts.vue`를 만들어 `F/views/admin/AdminDashboardView.vue`에 넣는다(FR-021, T017)
+- [X] T030 [P] [US2] `B/alert/application/AlertQueryService.java`에 읽기 메서드 세 개를 더한다. 이미 있는 메서드는 바꾸지 않는다(`contracts/push-delivery.md` 6장)
+- [X] T031 [P] [US2] `B/push/domain/PushAlert.java`, `B/push/domain/PushDelivery.java`와 `B/push/infra/PushAlertRepository.java`, `B/push/infra/PushDeliveryRepository.java`를 만든다. `data-model.md`의 `PushAlert.alertId`, `PushAlert.test`, `PushAlert.firstSeenAt`, `PushAlert.targetedAt`, `PushAlert.sentCount`, `PushAlert.failedCount`, `PushAlert.releasedSentCount`, `PushAlert.releasedFailedCount`, `PushDelivery.deviceId`, `PushDelivery.alertId`, `PushDelivery.topic`, `PushDelivery.withPerson`, `PushDelivery.reached`, `PushDelivery.hiddenDone`, `PushDelivery.pending`, `PushDelivery.attempts`, `PushDelivery.nextAttemptAt`, `PushDelivery.giveUpAt`을 따른다
+- [X] T032 [US2] `B/push/application/PushMessageComposer.java`를 만든다(T026, T030)
+- [X] T033 [US2] `B/push/application/PushPlanner.java`에 공개된 경보 찾기, 기다림, 받을 휴대폰 고르기를 만든다(`contracts/push-delivery.md` 4장 3번, `research.md` 7장, T025, T030, T031)
+- [X] T034 [US2] `B/push/application/PushSender.java`에 보내기와 결과 적기를 만든다. HTTP를 기다리는 동안 DB 연결을 잡지 않는다(`research.md` 8장, T027, T031, T032)
+- [X] T035 [US2] `B/push/config/PushWorker.java`에 전용 스레드 하나로 5초마다 도는 작업을 만든다. 한 단계가 실패해도 나머지를 하고, 서버를 끌 때 멈춘다(`research.md` 6장, T033, T034)
+- [X] T036 [P] [US2] `B/push/api/AdminPushController.java`에 시연 휴대폰 등록과 대수 조회를 만든다. 누가 등록했는지 남기지 않는다(T028, T031)
+- [X] T037 [US2] `../frontend/public/push-sw.js`에 `ALERT` 받기와 누르기를 만들고 `../frontend/public/push-badge.png`를 더한다(T020, T029)
+- [X] T038 [US2] `F/App.vue`가 `OPEN_ALERT`를 받아 `from=push`로 상세를 열고, `F/utils/navigation.js`가 알림으로 처음 연 상세 밑에 홈을 깐다. `F/utils/navigation.test.js`에 뒤로 가기를 더한다(`contracts/frontend-push.md` 2장)
+- [X] T039 [P] [US2] `F/components/admin/DemoDevicePanel.vue`를 만들어 `F/views/admin/AdminToolsView.vue`에 넣고 `F/views/admin/MockAlertView.vue`의 알림 문구를 고친다(FR-012, T014, T017)
+- [X] T040 [P] [US2] `F/components/admin/PushCounts.vue`를 만들어 `F/views/admin/AdminDashboardView.vue`에 넣는다(FR-021, T017)
 - [ ] T041 [US2] 안드로이드 휴대폰으로 `quickstart.md` 4장의 1번부터 3번과 6번(밤 무음)을 확인하고 5장의 표에 적는다. TEST 경보와 시연 휴대폰만 쓴다
 
 **Checkpoint**: 화면을 끈 안드로이드에 TEST 알림이 오고 누르면 상세가 열린다.
@@ -130,17 +130,17 @@ description: "Task list for 007 우리 동네 경보 알림"
 
 ### 시험 먼저
 
-- [ ] T042 [P] [US3] `BT/push/application/PushReleaseTest.java`에 `T-3`을 시험으로 쓴다. 005의 해제와 파기를 그대로 부르고, 묶인 경보, 각각 보낸 뒤 묶은 경보, 하루 동안 실패, 받지 않은 휴대폰을 넣는다
-- [ ] T043 [P] [US3] `BT/push/application/PushHiddenTest.java`에 `T-7`을 시험으로 쓴다. 숨김, 기한 만료, 다시 보임, 또 숨김, 그 뒤 해제와 숨긴 동안 아직 못 보낸 경보 알림을 넣는다
-- [ ] T044 [P] [US3] `F/utils/pushSw.test.js`에 `RELEASED`와 `HIDDEN`, 떠 있는 알림이 없을 때, 늦게 온 `ALERT`를 더한다(T029)
+- [X] T042 [P] [US3] `BT/push/application/PushReleaseTest.java`에 `T-3`을 시험으로 쓴다. 005의 해제와 파기를 그대로 부르고, 묶인 경보, 각각 보낸 뒤 묶은 경보, 하루 동안 실패, 받지 않은 휴대폰을 넣는다
+- [X] T043 [P] [US3] `BT/push/application/PushHiddenTest.java`에 `T-7`을 시험으로 쓴다. 숨김, 기한 만료, 다시 보임, 또 숨김, 그 뒤 해제와 숨긴 동안 아직 못 보낸 경보 알림을 넣는다
+- [X] T044 [P] [US3] `F/utils/pushSw.test.js`에 `RELEASED`와 `HIDDEN`, 떠 있는 알림이 없을 때, 늦게 온 `ALERT`를 더한다(T029)
 
 ### 만들기
 
-- [ ] T045 [US3] `B/push/application/PushPlanner.java`에 해제와 숨김 찾기를 더한다. 해제를 먼저 본다(`contracts/push-delivery.md` 4장 1번과 2번, T033, T042, T043)
-- [ ] T046 [US3] `B/push/application/PushSender.java`에 해제 알림을 받은 즉시 기록 지우기, 하루 뒤 지우기, 숨긴 뒤 문구의 끝맺음을 더한다(`data-model.md` 3장 상태 변화, T034)
-- [ ] T047 [US3] `../frontend/public/push-sw.js`에 `RELEASED`와 `HIDDEN`을 더한다(T037, T044)
-- [ ] T048 [US3] `F/composables/usePushAlerts.js`의 `syncOnOpen`에 해제된 경보의 알림 닫기를 더하고, 앱을 다시 앞으로 가져왔을 때와 `ondongne:alert-released`를 받았을 때도 부른다(FR-017a, T024)
-- [ ] T049 [US3] `F/views/AlertDetailView.vue`에서 알림으로 들어온 `404`를 "경보가 해제됐어요" 화면으로 보인다. 앱이 열려 있을 때와 닫혀 있을 때를 모두 본다(`contracts/frontend-push.md` 2장)
+- [X] T045 [US3] `B/push/application/PushPlanner.java`에 해제와 숨김 찾기를 더한다. 해제를 먼저 본다(`contracts/push-delivery.md` 4장 1번과 2번, T033, T042, T043)
+- [X] T046 [US3] `B/push/application/PushSender.java`에 해제 알림을 받은 즉시 기록 지우기, 하루 뒤 지우기, 숨긴 뒤 문구의 끝맺음을 더한다(`data-model.md` 3장 상태 변화, T034)
+- [X] T047 [US3] `../frontend/public/push-sw.js`에 `RELEASED`와 `HIDDEN`을 더한다(T037, T044)
+- [X] T048 [US3] `F/composables/usePushAlerts.js`의 `syncOnOpen`에 해제된 경보의 알림 닫기를 더하고, 앱을 다시 앞으로 가져왔을 때와 수색 저장소가 해제를 알았을 때(`handleAlertReleased`)도 부른다(FR-017a, T024)
+- [X] T049 [US3] `F/views/AlertDetailView.vue`에서 알림으로 들어온 `404`를 "경보가 해제됐어요" 화면으로 보인다. 앱이 열려 있을 때와 닫혀 있을 때를 모두 본다(`contracts/frontend-push.md` 2장)
 - [ ] T050 [US3] 안드로이드 휴대폰으로 `quickstart.md` 4장의 4번, 5번, 7번을 확인하고 5장의 표에 적는다. 5번에서 브라우저가 대신 띄우는 알림이 보이면 `research.md` 12장대로 바꾼다
 
 **Checkpoint**: 서버 자동 시험 `T-1`~`T-8`이 모두 통과한다. 여기까지 병합한 뒤에 배포 서버에 키를 넣을 수 있다.
@@ -153,8 +153,8 @@ description: "Task list for 007 우리 동네 경보 알림"
 
 **Independent Test**: `quickstart.md` 6장의 6번.
 
-- [ ] T051 [US4] `F/components/push/PushHelpSheet.vue`에 아이폰에서 홈 화면에 추가하는 순서와 다시 켜는 방법을 만들고, "알림 없이 볼게요"로 닫히게 한다(FR-018, FR-019)
-- [ ] T052 [US4] `F/components/push/PushHomeCard.vue`와 `F/components/push/PushMyRow.vue`에서 상태에 맞는 안내를 연다. 받을 수 없는 브라우저에는 누를 수 없는 버튼 대신 글로 알린다(T022, T023, T051)
+- [X] T051 [US4] `F/components/push/PushHelpSheet.vue`에 아이폰에서 홈 화면에 추가하는 순서와 다시 켜는 방법을 만들고, "알림 없이 볼게요"로 닫히게 한다(FR-018, FR-019)
+- [X] T052 [US4] `F/components/push/PushHomeCard.vue`와 `F/components/push/PushMyRow.vue`에서 상태에 맞는 안내를 연다. 받을 수 없는 브라우저에는 누를 수 없는 버튼 대신 글로 알린다(T022, T023, T051)
 
 **Checkpoint**: 네 상태를 목 자료로 모두 볼 수 있고 360px 폭에서 깨지지 않는다.
 
@@ -162,9 +162,9 @@ description: "Task list for 007 우리 동네 경보 알림"
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T053 [P] `BT/push/PushLogAndDelayTest.java`에서 등록, 보내기, 실패를 모두 돌린 로그에 알림 주소, 동네, 옷, 장소가 없는지 보고, 전달 서비스가 모두 5초씩 답하지 않을 때와 평소의 발령, 해제 시간을 재어 `quickstart.md` 2장의 표에 적는다(FR-020, SC-006)
-- [ ] T054 [P] `02_design/erd.md`와 `02_design/api.md`의 옛 알림 설계를 이 기능의 테이블과 API로 바꾼다. `01_plan/usecase.md`의 UC-13과 맞는지도 본다
-- [ ] T055 [P] `../frontend`에서 `npm test`, `npm run lint`, `npm run build`를 통과시키고 360px 폭의 시민 화면과 PC 관리자 화면을 확인한다(FR-022)
+- [X] T053 [P] `BT/push/PushLogAndDelayTest.java`에서 등록, 보내기, 실패를 모두 돌린 로그에 알림 주소, 동네, 옷, 장소가 없는지 보고, 전달 서비스가 모두 5초씩 답하지 않을 때와 평소의 발령, 해제 시간을 재어 `quickstart.md` 2장의 표에 적는다(FR-020, SC-006)
+- [X] T054 [P] `02_design/erd.md`와 `02_design/api.md`의 옛 알림 설계를 이 기능의 테이블과 API로 바꾼다. `01_plan/usecase.md`의 UC-13과 맞는지도 본다
+- [X] T055 [P] `../frontend`에서 `npm test`, `npm run lint`, `npm run build`를 통과시키고 360px 폭의 시민 화면과 PC 관리자 화면을 확인한다(FR-022)
 - [ ] T056 사용자가 배포 서버 `.env`에 서명 키와 사이트 주소를 넣는다. US3까지 병합한 뒤에 하고, 값은 대화와 MR에 옮기지 않는다(`quickstart.md` 5장 1번)
 - [ ] T057 iOS 16.6 이상 아이폰으로 `quickstart.md` 5장의 2번부터 5번을 확인하고 표에 적는다. 처음 알림이 아홉 번 모두 사라질 때만 `ONDONGNE_PUSH_APPLE_DETAILS`를 켠다(FR-013, FR-015)
 - [ ] T058 TEST 경보 10번으로 도착 시간과 남은 정보를 재어 `quickstart.md` 7장의 표에 적는다(SC-002~SC-005)
