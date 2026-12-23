@@ -310,3 +310,8 @@ T025 AlertCard.vue 출처 배지
 ## Phase 11: Convergence
 
 - [X] T064 하루 호출 한도 초과를 `RATE_LIMITED`로 따로 기록한다. 긴급재난문자 게이트웨이의 XML 오류(`returnReasonCode` `22`, HTTP 상태와 무관), 안전Dream `result` `80`, HTTP `429`를 `../backend/src/main/java/com/ondongne/alert/sync/`의 수집기·`SyncCallRecorder`에서 나누고, 새 마이그레이션으로 `data-model.md`의 `sync_calls.result`·`source_states.last_result` 허용 값에 더한다. 연속 실패에는 더하되 `SOURCE_DOWN`으로 올리지 않는다. 관제 `../frontend/src/components/admin/SyncStatusPanel.vue`에 "호출 한도 초과"로 보인다. 자동 테스트로 게이트웨이 `22`(HTTP 200과 오류 상태), 안전Dream `80`, 3회 연속이어도 `SOURCE_DOWN`이 아닌 것을 확인한다 per FR-008, FR-022, contracts/public-sources.md 4절 (missing)
+
+## Phase 12: Convergence
+
+- [X] T065 `../frontend/src/views/admin/AdminDashboardView.vue`의 `loadAlerts`가 경보 목록을 불러오지 못했을 때 보던 경보와 지도를 그대로 두고 불러오지 못했다고 알리게 한다. 지금은 목록을 비워, 30초마다 하는 조회가 한 번만 실패해도 "진행 중인 경보가 없어요"가 나온다. `AdminToolsView.vue`는 이미 보던 목록을 유지한다 per FR-021a, US4 (contradicts)
+- [X] T066 `quickstart.md`의 R1, R2, R4, R5, R6을 관제 현황과 운영 도구로 나뉜 지금 화면에 맞춘다. "검증 대기" 탭, "확인 필요" 탭, "준비 중" 해제 버튼은 이제 없다 per FR-021a, Constitution IV (contradicts)

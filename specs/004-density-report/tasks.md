@@ -240,3 +240,7 @@ description: "Task list for 004 발길 밀집도와 실시간 갱신, 목격 제
 8. 진행 중 수색 실시간 위치 추적 방지 보강(`backend!14`): `T055`~`T057`
 9. `003` 시민 공개/참여 경계(`isCitizenVisible`, `isJoinable`) 및 Flyway 버전 상향(`backend!14`, `frontend!14`, `frontend!17`): `T058`
 10. 상대 재현 피드백 기반 UI 보완: T059, T060, T061 (총 61개 작업)
+
+## Phase 11: Convergence
+
+- [X] T062 `quickstart.md` 5장에 경보 바꾸기(내 주변, 전국, 발길 유무) 확인 절차를 더하고, 제보 처리 버튼 이름과 시연용 이웃 발길의 자리를 지금 화면에 맞춘다 per FR-004a, FR-027, Constitution IV (partial)

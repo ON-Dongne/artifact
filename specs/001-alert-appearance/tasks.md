@@ -340,3 +340,9 @@ Task: "T062 [US4] createMockAlert, recreateSeed in ../frontend/src/api/admin.js"
 - 커밋 메시지는 `type: 설명`이고 이슈 번호는 MR에 적는다(SDD.md)
 - 사용자 요청 없이 커밋·병합·푸시하지 않는다(AGENTS.md)
 - 로그·테스트 증거에 원좌표, 실명, 원본 사진, 인증키를 남기지 않는다(헌법 III)
+
+## Phase 9: Convergence
+
+- [X] T083 `../frontend/src/views/admin/MockAlertView.vue`가 모의 경보를 보낸 뒤 그 경보가 해제되면 "시민에게는 이렇게 보여요"의 원문, 사진, 3D 인물을 지우고 해제 안내로 바꾸게 한다. 지금은 추출이 끝나면 다시 확인하지 않아, 이 화면을 열어 둔 채 다른 창에서 해제하면 원문과 사진이 그대로 남는다 per FR-020, FR-011a (partial)
+- [X] T084 `quickstart.md`의 R3, R4, R5에 사진 크게 보기와 "글이 옷차림으로 바뀐 것" 확인 절차를 더하고, 지금 화면에 없는 문구를 고친다 per FR-011a, FR-015a, Constitution IV (partial)
+- [ ] T085 상대가 휴대폰에서 R3의 4번과 R4의 3번을 따라 해, 두 손가락 확대, 뒤로 가기로 닫기, 해제할 때 닫히기를 확인한다. 작성자가 대신 체크하지 않는다 per FR-015a, Constitution IV (partial)
