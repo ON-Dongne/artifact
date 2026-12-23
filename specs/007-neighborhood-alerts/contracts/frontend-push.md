@@ -61,6 +61,7 @@ pushState({ config, supported, ios, standalone, permission, saved })
 | `turnOff()` | 알림 주소를 끌 목록에 적기 → `unsubscribe()` → 떠 있는 우리 알림 모두 닫기 → 저장한 값 지우기 → `POST /push/subscription/off`. 서버가 답하지 않아도 이 휴대폰에서는 바로 꺼지고, 끌 목록에 남은 주소는 다음에 앱을 열 때 다시 보낸다 |
 | `syncOnOpen()` | 앱을 열 때 한 번. 아래 4장 |
 
+- 등록하거나 바꾼 답을 기다리는 사이에 끄면 늦게 온 답을 저장하지 않고, 그 주소를 서버에서 한 번 더 지운다(FR-007). 앱을 열 때의 다시 등록이 끝나기 전에 켜거나 바꾸면 그 뒤에 이어서 한다.
 - 아이폰은 권한 창이 누른 동작에서 바로 이어져야 한다. 공개 키와 동 정보는 창을 열 때 미리 받아 둔다.
 - 서비스 워커는 `navigator.serviceWorker.ready`를 기다린다. 개발 서버(`npm run dev`)에는 서비스 워커가 없으므로 `UNSUPPORTED`다. 목 자료로는 `ON`, `OFF` 화면을 볼 수 있게 한다.
 
