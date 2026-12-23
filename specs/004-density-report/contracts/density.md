@@ -39,6 +39,19 @@
   - **절대 금지 필드**: `userId`, `sessionId`, `sessionKey`, `participantKey`, `sourceType`, `recordedAt`, `seq`, `lat`, `lng`, `segments`, 완료율, 백분율.
 - **행정구역 대표 좌표 폴백 경보**: 대표 좌표 주변 반경으로 필터링하지 않고 `density_cells`의 모든 유효 셀을 반환한다 ([public-api-verification.md](../../../01_plan/public-api-verification.md)).
 
+## 1-1. 발길이 있는 경보
+
+### `GET /api/alerts/footprints`
+
+- **인증**: 불필요. 수색 현황의 경보 목록에 "발길 있음"을 붙일 때 쓴다(FR-004a).
+- **응답 `200 OK`**: 공개된 발길(`density_cells`)이 하나라도 있고 시민이 볼 수 있는(`isCitizenVisible`) 경보의 번호만 준다. 없으면 빈 목록이다.
+
+```json
+{ "alertIds": [3, 12] }
+```
+
+- 인원수, 좌표, 시각은 주지 않는다. 아직 공개되지 않은 발길(진행 중 수색의 가려진 구간)은 없는 것으로 본다.
+
 ## 2. 공간 해시 및 보간 규칙 (`Geohash.java` / `geohash.js`)
 
 - **해상도**: Geohash precision **8** (`char(8)`, 위도 `37.5N` 기준 약 `38.2m x 19.1m`).
