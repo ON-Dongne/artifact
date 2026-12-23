@@ -54,7 +54,10 @@
 }
 ```
 
-- `roads`는 길 자료가 하나도 없거나 정확한 목격 지점의 길 자료가 없으면 `null`이다. 이때 화면은 `cells`를 그린다.
+- `roads`가 `null`이면 화면은 `cells`를 그린다. 다음 셋 중 하나일 때다.
+  - 서버에 길 자료가 하나도 없다.
+  - 정확한 목격 지점이 있는데 그 자리의 길 자료가 없다.
+  - 정확한 목격 지점이 없고, 공개된 발길이 있는 자리 모두에 길 자료가 없다. 이때 띠만 덩그러니 남지 않게 네모 칸으로 보인다.
 - `cells`는 대신 표시용으로 계속 보낸다. 화면이 주변 길을 받지 못했을 때도 쓴다.
 - `offRoadCells`는 길 밖이거나 길 자료가 없는 자리의 기록이다(FR-013). 화면은 네모로 그리지 않고 연한 띠로 잇는다. 걸은 순서를 알 수 없게 `cellHash` 순으로 보낸다.
 - `updatedAt`은 네모 칸과 길 결과 중 늦은 시각이다.
@@ -66,7 +69,7 @@
 
 ## 3. 본인 길 (002에 더함)
 
-`GET /api/searches/active`, `POST /api/alerts/{alertId}/searches`, `POST /api/searches/{sessionId}/tracks`의 응답에 `myRoad`를 더한다. 기존 `segments`는 그대로다.
+`GET /api/searches/active`, `GET /api/searches/{sessionId}`, `POST /api/alerts/{alertId}/searches`, `POST /api/searches/{sessionId}/tracks`의 응답에 `myRoad`를 더한다. 기존 `segments`는 그대로다.
 
 ```json
 {

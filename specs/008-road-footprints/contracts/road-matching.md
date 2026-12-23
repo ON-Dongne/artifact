@@ -46,6 +46,7 @@ public record PublicTrack(List<List<AcceptedSegmentPoint>> segments, Set<String>
 - `reconcileRealSession`, `reconcileSyntheticSession`이 네모 칸과 길을 한 트랜잭션에서 바꿔 넣는다.
 - 순서: 입력 고르기 → 길 맞추기 → `acquireAlertLock` → `isActive` 재확인 → 바꿔 넣기 → 둘 중 하나라도 바뀌었으면 `publishDensityUpdated` 한 번
 - 입력이 지난번과 같으면 맞추기를 건너뛴다. 비교용으로 수색별 해시만 메모리에 두고 좌표는 두지 않는다.
+- 서버에 길 자료가 하나도 없으면(`RoadStore.version()`이 비어 있음) `road_footprint_visits`에는 아무것도 쓰지 않고 네모 칸만 반영한다. `RoadFootprintVisit.roadVersion`에 넣을 값이 없기 때문이다.
 - 맞추기에서 예외가 나면 길은 이전 결과를 두고 네모 칸만 반영한다. 위치 저장과 수색 종료는 실패시키지 않는다(FR-014). 로그에는 `alertId`, `sessionId`, 예외 종류만 남긴다.
 
 ## 4. 파기와 다시 계산
@@ -55,10 +56,10 @@ public record PublicTrack(List<List<AcceptedSegmentPoint>> segments, Set<String>
 
 ## 5. 합성 참여자 경로 (`SyntheticTrackService`)
 
-- 요청과 응답은 [004 density.md](../../004-density-report/contracts/density.md) 그대로다. `centerLat`, `centerLng`, `radiusM`, `pointsPerParticipant`, `seed`의 뜻도 같다.
+- 요청과 응답은 [004 density.md](../../004-density-report/contracts/density.md) 그대로다. `centerLat`, `centerLng`, `radiusM`, `pointsPerParticipant`, `seed`의 뜻도 같다. `pointsPerParticipant`의 기본값만 `20`에서 `60`으로 늘린다. 시작과 끝 약 50m를 가리므로 20개(약 190m)로는 90m쯤만 보인다. 관제 화면의 처음 값도 `60`으로 맞춘다.
 - 중심을 보내지 않으면 경보의 마지막 목격 지점을 쓴다. 지금은 항상 역삼동 기본 좌표를 쓴다.
-- 반경 안의 갈림길에서 출발해 `LINK`를 포함한 이어진 길을 따라 걷고, 막다른 길이 아니면 바로 되돌아가지 않는다. 약 `10m`마다 위치를 하나씩 남긴다.
-- 세 명 중 두 명꼴로 같은 줄기 하나를 지나게 한다. 참여자가 10명 이상이면 1, 2, 3단계가 모두 나와야 한다.
+- 반경 안의 갈림길에서 출발해 `LINK`를 포함한 이어진 길을 따라 걷고, 막다른 길이 아니면 바로 되돌아가지 않는다. 약 `10m`마다 위치를 하나씩 남기고, 마지막 위치의 시각은 넣은 시각을 넘지 않는다.
+- 세 명 중 두 명꼴로 같은 줄기 하나를 지나게 한다. 줄기는 가려지는 시작과 끝 50m가 아니라 걷는 중간에 지나게 한다. 참여자가 10명 이상이고 위치가 60개 이상이면 1, 2, 3단계가 모두 공개 지도에 나와야 한다.
 - 같은 `seed`와 같은 길 자료면 같은 경로가 나온다.
 - 길 자료가 없으면 004의 직선 방식으로 만든다.
 

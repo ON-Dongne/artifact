@@ -59,7 +59,7 @@
 python tools/roads/build_roads.py <입력> <출력 디렉터리> --bbox <서,남,동,북> --version 20261223-1
 ```
 
-- 입력은 `.osm.pbf`나 Overpass 결과 `.json`이다. 표본은 2026-12-23에 받아 둔 역삼동 JSON으로 만들어 큰 파일을 받지 않아도 된다. 두 입력 모두 OSM 자료라 이용 조건이 같다.
+- 입력은 `.osm.pbf`나 Overpass 결과 `.json`이다. 표본은 2026-12-23에 받아 둔 역삼동 JSON으로 만들어 큰 파일을 받지 않아도 된다. 이 JSON은 저장소에 없고 B의 개발 PC(`finalproject/reports/골목길_시험/roads_raw.json`)에 있다. 다른 사람도 다시 만들 수 있게 받은 날과 조건 `way(around:750,37.5006,127.0364)["highway"];out body geom;`을 `NOTICE.md`에 적는다. 두 입력 모두 OSM 자료라 이용 조건이 같다.
 - 출력 디렉터리가 비어 있지 않으면 멈춘다. 새 디렉터리에 만든 뒤 바꿔 끼운다.
 - 끝나면 조각 수, 종류별 길이, 칸 수, 전체 크기를 출력한다.
 - `osmium`(PyPI, BSD-2-Clause)을 쓴다. 개발 PC에서만 쓰고 서버에는 설치하지 않는다.

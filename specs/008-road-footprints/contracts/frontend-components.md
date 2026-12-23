@@ -62,7 +62,7 @@ joinOffRoadCells(cells, lines)            // { 1: [...], 2: [...], 3: [...] }. �
 
 - **Props**: `map`, `kakao`, `lines`, `offRoadCells`, `pieces`, `near`(`{ lat, lng, radiusM }`), `myRoad`
 - `KakaoMap`의 `layers` 슬롯에 넣는다. 2장의 규칙대로 그리고 사라질 때 모두 지운다.
-- 지도의 `zoom_changed`를 듣고 점선을 숨기거나 보인다.
+- 지도의 `zoom_changed`를 듣고 점선을 숨기거나 보이고, 띠의 굵기를 다시 맞춘다.
 - `near`가 바뀔 때는 점선 두 묶음만 다시 그린다. 내 위치가 `10m` 넘게 움직였을 때만 바꾼다.
 - 지도 객체는 `markRaw`로 받고 깊게 감시하지 않는다(002 `SearchPathLayer`에서 겪은 무한 다시 그리기).
 
@@ -74,7 +74,7 @@ joinOffRoadCells(cells, lines)            // { 1: [...], 2: [...], 3: [...] }. �
 ### `components/search/DensityLegend.vue` (고침)
 
 - **Props**: `mode`, `roadStatus`, `showMine`, `showOffRoad`
-- 견본은 네모 칸이 아니라 실제 선 모양으로 그린다. 안 간 길, 1~2명, 3~4명, 5명+, 수색 중이면 내 길. 길 밖 칸이 있을 때만 연한 띠 견본과 "공원, 공터"를 더한다
+- 견본은 네모 칸이 아니라 실제 선 모양으로 그린다. 안 간 길, 1~2명, 3~4명, 5명+, 수색 중이면 내 길. 길 밖 칸이 있을 때만 연한 띠 견본과 "길 표시가 없는 곳"을 더한다. 공원뿐 아니라 길 자료 범위 밖의 기록도 띠로 보이므로 "공원"이라고 적지 않는다
 
 | 상태 | 문구 |
 | --- | --- |
@@ -94,7 +94,7 @@ joinOffRoadCells(cells, lines)            // { 1: [...], 2: [...], 3: [...] }. �
 
 | 화면 | 진한 점선 기준 | 처음 지도 단계 | 그 밖에 |
 | --- | --- | --- | --- |
-| 수색 현황 `StatusView` | 목격 지점 200m | 3 | 지금의 자동 맞춤은 간 길 전체가 아니라 목격 지점 200m가 보이게 바꾼다 |
+| 수색 현황 `StatusView` | 목격 지점 200m | 3 | 목격 지점을 가운데 두고 연다. 간 길 전체에 맞추던 지금의 자동 맞춤은 `mode`가 `CELLS`일 때만 쓴다. 360px 화면에는 약 360m만 들어와 200m 안이 다 보이지는 않는다 |
 | 상세의 작은 지도 `AlertDetailView` | 목격 지점 200m | 3, 대략 위치는 8 | |
 | 수색 중 `SearchingView` | 내 위치 130m | 4 | `myRoad`와 내 위치 |
 | 관제 `AdminDashboardView`, `AdminAlertMap` | 목격 지점 200m | 6, 경보를 고르면 4 | 고른 경보의 길만 그린다 |
