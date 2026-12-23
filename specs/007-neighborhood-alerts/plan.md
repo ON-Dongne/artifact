@@ -85,13 +85,15 @@ specs/007-neighborhood-alerts/
     │   ├── push/api/PushController.java               # (새) 켜기, 상태, 끄기
     │   ├── push/api/AdminPushController.java          # (새) 시연 휴대폰, 대수
     │   ├── push/application/PushDeviceService.java    # (새) 등록과 지우기
+    │   ├── push/application/PushCountService.java     # (새) 관제 화면의 보낸 대수
     │   ├── push/application/RegisterLimiter.java      # (새) 10분에 30번
     │   ├── push/application/PushPlanner.java          # (새) 해제, 숨김, 공개를 찾아 보낼 것을 적는다
     │   ├── push/application/PushSender.java           # (새) 보내고 결과를 적는다
     │   ├── push/application/PushMessageComposer.java  # (새) 알림 글
     │   ├── push/config/PushProperties.java, PushWorker.java # (새) 설정과 5초 작업
-    │   ├── push/domain/                               # (새) PushDevice, PushAlert, PushDelivery, PushGateway
-    │   ├── push/infra/WebPushGateway.java, WebPushCrypto.java # (새) 전달 서비스로 보내기와 암호화
+    │   ├── push/domain/                               # (새) PushDevice, PushAlert, PushDelivery, PushKind, PushGateway, PushServiceHosts
+    │   ├── push/infra/WebPushGateway.java, WebPushCrypto.java, VapidSigner.java # (새) 전달 서비스로 보내기, 암호화, 서명
+    │   ├── push/infra/PushDeviceRepository.java, PushAlertRepository.java, PushDeliveryRepository.java # (새) 저장
     │   ├── alert/application/AlertQueryService.java   # 읽기 메서드 세 개
     │   ├── alert/sync/infra/KakaoGeocoder.java        # 동 이름으로 코드와 대표 지점
     │   ├── auth/infra/SecurityConfig.java             # 공개 경로 네 개
@@ -105,13 +107,17 @@ specs/007-neighborhood-alerts/
 ├── vite.config.js                                     # importScripts, globIgnores
 ├── scripts/check-push-sw.mjs                          # (새) 빌드한 sw.js에 붙었는지 확인
 └── src/
-    ├── api/push.js                                    # (새)
+    ├── api/push.js, mocks/push.js                     # (새)
     ├── api/client.js                                  # 로그인 토큰을 붙이지 않는 선택값
     ├── composables/usePushAlerts.js                   # (새)
-    ├── utils/pushState.js, region.js 와 시험          # (새)
+    ├── utils/pushState.js, pushClient.js, region.js 와 시험 # (새) 상태, 켜기와 끄기 순서, 동네 찾기
+    ├── utils/pushDevice.js                            # (새) 브라우저의 알림 기능과 화면 확인용 목
+    ├── utils/pushSw.test.js                           # (새) push-sw.js 시험
+    ├── utils/kakaoMap.js                              # 시험에서 가짜 지도를 쓸 수 있게 키를 부를 때 읽는다
     ├── utils/navigation.js                            # 알림으로 처음 열었을 때 홈을 바닥에
-    ├── components/push/                               # (새) 네 개
+    ├── components/push/                               # (새) 다섯 개
     ├── components/admin/DemoDevicePanel.vue, PushCounts.vue # (새)
+    ├── components/common/RadiusPicker.vue             # 거리 버튼 모양을 시안에 맞춘다
     ├── App.vue
     └── views/HomeView.vue, MyView.vue, AlertDetailView.vue,
               admin/AdminToolsView.vue, admin/AdminDashboardView.vue, admin/MockAlertView.vue

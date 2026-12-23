@@ -62,12 +62,18 @@
 
 > 008 반영 - 주변 길 조회와 `roads`, `myRoad`의 자세한 모양은 [008 roads-api.md](../specs/008-road-footprints/contracts/roads-api.md) 참고
 
-### 추가 기능 (미구현)
+### 우리 동네 알림 (007)
 
-| 도메인 | 메서드 | 경로                                       | 화면 | 요구사항 |
-| ------ | ------ | ------------------------------------------ | ---- | -------- |
-| Push   | POST   | `/api/push/subscriptions`                  | 시작 | NTF-01   |
-| Push   | PATCH  | `/api/notifications/{notificationId}/open` | 상세 | NTF-02   |
+앞의 네 개는 로그인하지 않아도 쓴다. 자세한 계약은 [007 push-api.md](../specs/007-neighborhood-alerts/contracts/push-api.md)를 따른다.
+
+| 도메인 | 메서드 | 경로                               | 화면           | 요구사항       |
+| ------ | ------ | ---------------------------------- | -------------- | -------------- |
+| Push   | GET    | `/api/push/config`                 | 홈, 마이       | NTF-01         |
+| Push   | PUT    | `/api/push/subscription`           | 홈, 마이       | MEM-02, NTF-01 |
+| Push   | POST   | `/api/push/subscription/status`    | 앱을 열 때     | NTF-01         |
+| Push   | POST   | `/api/push/subscription/off`       | 마이           | MEM-02         |
+| Push   | PUT    | `/api/admin/push/demo-device`      | 관리자         | NTF-01         |
+| Push   | GET    | `/api/admin/push/alerts/{alertId}` | 관리자         | NTF-01         |
 
 ## 요청·응답 요점
 
@@ -78,7 +84,7 @@
 | `GET /auth/config`                 | 로그인 설정 조회(비로그인 허용) → `{ kakaoEnabled, kakaoClientId, demoLoginEnabled }` |
 | `POST /auth/kakao`                 | 본문 `{ code, redirectUri }` → `{ accessToken, expiresIn, user: { userId, nickname, role } }`. 실패 시 `401 KAKAO_AUTH_FAILED` |
 | `POST /auth/demo`                  | `ondongne.auth.demo-enabled=true`일 때만 동작(`false`면 `403 DEMO_LOGIN_DISABLED`). 본문 `{ role: "USER" \| "ADMIN", slot: 1 \| 2 }` → `POST /auth/kakao`와 동일 응답 |
-| `GET /users/me`                    | 내 로그인 정보 복원 → `{ userId, nickname, role }` (F22 알림 반경 및 거주 좌표는 MVP 제외) |
+| `GET /users/me`                    | 내 로그인 정보 복원 → `{ userId, nickname, role }` |
 | `GET /users/me/searches`           | `Cache-Control: no-store`. `{ totalCompletedCount, totalDistanceM, items: [{ sessionId, displayStatus, alertId, startedAt, endedAt, durationSeconds, distanceM }] }`. `displayStatus`는 `ACTIVE`, `COMPLETED`, `PURGED`이며 `PURGED`면 `alertId`는 항상 `null` |
 | `GET /alerts`                      | 진행 중이고 시민에게 공개된 경보만(검증 전·숨긴 경보 제외). 위치가 있으면 `radiusKm`(1·2·3·5, 없으면 2) 안의 경보를 `distanceKm` 오름차순, 없으면 전체를 `issuedAt` 내림차순으로 주고 `distanceKm`는 `null`. 항목은 `alertId, source(TEST·DISASTER_SMS·SAFE182), sources, coordPrecision(EXACT·REGION·NONE), isTest, status, regionName, lastSeenAddr, lastSeenLat, lastSeenLng, issuedAt, distanceKm, missingPerson { nameMasked, gender, age, photoUrl }, appearanceTags, extractStatus`. `missingPerson.photoUrl`은 사진이 없으면 `null`, `appearanceTags`는 미상이 아닌 상의·하의·신발·특징 최대 4개(추출 중·실패면 `[]`). `lat`·`lng` 중 하나만 있거나 `radiusKm`가 1·2·3·5가 아니면 400 INVALID_INPUT. 좌표를 모르는 경보(`NONE`)는 좌표·주소·거리가 `null`이고 반경 조회에서 빠진다. 같은 사건으로 연결된 경보는 안전Dream 경보 한 건으로 준다 |
 | `GET /alerts/{id}`                 | 진행 중일 때만 200(숨긴 경보 포함, 검증 전 경보는 404). `sourceLabel`(`TEST · 모의 발령`, `긴급재난문자`, `안전Dream`), `sources`, `coordPrecision`, `joinable`(`false`면 새 수색 참여 불가), `rawMessage`, `missingPerson`(MISSING_PERSONS, `missingAt` 포함, 모르면 `null`), `appearance { extractStatus, heightCm, bodyType { text, level }, top·bottom·shoes { text, colorKey }, features }`. `null`은 미상이고, 추출 중·실패면 `appearance`의 나머지 필드가 `null`. 없는 경보와 해제된 경보는 같은 본문의 `404 ALERT_NOT_FOUND`                                                                                                                                                                                                                                                                  |
@@ -92,7 +98,7 @@
 | `GET /alerts/{id}/roads` | 비로그인 허용, `Cache-Control: no-store`. 마지막 목격 지점 500m 안의 길 → `{ alertId, status, roadVersion, pieces: [{ id, kind(ALLEY·OTHER), path }], attribution { text, url } }`. `status`는 `READY`, `NO_EXACT_LOCATION`(정확한 목격 지점이 없음), `NO_ROAD_DATA`(그 자리의 길 자료가 없음)이며 `READY`가 아니면 `pieces`는 `[]`. 간 길인지는 담지 않고 화면이 `/density`의 `roads`와 합친다. 없음·해제·검증 전 경보면 `404 ALERT_NOT_FOUND` |
 | `GET /alerts/footprints` | 비로그인 허용, `Cache-Control: no-store`. 공개된 발길이 있고 시민이 볼 수 있는 경보 번호 → `{ alertIds }`. 없으면 `[]`. 인원수·좌표·시각은 주지 않는다 |
 | `POST /alerts/{id}/reports` | 로그인 필요. JSON 또는 multipart로 `memo`(필수, 1~1000자), `lat`·`lng`(필수), `seenAt`(선택, 없으면 서버 시각), `photo`(multipart만, 선택, JPEG·PNG·WebP 5MB 이하) → 201 `{ reportId, alertId, createdAt }`. 없음·해제·검증 전 경보면 `409 ALERT_RELEASED`, 사진 형식은 `400 UNSUPPORTED_PHOTO_FORMAT`, 크기 초과는 `413 PAYLOAD_TOO_LARGE` |
-| `POST /push/subscriptions` | (추가 기능, 미구현) `PushSubscription.toJSON()` 그대로 → 201 `{ subId }` |
+| `PUT /push/subscription` | 비로그인 허용. `{ endpoint, keys, regionCode, regionName, radiusKm }`. 좌표는 받지 않는다. 회원과 잇지 않는다 |
 | WS `/ws/alerts/{id}` | JSON 텍스트 프레임(STOMP 아님), 비로그인 허용. `DENSITY_UPDATED { alertId, updatedAt, cells, roads }`, `ALERT_RELEASED { alertId, releasedAt }`. 이미 해제된 경보면 `ALERT_RELEASED`를 보내고 1000으로, 없거나 검증 전이면 4404로 닫는다 |
 | WS `/ws/admin` | 연결 뒤 5초 안에 첫 프레임 `{ type: "AUTH", token }` → `AUTH_OK`. 실패·시간 초과 4401, 관리자 아님 4403. `REPORT_UPDATED`, `KPI_UPDATED`, `DENSITY_UPDATED`, `ALERT_RELEASED`를 받는다(제보 원문·좌표·사진은 싣지 않음). 두 채널 모두 `PING`에 `PONG`으로 답한다 |
 | `POST /admin/alerts/mock`          | multipart: `data`(JSON `{ lastSeenLat, lastSeenLng, lastSeenAddr, rawMessage, missingAt, missingPerson { nameMasked, gender, age } }`), `photo`(선택, JPEG·PNG·WebP 5MB 이하) → 201 `{ alertId, status, isTest, extractStatus: "PENDING" }`. 착의 추출은 뒤에서 진행하고, 발령 화면은 상세를 2초 간격으로 최대 15번 불러 결과를 본다. `sendPush`, `targetType`은 받지 않고 알림을 보내지 않는다. 필수 누락·형식 오류는 400 INVALID_INPUT + `fieldErrors`, 사진 형식은 `reason: UNSUPPORTED_TYPE`, 사진 크기 초과는 413 PAYLOAD_TOO_LARGE, 비로그인·관리자 아님은 401·403                                                    |

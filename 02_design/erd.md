@@ -2,7 +2,9 @@
 
 ```mermaid
 erDiagram
-    USERS ||--o{ PUSH_SUBSCRIPTIONS : "구독 (추가)"
+    PUSH_DEVICES ||--o{ PUSH_DELIVERIES : "보낼 알림"
+    ALERTS ||--o| PUSH_ALERTS : "발송 요약"
+    PUSH_ALERTS ||--o{ PUSH_DELIVERIES : "휴대폰별"
     USERS ||--o{ NOTIFICATIONS : "수신 (추가)"
     USERS ||--o{ SEARCH_SESSIONS : "참여"
     USERS ||--o{ REPORTS : "제보"
@@ -30,20 +32,41 @@ erDiagram
         VARCHAR role "USER, ADMIN"
         TIMESTAMPTZ created_at
     }
-    PUSH_SUBSCRIPTIONS {
-        BIGINT sub_id PK
-        BIGINT user_id FK
-        TEXT endpoint
+    PUSH_DEVICES {
+        BIGINT device_id PK
+        CHAR endpoint_hash UK "알림 주소의 SHA-256"
+        VARCHAR endpoint
         VARCHAR p256dh
         VARCHAR auth
-        DATETIME created_at
+        CHAR region_code "법정동, 읍, 면"
+        VARCHAR region_name
+        NUMERIC region_lat "동의 대표 지점"
+        NUMERIC region_lng "동의 대표 지점"
+        SMALLINT radius_km "1, 2, 3, 5"
+        BOOLEAN demo_device "TEST 알림을 받을 휴대폰"
+        TIMESTAMPTZ region_set_at
     }
-    NOTIFICATIONS {
-        BIGINT notification_id PK
-        BIGINT alert_id FK
-        BIGINT user_id FK
-        DATETIME sent_at
-        DATETIME opened_at
+    PUSH_ALERTS {
+        BIGINT alert_id PK "FK 없음"
+        BOOLEAN is_test
+        TIMESTAMPTZ first_seen_at
+        TIMESTAMPTZ targeted_at
+        INTEGER sent_count
+        INTEGER failed_count
+        INTEGER released_sent_count
+        INTEGER released_failed_count
+    }
+    PUSH_DELIVERIES {
+        BIGINT device_id PK, FK
+        BIGINT alert_id PK "FK 없음"
+        VARCHAR topic
+        BOOLEAN with_person
+        VARCHAR reached "NO, MAYBE, YES"
+        BOOLEAN hidden_done
+        VARCHAR pending "ALERT, HIDDEN, RELEASED"
+        SMALLINT attempts
+        TIMESTAMPTZ next_attempt_at
+        TIMESTAMPTZ give_up_at
     }
     ALERTS {
         BIGINT alert_id PK
@@ -237,9 +260,11 @@ erDiagram
     }
 ```
 
-> alert 도메인의 ALERTS, MISSING_PERSONS, APPEARANCES, APP_META는 [001 data-model](../specs/001-alert-appearance/data-model.md)의 이름과 타입(PostgreSQL 16)을 따른다. 격자 시절의 ZONES와 SEARCH_SESSIONS.zone_id는 삭제했다. 도메인이 다른 테이블 사이의 선은 논리 참조이고 FK는 없다. PUSH_SUBSCRIPTIONS와 NOTIFICATIONS는 추가 기능이라 아직 만들지 않았다.
+> alert 도메인의 ALERTS, MISSING_PERSONS, APPEARANCES, APP_META는 [001 data-model](../specs/001-alert-appearance/data-model.md)의 이름과 타입(PostgreSQL 16)을 따른다. 격자 시절의 ZONES와 SEARCH_SESSIONS.zone_id는 삭제했다. 도메인이 다른 테이블 사이의 선은 논리 참조이고 FK는 없다.
 
-> 002 확정 (B) - USERS, SEARCH_SESSIONS, TRACK_POINTS 상세 제약은 [002 data-model](../specs/002-search-tracking/data-model.md) 참고 (도메인 간 FK 없음, F22 알림 반경 및 거주 좌표는 MVP 제외)
+> 002 확정 (B) - USERS, SEARCH_SESSIONS, TRACK_POINTS 상세 제약은 [002 data-model](../specs/002-search-tracking/data-model.md) 참고 (도메인 간 FK 없음)
+
+> 007 확정 - 알림은 회원이 아니라 휴대폰마다 등록하므로 USERS와 잇지 않는다. 자세한 규칙은 [007 data-model](../specs/007-neighborhood-alerts/data-model.md) 참고
 
 > 003~005 확정 - 수집·사건은 [003 data-model](../specs/003-public-alert-sync/data-model.md), 제보·밀집도는 [004 data-model](../specs/004-density-report/data-model.md), 해제·파기 기록은 [005 data-model](../specs/005-release-purge/data-model.md) 참고
 
@@ -252,8 +277,9 @@ erDiagram
 | 테이블             | 설명                                     | 관련 요구사항       |
 | ------------------ | ---------------------------------------- | ------------------- |
 | USERS              | 회원 (KAKAO, DEMO 계정) 및 역할 (USER, ADMIN) | MEM-01 |
-| PUSH_SUBSCRIPTIONS | 기기별 웹푸시 구독 정보 (추가 기능, 미구현) | NTF-01              |
-| NOTIFICATIONS      | 알림 발송·열람 기록 (추가 기능, 미구현)  | NTF-01, NTF-02      |
+| PUSH_DEVICES       | 알림을 켠 휴대폰과 고른 동네, 거리. 끄면 바로 지운다 | MEM-02, NTF-01 |
+| PUSH_ALERTS        | 경보마다 보낸 대수와 실패한 대수         | NTF-01              |
+| PUSH_DELIVERIES    | 휴대폰마다 보낼 알림. 해제 알림을 보내면 지운다 | NTF-01       |
 | ALERTS             | 실종경보 (001 모의 TEST, 003 실제 수집)  | ALT-01~05           |
 | MISSING_PERSONS    | 실종자 정보 (경보 1건에 1명)             | ALT-02, MIS-01      |
 | APPEARANCES        | LLM이 추출하고 원문 대조를 거친 인상착의 | AI-01, AI-02, AI-03 |

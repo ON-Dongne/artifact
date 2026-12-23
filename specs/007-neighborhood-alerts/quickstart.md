@@ -36,12 +36,12 @@
 
 | 요청 | 평소(ms) | 전달이 모두 실패할 때(ms) | 날짜와 환경 |
 | --- | ---: | ---: | --- |
-| 모의 발령 | | | |
-| 해제 | | | |
+| 모의 발령 | 5 | 5 | 2026-12-23, 개발 PC, 10번 가운데 값 |
+| 해제 | 41 | 42 | 2026-12-23, 개발 PC, 10번 가운데 값 |
 
 ## 3. 화면 자동 시험
 
-`../frontend`에서 `npm test`, `npm run lint`, `npm run build`를 실행한다. `pushState.test.js`는 상태 여섯 가지를, `pushSw.test.js`는 상태 확인 결과별 글과 밤 시각, 눌렀을 때의 동작을 본다. 빌드한 `sw.js`에 `push-sw.js`가 붙어 있고 미리 저장하는 목록에는 없는지 확인한다.
+`../frontend`에서 `npm test`, `npm run lint`, `npm run build`를 실행한다. `pushState.test.js`는 상태 여섯 가지를, `pushSw.test.js`는 상태 확인 결과별 글과 밤 시각, 눌렀을 때의 동작을 본다. 빌드한 뒤 `node scripts/check-push-sw.mjs`로 `sw.js`에 `push-sw.js`가 붙어 있고 미리 저장하는 목록에는 없는지 확인한다.
 
 ## 4. 안드로이드로 먼저 보기 (배포 전)
 

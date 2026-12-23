@@ -84,6 +84,8 @@ Topic: {push_deliveries.topic}
    - 경보를 처음 본 뒤에 알림을 켜거나 동네, 거리를 바꾼 휴대폰은 뺀다(`region_set_at`이 `first_seen_at`보다 뒤). 앱을 열 때 같은 값으로 다시 등록한 휴대폰은 `region_set_at`이 그대로라 빠지지 않는다. 서버에서 정보가 지워져 새로 등록한 휴대폰은 새로 켠 것으로 본다.
 4. **보내기**: `RELEASED`, `HIDDEN`, `ALERT` 순서로 64건을 꺼내 16개씩 동시에 보낸다. 64건이 꽉 찼으면 쉬지 않고 1번부터 다시 한다.
 
+차례마다 10분이 지난 등록 횟수와 IP를 버린다. 서버가 오래 꺼져 있었어도 해제와 숨김은 한 번은 보낸다. 서명 키를 뺀 서버는 보내지 않지만, 해제한 지 하루가 지난 기록은 지운다(FR-017).
+
 HTTP를 기다리는 동안 DB 연결을 잡지 않는다. 보내기 직전의 상태로 판단하므로, 1번에서 해제를 본 경보의 `ALERT`는 나가지 않는다.
 
 ## 5. 설정
@@ -93,7 +95,7 @@ HTTP를 기다리는 동안 DB 연결을 잡지 않는다. 보내기 직전의 �
 | 키 | 기본 | `.env` |
 | --- | --- | --- |
 | `public-key`, `private-key` | 없음. 없으면 기능을 끈다 | `ONDONGNE_PUSH_PUBLIC_KEY`, `ONDONGNE_PUSH_PRIVATE_KEY` |
-| `subject` | 없음 | `ONDONGNE_PUSH_SUBJECT`(사이트 주소) |
+| `subject` | 없음. 비었거나 `https:`, `mailto:`가 아니면 기능을 끈다 | `ONDONGNE_PUSH_SUBJECT`(사이트 주소) |
 | `apple-details` | `false` | `ONDONGNE_PUSH_APPLE_DETAILS` |
 | `allowed-hosts` | [research.md](../research.md) 9장의 네 개 | |
 | `poll-interval` | `5s` | |
@@ -102,7 +104,7 @@ HTTP를 기다리는 동안 DB 연결을 잡지 않는다. 보내기 직전의 �
 | `register-limit`, `register-window` | `30`, `10m` | |
 | `scheduler-enabled` | `true` | |
 
-- 키는 base64url로 적는다. 공개 키 65바이트, 개인 키 32바이트다. 서버가 뜰 때 서명하고 확인해 보고, 맞지 않으면 기능을 끄고 `push disabled reason=KEY_MISMATCH`만 남긴다.
+- 키는 base64url로 적는다. 공개 키 65바이트, 개인 키 32바이트다. 서버가 뜰 때 서명하고 확인해 보고, 맞지 않으면 기능을 끄고 `push disabled reason=KEY_MISMATCH`만 남긴다. 키가 없으면 `NO_KEY`, 사이트 주소가 없으면 `NO_SUBJECT`다.
 - 키 만들기는 `tools/push/VapidKeys.java`를 서버에서 실행해 `.env`에 바로 넣는다. 값을 화면, 대화, MR에 옮기지 않는다.
 - 키를 바꾸면 그때까지 켠 휴대폰이 모두 알림을 받지 못한다. 앱을 다시 열면 새 키로 다시 등록한다([frontend-push.md](./frontend-push.md) 3장).
 
@@ -118,4 +120,4 @@ HTTP를 기다리는 동안 DB 연결을 잡지 않는다. 보내기 직전의 �
 
 ## 7. 로그
 
-`push alert alertId=128 kind=ALERT sent=12 failed=1 removed=0 elapsedMs=840`처럼 경보와 종류마다 한 줄이다. 거절한 등록은 `push register rejected reason=SERVICE host=...`로 호스트 이름만 남긴다. 새 브라우저가 쓰는 주소를 목록에 더하기 위해서다.
+`push alert alertId=128 kind=ALERT sent=12 failed=1 gaveUp=1 removed=0 elapsedMs=840`처럼 경보와 종류마다 한 줄이다. 관제의 실패 대수에는 끝내 못 보낸 휴대폰과 주소가 없어진 휴대폰(404, 410)이 들어가고, 숨긴 뒤의 문구는 세지 않는다. 거절한 등록은 `push register rejected reason=SERVICE host=...`로 호스트 이름만 남긴다. 새 브라우저가 쓰는 주소를 목록에 더하기 위해서다.
