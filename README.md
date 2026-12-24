@@ -71,6 +71,7 @@ artifact/
 ├── 01_plan/                   # 기능 분담(feature-split.md), 공공 API 검증 기록 등
 ├── 02_design/                 # 브랜드 및 마스코트 기준(brand-mascot.md), 초기 설계 문서
 ├── 03_schedule/               # 일정 및 사후 재현 점검표
+├── 04_presentation/           # 최종 발표 자료 (PPT)
 ├── assets/                    # 확정 브랜드 로고, 마스코트, PWA 아이콘 원본
 ├── reference/initial-drafts/  # 초기 비교용 초안 (현재 구현 기준 아님)
 ├── tools/                     # check_lock.py, check-sdd.ps1, select-feature.ps1
